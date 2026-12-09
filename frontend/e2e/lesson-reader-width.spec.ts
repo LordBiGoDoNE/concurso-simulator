@@ -2,9 +2,9 @@ import { test, expect, type Page } from '@playwright/test';
 import { view as practiceView } from '../test/practice-fixtures';
 
 // Leitor de aula em tela larga (achado do teste do usuário em lesson-overview): a página da
-// aula usa a área útil inteira e o sumário cresce em proporção a ela; a linha de texto fica
-// limitada em rem (legibilidade). As demais páginas mantêm o teto de 1120 px, e nada muda
-// até 1100 px.
+// aula usa a área útil inteira e o sumário cresce em proporção a ela. A linha de texto da
+// visão geral e do artigo vai até 52em (no máximo ~120 caracteres, escolha do usuário). As
+// demais páginas mantêm o teto de 1120 px, e nada muda até 1100 px.
 
 const article = (page: Page) => page.getByRole('article', { name: 'Conteúdo da aula: Ética e Sigilo Profissional' });
 
@@ -57,6 +57,13 @@ for (const width of [1366, 1667, 2560])
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const widest = (selector: string) =>
         Math.max(...[...document.querySelectorAll(selector)].map((p) => p.getBoundingClientRect().width));
+      // Maior excesso de cada parágrafo visível sobre 52em da própria fonte (<= 0 quando cabe).
+      const overMeasure = (selector: string) =>
+        Math.max(
+          ...[...document.querySelectorAll(selector)]
+            .filter((p) => (p as HTMLElement).offsetParent)
+            .map((p) => p.getBoundingClientRect().width - 52 * parseFloat(getComputedStyle(p).fontSize)),
+        );
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
         usable: workspace.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
@@ -69,6 +76,8 @@ for (const width of [1366, 1667, 2560])
         content: box('.native-lesson'),
         articleLine: widest('.native-lesson p'),
         overviewLine: widest('.lesson-overview-section p'),
+        articleOver: overMeasure('.native-lesson p'),
+        overviewOver: overMeasure('.lesson-overview-section p'),
       };
     });
     expect(g.overflow).toBe(false);
@@ -79,11 +88,17 @@ for (const width of [1366, 1667, 2560])
     const expected = Math.min(Math.max(0.22 * g.reader, 16.25 * g.rem), 24 * g.rem);
     expect(Math.abs(g.outline.width - expected)).toBeLessThan(1);
     expect(g.outline.right).toBeLessThan(g.column.left);
-    // Visão geral e artigo ocupam a coluna inteira; a linha de texto não passa de 44rem.
+    // Visão geral e artigo ocupam a coluna inteira; a linha de texto vai até 52em, além dos
+    // antigos 44rem quando a coluna permite, e não passa de 120 caracteres.
     for (const block of [g.overview, g.content]) expect(Math.abs(block.width - g.column.width)).toBeLessThan(1);
-    expect(g.articleLine).toBeLessThanOrEqual(44 * g.rem + 0.5);
-    expect(g.overviewLine).toBeLessThanOrEqual(44 * g.rem + 0.5);
-    expect(await longestLine(page, '.native-lesson p')).toBeLessThanOrEqual(90);
+    expect(g.articleOver).toBeLessThanOrEqual(0.5);
+    expect(g.overviewOver).toBeLessThanOrEqual(0.5);
+    if (width >= 1667) {
+      expect(g.articleLine).toBeGreaterThan(44 * g.rem + 0.5);
+      expect(g.overviewLine).toBeGreaterThan(44 * g.rem + 0.5);
+    }
+    for (const selector of ['.native-lesson p', '.lesson-overview-section p'])
+      expect(await longestLine(page, selector, 200)).toBeLessThanOrEqual(120);
     if (width === 1667) {
       // Tela do usuário (2000 px físicos a 120%): o leitor passa do antigo teto de 1120 px.
       expect(g.main).toBeGreaterThan(1120);
@@ -92,7 +107,8 @@ for (const width of [1366, 1667, 2560])
   });
 
 // Prática da aula aberta no leitor largo (achado N1 da revisão final): fica fora do
-// .reader-layout, mas as linhas de texto mantêm a medida de leitura do artigo (44rem).
+// .reader-layout, e as linhas de texto mantêm a medida anterior de 44rem (decisão do usuário),
+// mais estreita que a do artigo em tela larga.
 const long =
   'Alternativa longa sobre o dever de sigilo profissional do servidor público, que só pode ser afastado por ordem ' +
   'judicial, por consentimento expresso do titular ou nas hipóteses previstas em lei, com registro da justificativa.';
@@ -146,7 +162,7 @@ for (const width of [1100, 1667, 2560])
     });
     expect(g.overflow).toBe(false);
     if (width > 1100) {
-      // Leitor largo: o bloco de texto não passa da medida do artigo, por maior que seja a tela.
+      // Leitor largo: o bloco de texto não passa de 44rem, por maior que seja a tela.
       expect(g.option).toBeLessThanOrEqual(44 * g.rem + 0.5);
       expect(g.text).toBeLessThanOrEqual(44 * g.rem + 0.5);
     }

@@ -9,6 +9,9 @@ HTTP = (EDGE / "reemsoftworks-http.conf").read_text(encoding="utf-8")
 HTTPS = (EDGE / "reemsoftworks-https.conf").read_text(encoding="utf-8")
 DEFAULT = (EDGE / "reemsoftworks-default.conf").read_text(encoding="utf-8")
 INSTALL = (EDGE / "install-edge.sh").read_text(encoding="utf-8")
+CONTAINERS = {name: (Path(__file__).resolve().parents[1] / f"infra/{name}/nginx.conf").read_text(encoding="utf-8")
+              for name in ("vps-production", "local-app")}
+IMPORT_LOCATION = "location = /api/v1/me/taken-exams"
 NAMES = {"concurso-simulator.reemsoftworks.com", "reemsoftworks.com", "www.reemsoftworks.com",
          "reemsoftworks.com.br", "www.reemsoftworks.com.br", "concurso-simulator.reemsoftworks.com.br"}
 
@@ -72,6 +75,52 @@ class HttpsTests(unittest.TestCase):
         self.assertIn(r"~^(?<prefix>.*)reemsoftworks\.com\.br$ ${prefix}reemsoftworks.com;", HTTPS)
         self.assertIn("return 301 https://$reemsoftworks_com_host$request_uri;", HTTPS)
         self.assertIn("return 302 https://concurso-simulator.reemsoftworks.com/;", HTTPS)
+
+
+def body_limits(text):
+    """client_max_body_size por nível: "server" e cada location que o declara."""
+    limits = {}
+    if (server := re.search(r"^    client_max_body_size (\S+);", text, re.M)):
+        limits["server"] = server.group(1)
+    for location in re.finditer(r"^    (location [^{]+?) \{(.*?)^    \}", text, re.M | re.S):
+        if (inner := re.search(r"client_max_body_size (\S+);", location.group(2))):
+            limits[location.group(1)] = inner.group(1)
+    return limits
+
+
+def megabytes(value):
+    return int(value[:-1]) if value.endswith("m") else 0
+
+
+class TakenExamImportBodyLimitTests(unittest.TestCase):
+    """exam-diagnosis D9: só a rota de importação de prova aceita corpo de 12 MiB (13m no nginx)."""
+
+    def test_container_nginx_raises_the_limit_only_on_the_import_route(self):
+        for name, text in CONTAINERS.items():
+            with self.subTest(name):
+                limits = body_limits(text)
+                self.assertEqual(limits[IMPORT_LOCATION], "13m")
+                # As demais rotas da API seguem no limite anterior: 1m (padrão do nginx no local).
+                self.assertEqual(limits.get("server", "1m"), "1m")
+                expected = {IMPORT_LOCATION: "13m"}
+                if name == "vps-production":
+                    expected["location ^~ /api/v1/admin/"] = "20m"
+                self.assertEqual({k: v for k, v in limits.items() if k != "server"}, expected)
+
+    def test_import_location_is_an_exact_match_with_the_same_proxy_protections(self):
+        for name, text in CONTAINERS.items():
+            with self.subTest(name):
+                self.assertEqual(text.count(IMPORT_LOCATION + " {"), 1)
+                block = text.split(IMPORT_LOCATION + " {", 1)[1].split("\n    }", 1)[0]
+                api = text.split("location ~ ^/(api|oauth2|login)(/|$) {", 1)[1].split("\n    }", 1)[0]
+                for line in api.strip().splitlines():
+                    self.assertIn(line.strip(), block)
+                self.assertIn("add_header Cache-Control no-store always;", block)
+
+    def test_edge_accepts_the_import_body(self):
+        app = next(s for s in servers(HTTPS) if "proxy_pass" in s)
+        limit = re.search(r"^    client_max_body_size (\S+);", app, re.M).group(1)
+        self.assertGreaterEqual(megabytes(limit), 13)
 
 
 class DefaultServerTests(unittest.TestCase):

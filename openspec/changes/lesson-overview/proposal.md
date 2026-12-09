@@ -1,6 +1,6 @@
 # Proposal
 
-Issue: (preenchida ao criar a issue).
+Issue: [#298](https://github.com/LordBiGoDoNE/concurso-simulator/issues/298).
 Épica: `epic/lesson-overview`, criada da `main` `d90c62f` em 2026-12-09.
 
 ## Why

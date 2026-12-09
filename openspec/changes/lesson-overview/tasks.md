@@ -1,6 +1,6 @@
 # Tasks
 
-Issue: (preenchida ao criar a issue).
+Issue: [#298](https://github.com/LordBiGoDoNE/concurso-simulator/issues/298).
 Épica: `epic/lesson-overview`. Spec formalizada em 2026-12-09.
 
 - **Autorização:** implementação autorizada em 2026-12-09 (grupos 1–5), pela aprovação do plano.

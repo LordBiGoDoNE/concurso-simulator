@@ -67,6 +67,27 @@ export function missingNumericTerms(text: string, lesson: string): string[] {
   return numericTerms(text).filter((term) => !known.has(term));
 }
 
+const titleWords = (value: string): string[] => value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+const titleMarks = (value: string): string[] => value.match(/[^\p{L}\p{N}\s]/gu) ?? [];
+const finalMark = (value: string): string => /[?!.:]$/.exec(value.trim())?.[0] ?? '';
+
+/**
+ * O título do trecho é o título da seção no sumário ou uma redução dele (D1): só palavras
+ * desse título, na mesma ordem, sem pontuação que ele não tenha e com a mesma pontuação final.
+ */
+export function titleMatchesOutline(title: string, outlineTitle: string): boolean {
+  if (title === outlineTitle) return true;
+  const wanted = titleWords(title);
+  let found = 0;
+  for (const word of titleWords(outlineTitle)) if (found < wanted.length && wanted[found] === word) found++;
+  return (
+    wanted.length > 0 &&
+    found === wanted.length &&
+    titleMarks(title).every((mark) => outlineTitle.includes(mark)) &&
+    finalMark(title) === finalMark(outlineTitle)
+  );
+}
+
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 const texts = (value: unknown): value is string[] => Array.isArray(value) && value.every(text);
 

@@ -16,8 +16,11 @@ import br.com.concursosimulator.questionbank.domain.Topic;
 import br.com.concursosimulator.support.TestPostgres;
 import br.com.concursosimulator.support.TestPostgres.TestDatabase;
 import java.util.*;
+import java.util.stream.Stream;
+import org.assertj.core.api.ThrowableAssert;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.*;
+import org.postgresql.util.PSQLException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.jpa.*;
@@ -295,20 +298,23 @@ class ExamDiagnosisPersistenceTests {
                 }));
         // O banco recusa tentativa incoerente: acerto falso, letra fora das alternativas, questão anulada, outro dono.
         var q6 = uuid(EXAM, 6);
+        // Outro dono: o gatilho não encontra a questão daquele dono antes mesmo da FK composta.
         for (var row : List.of(
                 new Object[] {q2, OWNER, "B", false},
                 new Object[] {q2, OWNER, "E", false},
                 new Object[] {q6, OWNER, "A", false},
                 new Object[] {q2, OTHER, "B", true}))
-            assertThatThrownBy(() -> jdbc.update(
+            assertViolates(
+                    () -> jdbc.update(
                             "insert into ed_retry values (?,?,?,?,?,?,now())",
                             UUID.randomUUID(),
                             row[1],
                             row[0],
                             UUID.randomUUID(),
                             row[2],
-                            row[3]))
-                    .isNotNull();
+                            row[3]),
+                    CHECK_VIOLATION,
+                    "ed_retry_consistent");
         assertThat(count("ed_retry")).isEqualTo(2);
     }
 
@@ -322,32 +328,88 @@ class ExamDiagnosisPersistenceTests {
                 "update ed_subject set name='x'",
                 "update ed_image set media_type=media_type",
                 "update ed_question_image set description='x'"))
-            assertThatThrownBy(() -> jdbc.update(update)).hasMessageContaining("Taken exam rows are immutable");
+            assertViolates(() -> jdbc.update(update), CHECK_VIOLATION, "ed_immutable");
         var question =
                 "insert into ed_question(id,exam_id,owner_id,number,subject_key,letters,answer_key,marked,outcome,"
                         + "payload) values (?,?,?,?,'crase','ABCD',?,?,?,'{}')";
+        var outcome = "ed_question_outcome";
+        // Gabarito e marcação fora de `letters` violam só os CHECKs de coluna (nomes gerados pelo PostgreSQL);
+        // o resultado informado é coerente com as letras, então ed_question_outcome não é o motivo.
         for (var row : List.of(
-                new Object[] {"A", "A", "WRONG"},
-                new Object[] {"A", "B", "CORRECT"},
-                new Object[] {"A", "", "WRONG"},
-                new Object[] {"A", "AB", "WRONG"},
-                new Object[] {null, "A", "CORRECT"},
-                new Object[] {"E", "A", "WRONG"},
-                new Object[] {"A", "E", "WRONG"}))
-            assertThatThrownBy(() -> jdbc.update(question, UUID.randomUUID(), EXAM, OWNER, 50, row[0], row[1], row[2]))
-                    .isNotNull();
+                new Object[] {"A", "A", "WRONG", outcome},
+                new Object[] {"A", "B", "CORRECT", outcome},
+                new Object[] {"A", "", "WRONG", outcome},
+                new Object[] {"A", "AB", "WRONG", outcome},
+                new Object[] {null, "A", "CORRECT", outcome},
+                new Object[] {"E", "A", "WRONG", check("ed_question", "answer_key", "letters")},
+                new Object[] {"A", "E", "WRONG", check("ed_question", "marked", "letters")}))
+            assertViolates(
+                    () -> jdbc.update(question, UUID.randomUUID(), EXAM, OWNER, 50, row[0], row[1], row[2]),
+                    CHECK_VIOLATION,
+                    (String) row[3]);
         jdbc.update(question, UUID.randomUUID(), EXAM, OWNER, 51, null, "AB", "VOIDED_BY_BOARD");
         // Tópico canônico de outra disciplina canônica e par incompleto são recusados.
         jdbc.update("insert into ed_discipline values (?,'mat','Matemática','matematica-raciocinio')", OWNER);
-        assertThatThrownBy(() -> jdbc.update(
-                        "insert into ed_subject values (?,'s1','mat','S1','matematica-raciocinio','P10')", OWNER))
-                .isNotNull();
-        assertThatThrownBy(
-                        () -> jdbc.update("insert into ed_subject values (?,'s2','mat','S2','portugues','P10')", OWNER))
-                .isNotNull();
-        assertThatThrownBy(() -> jdbc.update("insert into ed_subject values (?,'s3','mat','S3',null,'M01')", OWNER))
-                .isNotNull();
+        // s1: disciplina coerente com ed_discipline, mas P10 não é tópico de matematica-raciocinio (qb_topic).
+        assertViolates(
+                () -> jdbc.update(
+                        "insert into ed_subject values (?,'s1','mat','S1','matematica-raciocinio','P10')", OWNER),
+                FOREIGN_KEY_VIOLATION,
+                foreignKey("ed_subject", "qb_topic", 2));
+        // s2: par (P10, portugues) existe em qb_topic, mas diverge da disciplina canônica de 'mat'.
+        assertViolates(
+                () -> jdbc.update("insert into ed_subject values (?,'s2','mat','S2','portugues','P10')", OWNER),
+                FOREIGN_KEY_VIOLATION,
+                foreignKey("ed_subject", "ed_discipline", 3));
+        assertViolates(
+                () -> jdbc.update("insert into ed_subject values (?,'s3','mat','S3',null,'M01')", OWNER),
+                CHECK_VIOLATION,
+                "ed_subject_canonical_pair");
         jdbc.update("insert into ed_subject values (?,'s4','mat','S4','matematica-raciocinio','M01')", OWNER);
+    }
+
+    static final String CHECK_VIOLATION = "23514";
+    static final String FOREIGN_KEY_VIOLATION = "23503";
+
+    /** Afirma a constraint violada pelo SQLState e pelo nome informado pelo servidor, não só que houve erro. */
+    static void assertViolates(ThrowableAssert.ThrowingCallable call, String sqlState, String constraint) {
+        assertThat(constraint).isNotBlank();
+        var thrown = catchThrowable(call);
+        assertThat(thrown).as("esperava violar %s", constraint).isNotNull();
+        var server = Stream.iterate(thrown, Objects::nonNull, Throwable::getCause)
+                .filter(PSQLException.class::isInstance)
+                .map(t -> ((PSQLException) t).getServerErrorMessage())
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("sem erro do PostgreSQL", thrown));
+        assertThat(server.getSQLState()).as("SQLState de %s", constraint).isEqualTo(sqlState);
+        assertThat(server.getConstraint()).isEqualTo(constraint);
+    }
+
+    /**
+     * Nome gerado pelo PostgreSQL para o CHECK que referencia exatamente {@code columns} (os CHECKs com mais de
+     * uma coluna recebem nomes genéricos como {@code ed_question_check1}).
+     */
+    String check(String table, String... columns) {
+        return jdbc.queryForObject(
+                "select c.conname from pg_constraint c where c.conrelid = ?::regclass and c.contype = 'c'"
+                        + " and (select array_agg(a.attname::text order by a.attname) from pg_attribute a"
+                        + " where a.attrelid = c.conrelid and a.attnum = any(c.conkey))"
+                        + " = (select array_agg(x order by x) from unnest(?::text[]) x)",
+                String.class,
+                table,
+                columns);
+    }
+
+    /** Nome gerado pelo PostgreSQL para a FK de {@code table} para {@code referenced} com {@code columns} colunas. */
+    String foreignKey(String table, String referenced, int columns) {
+        return jdbc.queryForObject(
+                "select conname from pg_constraint where conrelid = ?::regclass and confrelid = ?::regclass"
+                        + " and contype = 'f' and cardinality(conkey) = ?",
+                String.class,
+                table,
+                referenced,
+                columns);
     }
 
     @Test

@@ -64,6 +64,9 @@ continua igual.
 - `reading-position.test.ts`: escolha da seção e do subtítulo, início e fim.
 - `LessonOutlineNav.test.tsx`: marcação pela rolagem, ida com foco, troca de aula e
   ausência de gravação.
-- `e2e/lesson-outline.spec.ts`: A07 com rolagem real nos dois temas, em tela larga e
-  estreita (botão, painel, teclado), sem rolagem horizontal.
+- `e2e/lesson-outline.spec.ts`: A07 com rolagem real nos dois temas em tela larga
+  (1440 px), sem rolagem horizontal, e nada de leitura gravado ao reabrir a aula.
+- `e2e/lesson-outline-mobile.spec.ts`: tela estreita (360 px no tema claro, 390 px
+  no escuro) com o botão "Sumário da aula", o painel, Esc, clique fora e ida ao
+  destino, sem rolagem horizontal; limite entre botão e coluna em 1100/1101 px.
 - `e2e/native-lessons.spec.ts`: geometria do leitor com o sumário nas 51 aulas.

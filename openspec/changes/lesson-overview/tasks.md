@@ -59,8 +59,8 @@ Nos grupos de conteúdo, há também a conferência de fidelidade (D6).
 
 ## 4. Resumos de Escolar (S01–S11), depende de 1
 
-- [ ] 4.1 Escrever os 11 resumos (D6) e conferir a fidelidade de cada um.
-- [ ] 4.2 Passar a verificação do acervo e habilitar os resumos no app local.
+- [x] 4.1 Escrever os 11 resumos (D6) e conferir a fidelidade de cada um.
+- [x] 4.2 Passar a verificação do acervo e habilitar os resumos no app local.
 
 ## 5. Verificação final
 

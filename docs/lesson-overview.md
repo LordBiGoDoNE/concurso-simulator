@@ -46,6 +46,10 @@ Os resumos ficam em `frontend/src/lesson-summaries/<ID>.json`, um por aula, no f
   sumário, sem repetir.
 - As seções de apoio podem ficar de fora: objetivos, mapa do conteúdo, checklist e
   referências.
+- "Pegadinhas e erros frequentes", "Exemplos resolvidos" e "Resumo de prova" também
+  são seções de apoio. O resumo pode cobri-las num trecho próprio ou incorporar o
+  conteúdo delas aos pontos das seções de conteúdo correspondentes. O que precisa ficar
+  são as pegadinhas citadas pela aula (D6), não necessariamente num trecho separado.
 - Os documentos nativos das aulas, o compilador e o validador não mudam por causa dos
   resumos.
 
@@ -62,10 +66,14 @@ Código: `frontend/src/lesson-summary.ts` (formato, validação e carregamento) 
 - **Versão da aula:** `lessonDigest` é igual ao hash da aula no manifesto.
 - **Tamanho:** entre 15% e 35% das palavras da aula e no máximo 3.000 palavras
   (15 minutos).
-- **Fidelidade:** todo número, ordinal, artigo, lei, parágrafo, prazo ou percentual
-  do resumo aparece no texto da aula como termo inteiro, na mesma forma. São termos
-  como `5º`, `9.784/1999` e `10`. A comparação é por termo, não por trecho: `5` não
-  passa só porque a aula tem `15` ou `2025`, e `5` não equivale a `5º`.
+- **Fidelidade (termos numéricos):** cada termo numérico do resumo (número, ordinal,
+  número com separador ou barra) aparece no texto da aula como termo inteiro, na mesma
+  forma. São termos como `5º`, `9.784/1999` e `10`. A comparação é por termo, não por
+  trecho: `5` não passa só porque a aula tem `15` ou `2025`, e `5` não equivale a `5º`.
+  Cada termo é conferido isoladamente (`missingNumericTerms`): o par entre a palavra e
+  o número ("art. 37", "Lei 9.784/1999", "§ 2º", "30 dias") não é verificado. "art. 37"
+  passa se `37` existir em qualquer ponto da aula. Esse par fica coberto pela
+  conferência de fidelidade contra a aula (D6).
 - **Título:** o `title` de cada trecho é o título da seção no sumário da aula ou uma
   redução dele (`titleMatchesOutline`). A redução usa só palavras desse título, na
   mesma ordem, sem pontuação que ele não tenha e com a mesma pontuação final.

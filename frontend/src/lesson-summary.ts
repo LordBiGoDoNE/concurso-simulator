@@ -58,6 +58,15 @@ export const readingMinutes = (words: number): number => Math.max(1, Math.ceil(w
 /** Termos que a visão geral só pode citar se existirem no texto da aula (D2). */
 export const numericTerms = (value: string): string[] => value.match(/\d+(?:[.,/]\d+)*[ºª°]?/g) ?? [];
 
+/**
+ * Termos numéricos de `text` que não existem como termo inteiro em `lesson` (D2).
+ * Compara tokens, não substrings: "5" não é aceito só porque a aula tem "15" ou "2025".
+ */
+export function missingNumericTerms(text: string, lesson: string): string[] {
+  const known = new Set(numericTerms(lesson));
+  return numericTerms(text).filter((term) => !known.has(term));
+}
+
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 const texts = (value: unknown): value is string[] => Array.isArray(value) && value.every(text);
 

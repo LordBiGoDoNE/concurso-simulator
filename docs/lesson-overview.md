@@ -63,7 +63,9 @@ Código: `frontend/src/lesson-summary.ts` (formato, validação e carregamento) 
 - **Tamanho:** entre 15% e 35% das palavras da aula e no máximo 3.000 palavras
   (15 minutos).
 - **Fidelidade:** todo número, ordinal, artigo, lei, parágrafo, prazo ou percentual
-  do resumo aparece no texto da aula. São termos como `5º`, `9.784/1999` e `10`.
+  do resumo aparece no texto da aula como termo inteiro, na mesma forma. São termos
+  como `5º`, `9.784/1999` e `10`. A comparação é por termo, não por trecho: `5` não
+  passa só porque a aula tem `15` ou `2025`, e `5` não equivale a `5º`.
 
 A guarda de fidelidade não prova que o sentido está certo. Por isso cada resumo
 também passa por uma conferência humana ou de um segundo revisor contra a aula.

@@ -70,7 +70,9 @@ test('falha ao buscar conteúdo oferece retry da aula sem API ou criação de at
     if (route.request().method() === 'POST') posts++;
     return route.abort();
   });
-  await page.route('**/P01.json*', (route) => {
+  // Só a leitura do documento da aula: a visão geral (/lesson-summaries/P01.json) também é
+  // buscada depois que a aula carrega e não pode entrar na contagem do retry.
+  await page.route('**/lesson-documents/P01.json*', (route) => {
     if (route.request().resourceType() !== 'fetch') return route.continue();
     reads++;
     return failing ? route.abort() : route.continue();

@@ -122,3 +122,38 @@ it('trocar de aula recomeça na primeira seção e nada de leitura é gravado', 
   expect(setItem).not.toHaveBeenCalled();
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+it('botão das telas estreitas mostra a seção atual e controla o painel', async () => {
+  place('A07');
+  serve('A07');
+  render(<NativeLesson topicId="A07" />);
+  await screen.findByRole('navigation', { name: 'Sumário da aula' });
+  const { sections } = lessonOutline(documentFor('A07'));
+  const eleven = sections.findIndex((section) => section.id === 'lesson-A07-s11');
+  await scrollTo(eleven * 1000);
+  const toggle = screen.getByRole('button', { name: /^Sumário da aula/ });
+  expect(toggle).toHaveTextContent(sections[eleven].title);
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  const nav = screen.getByRole('navigation', { name: 'Sumário da aula' });
+  expect(toggle).toHaveAttribute('aria-controls', nav.id);
+  expect(nav).not.toHaveClass('open');
+
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(nav).toHaveClass('open');
+  within(nav).getByRole('button', { name: sections[eleven].subsections[0].title }).focus();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(toggle).toHaveFocus();
+
+  fireEvent.click(toggle);
+  fireEvent.pointerDown(screen.getByRole('article'));
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  fireEvent.click(toggle);
+  fireEvent.pointerDown(within(nav).getByRole('button', { name: sections[0].title }));
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.click(within(nav).getByRole('button', { name: sections[0].title }));
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(document.getElementById(sections[0].id)).toHaveFocus();
+});

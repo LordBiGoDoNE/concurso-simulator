@@ -4,7 +4,7 @@ const catalog: { topics: { id: string; title: string }[] } = JSON.parse(
   readFileSync('src/lesson-catalog.json', 'utf8'),
 );
 
-for (const width of [390, 1440])
+for (const width of [360, 390, 1440])
   test(`51 aulas nativas completas e responsivas sem API em ${width}px`, async ({ page }, info) => {
     test.setTimeout(90000);
     const errors: string[] = [],

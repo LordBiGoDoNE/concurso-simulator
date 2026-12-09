@@ -40,15 +40,15 @@ afetado), CI local via `act` e revisão por grupo antes de abrir o PR.
 
 ## 3. Sumário em telas estreitas e documentação — depende de 2
 
-- [ ] 3.1 Botão "Sumário da aula" com a seção atual e painel sobreposto até 1100 px
+- [x] 3.1 Botão "Sumário da aula" com a seção atual e painel sobreposto até 1100 px
   (D5): `aria-expanded`/`aria-controls`, Esc com retorno do foco, clique fora e
   fechamento ao escolher destino; `scroll-margin-top` nos alvos.
-- [ ] 3.2 Playwright em 360 e 390 px: posição no botão e no painel, teclado, nenhuma
+- [x] 3.2 Playwright em 360 e 390 px: posição no botão e no painel, teclado, nenhuma
   rolagem horizontal nas 51 aulas.
-- [ ] 3.3 Confirmar que nada é gravado (sem `localStorage`, `sessionStorage` nem
+- [x] 3.3 Confirmar que nada é gravado (sem `localStorage`, `sessionStorage` nem
   requisição à API ao rolar ou navegar pelo sumário) e que a aula reaberta começa no
   início.
-- [ ] 3.4 Documentar o sumário do leitor em `docs/` (comportamento, linha de leitura,
+- [x] 3.4 Documentar o sumário do leitor em `docs/` (comportamento, linha de leitura,
   limites e o que ficou fora do escopo).
 
 ## 4. Verificação final

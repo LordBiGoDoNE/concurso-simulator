@@ -53,10 +53,12 @@ it('busca sem acento atravessa disciplinas, mantém estado vazio explícito e li
   );
 });
 it('leitura usa teoria completa conhecida e navega sem criar tentativa', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (input) => ({ ok: true, json: async () => (String(input).includes('S03') ? s03 : s02) })),
-  );
+  // Serve as aulas pelo endereço; a visão geral (lesson-overview) fica indisponível aqui.
+  const fetchMock = vi.fn(async (input: string, _options?: RequestInit) => {
+    const lesson = input.includes('lesson-documents/S02') ? s02 : input.includes('lesson-documents/S03') ? s03 : null;
+    return { ok: lesson !== null, json: async () => lesson };
+  });
+  vi.stubGlobal('fetch', fetchMock);
   render(<LessonLibrary initialDiscipline="conhecimentos-escolares" />);
   fireEvent.click(screen.getByRole('button', { name: /S02.*Escrituração Escolar/ }));
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Escrituração Escolar' })).toHaveFocus());
@@ -64,7 +66,11 @@ it('leitura usa teoria completa conhecida e navega sem criar tentativa', async (
   expect(screen.queryByRole('button', { name: 'Começar prática' })).not.toBeInTheDocument();
   expect(document.querySelector('iframe')).toBeNull();
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-  expect(fetch).toHaveBeenCalledTimes(1);
+  // Uma leitura da aula aberta e nenhuma chamada à API.
+  expect(fetchMock.mock.calls.filter(([url]) => url.includes('lesson-documents/'))).toHaveLength(1);
+  expect(
+    fetchMock.mock.calls.every(([url, options]) => /lesson-(documents|summaries)\//.test(url) && !options?.method),
+  ).toBe(true);
   fireEvent.click(screen.getByRole('button', { name: 'Próxima aula' }));
   expect(screen.getByRole('heading', { name: 'Registros Individuais, Ficha e Histórico Escolar' })).toHaveFocus();
   await screen.findByRole('article', { name: 'Conteúdo da aula: Registros Individuais, Ficha e Histórico Escolar' });

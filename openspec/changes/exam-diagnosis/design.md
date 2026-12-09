@@ -97,16 +97,27 @@ DELETE.
   - chaves `^[a-z0-9][a-z0-9-]{0,63}$`, únicas, todas usadas;
   - os canônicos precisam existir (`Discipline`, `Topic`, `TargetRole`);
   - o tópico canônico precisa pertencer à disciplina canônica da disciplina dona.
+- **Prova:**
+  - `year` inteiro de 1900 a 2100;
+  - `appliedOn`, quando presente, no formato `AAAA-MM-DD` e data existente no calendário
+    (ex.: `2026-02-30` é recusado);
+  - `answerKeyNote`, quando presente, de 1 a 2.000 caracteres.
 - **Questões:**
   - de 1 a 200, com `number` entre 1 e 999, sem repetição;
+  - `page`, quando presente, inteiro de 1 a 9.999;
+  - `theme`, quando presente, de 1 a 200 caracteres;
   - de 2 a 10 alternativas, com letras `^[A-Z]$` únicas;
   - gabarito e marcações entre as letras das alternativas.
 - **Textos:**
   - enunciado e resolução até 20.000 caracteres;
   - alternativa até 10.000 caracteres;
   - nomes e títulos até 200 caracteres;
+  - limites contados em unidades UTF-16 (`String.length()` em Java);
+  - texto opcional, quando presente, segue as regras do obrigatório (não vazio);
   - sem marcação (`QuestionTextSafety.looksLikeMarkup`);
-  - sem caracteres de controle, exceto `\n` e `\t`;
+  - sem caracteres de controle: U+0000–U+001F e U+007F–U+009F (C0, DEL e C1, os mesmos
+    de `Character.isISOControl`), exceto `\n` (U+000A) e `\t` (U+0009); logo `\r` é
+    recusado, inclusive em `\r\n`;
   - cada bloco precisa ter texto não vazio ou pelo menos uma imagem.
 - **Imagens:**
   - até 120 por pacote, 1 MiB cada e 8 MiB no total; até 8 por bloco;

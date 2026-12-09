@@ -47,8 +47,8 @@
      A medida de leitura da visão geral e do texto passa a até 52em (no máximo ~120 caracteres
      por linha, proporcional à fonte), escolha do usuário para aproveitar a largura. */
   main.lesson-reading { max-width: none; --reading-measure: 52em; }
-  /* Fora do leitor (prática da aula), o texto mantém a mesma medida de leitura do artigo;
-     :where não sobrepõe limites próprios, como os 42rem do enunciado. */
+  /* Fora do leitor (prática da aula), o texto mantém a medida anterior de 44rem, mais estreita
+     que a do artigo em tela larga; :where não sobrepõe limites próprios, como os 42rem do enunciado. */
   :where(main.lesson-reading) .lesson-practice-panel-body :where(p, li, label, legend, dd) { max-width: 44rem; }
   .reader-layout { grid-template-columns: clamp(16.25rem, 22%, 24rem) minmax(0, 1fr); align-items: start; gap: 24px; }
   .reader-layout > :only-child { grid-column: 1 / -1; }

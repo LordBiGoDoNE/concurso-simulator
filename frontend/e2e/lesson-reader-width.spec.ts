@@ -57,7 +57,13 @@ for (const width of [1366, 1667, 2560])
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const widest = (selector: string) =>
         Math.max(...[...document.querySelectorAll(selector)].map((p) => p.getBoundingClientRect().width));
-      const em = (selector: string) => parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize);
+      // Maior excesso de cada parágrafo visível sobre 52em da própria fonte (<= 0 quando cabe).
+      const overMeasure = (selector: string) =>
+        Math.max(
+          ...[...document.querySelectorAll(selector)]
+            .filter((p) => (p as HTMLElement).offsetParent)
+            .map((p) => p.getBoundingClientRect().width - 52 * parseFloat(getComputedStyle(p).fontSize)),
+        );
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
         usable: workspace.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
@@ -70,8 +76,8 @@ for (const width of [1366, 1667, 2560])
         content: box('.native-lesson'),
         articleLine: widest('.native-lesson p'),
         overviewLine: widest('.lesson-overview-section p'),
-        articleEm: em('.native-lesson p'),
-        overviewEm: em('.lesson-overview-section p'),
+        articleOver: overMeasure('.native-lesson p'),
+        overviewOver: overMeasure('.lesson-overview-section p'),
       };
     });
     expect(g.overflow).toBe(false);
@@ -85,8 +91,8 @@ for (const width of [1366, 1667, 2560])
     // Visão geral e artigo ocupam a coluna inteira; a linha de texto vai até 52em, além dos
     // antigos 44rem quando a coluna permite, e não passa de 120 caracteres.
     for (const block of [g.overview, g.content]) expect(Math.abs(block.width - g.column.width)).toBeLessThan(1);
-    expect(g.articleLine).toBeLessThanOrEqual(52 * g.articleEm + 0.5);
-    expect(g.overviewLine).toBeLessThanOrEqual(52 * g.overviewEm + 0.5);
+    expect(g.articleOver).toBeLessThanOrEqual(0.5);
+    expect(g.overviewOver).toBeLessThanOrEqual(0.5);
     if (width >= 1667) {
       expect(g.articleLine).toBeGreaterThan(44 * g.rem + 0.5);
       expect(g.overviewLine).toBeGreaterThan(44 * g.rem + 0.5);
@@ -101,7 +107,8 @@ for (const width of [1366, 1667, 2560])
   });
 
 // Prática da aula aberta no leitor largo (achado N1 da revisão final): fica fora do
-// .reader-layout, mas as linhas de texto mantêm a medida de leitura do artigo (44rem).
+// .reader-layout, e as linhas de texto mantêm a medida anterior de 44rem (decisão do usuário),
+// mais estreita que a do artigo em tela larga.
 const long =
   'Alternativa longa sobre o dever de sigilo profissional do servidor público, que só pode ser afastado por ordem ' +
   'judicial, por consentimento expresso do titular ou nas hipóteses previstas em lei, com registro da justificativa.';
@@ -155,7 +162,7 @@ for (const width of [1100, 1667, 2560])
     });
     expect(g.overflow).toBe(false);
     if (width > 1100) {
-      // Leitor largo: o bloco de texto não passa da medida do artigo, por maior que seja a tela.
+      // Leitor largo: o bloco de texto não passa de 44rem, por maior que seja a tela.
       expect(g.option).toBeLessThanOrEqual(44 * g.rem + 0.5);
       expect(g.text).toBeLessThanOrEqual(44 * g.rem + 0.5);
     }

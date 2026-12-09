@@ -181,7 +181,7 @@ export default function App() {
             </span>
           </span>
         </header>
-        <main id="study-content" tabIndex={-1}>
+        <main id="study-content" tabIndex={-1} className={lesson ? 'lesson-reading' : undefined}>
           <h2 ref={pageHeading} tabIndex={-1} className="sr-only">
             {areaNames[area]}
           </h2>

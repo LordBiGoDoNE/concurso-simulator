@@ -58,6 +58,38 @@ for (const [width, colorScheme] of [
     expect(Math.abs(overviewBox!.width - articleBox!.width)).toBeLessThan(1);
     expect(await article(page).locator('.lesson-overview').count()).toBe(0);
 
+    // Trechos em lista contínua (D4): sem o quadro da regra global `section`, só uma
+    // linha fina no topo a partir do segundo, e o texto afastado da borda do bloco.
+    const layout = await overview(page).evaluate((block) => {
+      const style = getComputedStyle(block);
+      const inner = block.getBoundingClientRect().left + parseFloat(style.borderLeftWidth);
+      return {
+        blockMargin: style.marginTop,
+        padding: parseFloat(style.paddingLeft),
+        sections: [...block.querySelectorAll('.lesson-overview-section')].map((section) => {
+          const s = getComputedStyle(section);
+          return {
+            sides: [s.borderLeftWidth, s.borderRightWidth, s.borderBottomWidth],
+            top: s.borderTopWidth,
+            radius: s.borderTopLeftRadius,
+            margin: s.marginTop,
+            background: s.backgroundColor,
+            textOffset: section.querySelector('h3')!.getBoundingClientRect().left - inner,
+          };
+        }),
+      };
+    });
+    expect(layout.blockMargin).toBe('0px');
+    expect(layout.sections.length).toBeGreaterThan(1);
+    layout.sections.forEach((section, index) => {
+      expect(section.sides).toEqual(['0px', '0px', '0px']);
+      expect(section.top).toBe(index === 0 ? '0px' : '1px');
+      expect(section.radius).toBe('0px');
+      expect(section.margin).toBe('0px');
+      expect(section.background).toBe('rgba(0, 0, 0, 0)');
+      expect(section.textOffset).toBeGreaterThanOrEqual(layout.padding - 0.5);
+    });
+
     // Ler a seção completa: foco na seção 9, título visível e rota igual.
     await overview(page)
       .getByRole('button', { name: /^Ler a seção completa: 9\./ })

@@ -219,7 +219,7 @@ public final class StudyPlanPolicy {
     static List<DayKind> calendar(int n) {
         var kinds = new ArrayList<DayKind>(Collections.nCopies(n, DayKind.STUDY));
         if (n >= LONG_HORIZON) {
-            for (int day = WEEKLY_MOCK; day <= n - 3; day += WEEKLY_MOCK) kinds.set(day - 1, DayKind.MOCK_EXAM);
+            for (int day = WEEKLY_MOCK; day <= n - 4; day += WEEKLY_MOCK) kinds.set(day - 1, DayKind.MOCK_EXAM);
             kinds.set(n - 3, DayKind.MOCK_EXAM);
             kinds.set(n - 2, DayKind.MOCK_REVIEW);
         } else if (n >= 2) {

@@ -109,6 +109,22 @@ class StudyPlanPolicyTests {
     }
 
     @Test
+    void weeklyMockNeverFallsOnTheLastMainPhaseDay() {
+        var d = fortyQuestions();
+        var seventeen = kinds(plan(d, 17, 120));
+        assertThat(seventeen.get(13)).isEqualTo(STUDY);
+        assertThat(seventeen.subList(14, 17)).containsExactly(MOCK_EXAM, MOCK_REVIEW, LIGHT_REVIEW);
+        assertThat(seventeen.stream().filter(k -> k == MOCK_EXAM)).hasSize(2);
+        for (int n = 14; n <= 180; n++) {
+            var kinds = kinds(plan(d, n, 120));
+            for (int i = 1; i < n; i++)
+                assertThat(kinds.get(i - 1) == MOCK_EXAM && kinds.get(i) == MOCK_EXAM)
+                        .as("N = %d, dias %d e %d", n, i, i + 1)
+                        .isFalse();
+        }
+    }
+
+    @Test
     void oneWeekWithSixHoursPerDay() {
         // "Faltam 7 dias" contando hoje como o primeiro: a prova cai no 7º dia, então há 6 dias de estudo.
         var plan = plan(fortyQuestions(), 6, 360);

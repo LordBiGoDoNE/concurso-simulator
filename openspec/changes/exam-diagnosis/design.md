@@ -218,7 +218,7 @@ priority  = frequency × missRate × presence
 | 1 | `LIGHT_REVIEW` |
 | 2 | `MOCK_EXAM`, `LIGHT_REVIEW` |
 | 3–13 | `MOCK_EXAM` (N−1), `LIGHT_REVIEW` (N) |
-| ≥ 14 | `MOCK_EXAM` (N−2), `MOCK_REVIEW` (N−1), `LIGHT_REVIEW` (N); também `MOCK_EXAM` a cada 7º dia da fase principal |
+| ≥ 14 | `MOCK_EXAM` (N−2), `MOCK_REVIEW` (N−1), `LIGHT_REVIEW` (N); também `MOCK_EXAM` a cada 7º dia da fase principal, exceto o último dia dela (N−3), para não haver dois simulados seguidos |
 
 - **`LIGHT_REVIEW`:** até 60 minutos, só os 5 primeiros assuntos, sem questão nova.
 - **`MOCK_EXAM`:** até 180 minutos.
@@ -249,8 +249,8 @@ priority  = frequency × missRate × presence
 - **Prazo ≥ 14 dias:** começa com `LESSON` de 45 minutos quando há canônico. Depois
   vem `NOTEBOOK` enquanto houver pendentes (6 min por pendente, arredondado para 15).
   O resto é `PRACTICE`.
-- **Prazo menor:** `NOTEBOOK` primeiro, depois `PRACTICE`. `LESSON` só entra se
-  `missRate ≥ 0,6`.
+- **Prazo menor:** `LESSON` só entra se `missRate ≥ 0,6` e, quando entra, vem primeiro.
+  Depois vem `NOTEBOOK` e, por fim, `PRACTICE`.
 - **Assunto sem canônico:** recebe `NOTEBOOK` e `STUDY` (sem link). Nunca recebe
   `LESSON`, `PRACTICE` nem entra no simulado.
 

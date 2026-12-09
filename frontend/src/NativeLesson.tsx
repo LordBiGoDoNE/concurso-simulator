@@ -9,6 +9,8 @@ import {
 } from './native-lesson';
 import { lessonOutline } from './lesson-outline';
 import LessonOutlineNav, { goToLessonAnchor } from './LessonOutlineNav';
+import LessonOverview, { LESSON_TEXT_ID } from './LessonOverview';
+import { loadLessonSummary, type LessonSummary } from './lesson-summary';
 
 const reactAttributes: Record<string, string> = {
   colspan: 'colSpan',
@@ -107,6 +109,25 @@ function renderNode(node: LessonNode, key: number, anchors: Anchors): ReactNode 
   return createElement(node.tag, attrs, ...(node.tag === 'br' ? [] : children));
 }
 
+// A visão geral carrega depois da aula e nunca a bloqueia: sem resumo ou com falha,
+// a aula completa aparece sozinha (lesson-overview, D3).
+function useLessonSummary(lesson: NativeLessonDocument | null): LessonSummary | null {
+  const [loaded, setLoaded] = useState<{ lesson: NativeLessonDocument; summary: LessonSummary | null } | null>(null);
+  useEffect(() => {
+    if (!lesson) return;
+    const controller = new AbortController();
+    void loadLessonSummary(lesson, controller.signal)
+      .then((summary) => {
+        if (!controller.signal.aborted) setLoaded({ lesson, summary });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoaded({ lesson, summary: null });
+      });
+    return () => controller.abort();
+  }, [lesson]);
+  return loaded && loaded.lesson === lesson ? loaded.summary : null;
+}
+
 export default function NativeLesson({ topicId }: { topicId: string }) {
   const [retry, setRetry] = useState(0);
   const [state, setState] = useState<
@@ -138,6 +159,7 @@ export default function NativeLesson({ topicId }: { topicId: string }) {
   const current = state.topicId === topicId ? state : { phase: 'loading' as const };
   const lesson = current.phase === 'ready' ? current.document : null;
   const outline = useMemo(() => (lesson ? lessonOutline(lesson) : null), [lesson]);
+  const summary = useLessonSummary(lesson);
   if (current.phase === 'loading') return <p role="status">Carregando aula…</p>;
   if (current.phase === 'error')
     return (
@@ -152,9 +174,16 @@ export default function NativeLesson({ topicId }: { topicId: string }) {
   return (
     <>
       {outline && <LessonOutlineNav key={current.document.topicId} sections={outline.sections} />}
-      <article className="native-lesson" aria-label={'Conteúdo da aula: ' + current.document.title}>
-        {current.document.children.map((node, index) => renderNode(node, index, outline?.anchors ?? noAnchors))}
-      </article>
+      <div className="lesson-column">
+        {summary && <LessonOverview key={summary.topicId} summary={summary} />}
+        <article
+          id={LESSON_TEXT_ID}
+          className="native-lesson"
+          aria-label={'Conteúdo da aula: ' + current.document.title}
+        >
+          {current.document.children.map((node, index) => renderNode(node, index, outline?.anchors ?? noAnchors))}
+        </article>
+      </div>
     </>
   );
 }

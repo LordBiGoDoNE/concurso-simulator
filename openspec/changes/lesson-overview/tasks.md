@@ -23,20 +23,20 @@ Nos grupos de conteúdo, há também a conferência de fidelidade (D6).
 
 ## 1. Formato, validação e exibição, com piloto A07
 
-- [ ] 1.1 Criar `lesson-summary.ts` (D1–D3): tipos, `parseLessonSummary`, contagem de palavras, tempo estimado e `loadLessonSummary`.
-- [ ] 1.2 Criar a verificação do acervo no Vitest para todos os arquivos de `lesson-summaries/`:
+- [x] 1.1 Criar `lesson-summary.ts` (D1–D3): tipos, `parseLessonSummary`, contagem de palavras, tempo estimado e `loadLessonSummary`.
+- [x] 1.2 Criar a verificação do acervo no Vitest para todos os arquivos de `lesson-summaries/`:
   - `lessonDigest` igual ao manifesto;
   - seções válidas e em ordem;
   - tamanho entre 15% e 35%, com no máximo 3.000 palavras;
   - guarda de números e referências.
   Incluir também os casos de rejeição do parser.
-- [ ] 1.3 Criar o componente `LessonOverview` e a coluna da aula em `NativeLesson.tsx` (D4):
+- [x] 1.3 Criar o componente `LessonOverview` e a coluna da aula em `NativeLesson.tsx` (D4):
   - "Ler a seção completa" e "Ir para a aula completa" com foco;
   - recolher e expandir com `aria-expanded`;
   - aula sem resumo continua normal;
   - estilos dos dois temas em `lessons.css`.
-- [ ] 1.4 Escrever o resumo piloto da A07 e conferir a fidelidade (D6).
-- [ ] 1.5 Playwright:
+- [x] 1.4 Escrever o resumo piloto da A07 e conferir a fidelidade (D6).
+- [x] 1.5 Playwright:
   - A07 a 1440 px e a 360 px, nos dois temas;
   - tempo exibido de no máximo 15 min;
   - ida à seção com foco e rota preservada;
@@ -45,7 +45,7 @@ Nos grupos de conteúdo, há também a conferência de fidelidade (D6).
   - nada gravado;
   - aula sem resumo.
   Ajustar a geometria de `native-lessons.spec.ts` (D7).
-- [ ] 1.6 Documentar em `docs/lesson-overview.md` o formato, as regras de tamanho e fidelidade e como revisar um resumo quando a aula muda.
+- [x] 1.6 Documentar em `docs/lesson-overview.md` o formato, as regras de tamanho e fidelidade e como revisar um resumo quando a aula muda.
 
 ## 2. Resumos de Administrativo (A01–A06, A08), depende de 1
 

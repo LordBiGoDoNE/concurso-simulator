@@ -1,0 +1,167 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "M06",
+  "lessonDigest": "c895704b6e012b70e726f91deb6608715aec874946339b59936fe535eacd6791",
+  "sections": [
+    {
+      "sectionId": "lesson-M06-s1",
+      "title": "1. Equação é uma balança",
+      "paragraphs": [
+        "A letra x é o número desconhecido; 2 × x (ou 2x) é duas vezes esse número. Para manter os dois lados iguais, faça a mesma operação nos dois lados. 2 × x + 4 = 14: tire 4 (2 × x = 10), divida por 2 (x = 5) e confira: 2 × 5 + 4 = 14."
+      ],
+      "points": [
+        "Em linha: a × x + b = c → x = (c − b) ÷ a, com a diferente de zero (não se divide por zero).",
+        "x ÷ 3 = 6 pede multiplicar os dois lados por 3: x = 18.",
+        "Substituir o resultado na equação original detecta muitos erros de sinal."
+      ]
+    },
+    {
+      "sectionId": "lesson-M06-s2",
+      "title": "2. Parênteses e frases",
+      "paragraphs": [
+        "Distribuir é multiplicar cada termo do parêntese: a × (b + c) = a × b + a × c. 3 × (x + 2) = 15 vira 3 × x + 6 = 15, e x = 3. Antes de traduzir uma frase, diga o que x representa: “dobro de um número mais 7 é 19” é 2 × x + 7 = 19, e x = 6."
+      ],
+      "points": ["−(x − 2) = −x + 2.", "Dobro do número mais 7 não é o mesmo que dobro da soma do número com 7."]
+    },
+    {
+      "sectionId": "lesson-M06-s3",
+      "title": "3. Sistema: duas pistas ao mesmo tempo",
+      "paragraphs": [
+        "Os valores precisam funcionar nas duas equações. Eliminação: combinar as equações para cancelar uma variável. Substituição: usar um valor ou expressão equivalente na outra. x + y = 8 e x − y = 2: somando, 2 × x = 10, x = 5 e y = 3."
+      ],
+      "points": ["Acertar uma equação só não resolve o sistema; confira nas duas e verifique unidade e contexto."]
+    },
+    {
+      "sectionId": "lesson-M06-a1",
+      "title": "Aprofundamento 1 — Propriedades da igualdade e casos especiais",
+      "paragraphs": [
+        "Somar ou subtrair o mesmo número ou termo nos dois membros não muda a solução; multiplicar ou dividir os dois membros pelo mesmo número diferente de zero também não. Cada passo usa a operação inversa da que prende o x: + 9 sai subtraindo, × 5 sai dividindo. “Passar para o outro lado” é só um atalho dessas propriedades.",
+        "Com decimais, multiplique todos os termos por 10 ou 100: 0,3x − 0,5 = 1,6 vira 3x − 5 = 16, x = 7. O menos antes dos parênteses troca o sinal de todos os termos de dentro: 9 − (3x − 4) = 2x + 3 vira 13 − 3x = 2x + 3, x = 2.",
+        "Reduzida, a equação fica a × x = b. Com a ≠ 0, solução única x = b/a. Com 0 × x = b e b ≠ 0, é impossível (S = ∅). Com 0 × x = 0, é identidade: todo número real serve."
+      ],
+      "points": [
+        "Número pensado: desfaça na ordem inversa, com a operação inversa. ×2, +6, ÷4 dando 5: 5 × 4 = 20, 20 − 6 = 14, 14 ÷ 2 = 7. A última operação feita é a primeira desfeita.",
+        "Parâmetro: se x = 3 é solução de kx − 5 = 7, então 3k − 5 = 7 e k = 4. A resposta é k, não x.",
+        "Coeficiente com letra: em (m − 5)x = 10, com m = 5 fica 0x = 10, impossível; em (m − 5)x = m − 5, com m = 5 fica 0x = 0, identidade. Dividir por m − 5 sem olhar esse caso é dividir por zero."
+      ]
+    },
+    {
+      "sectionId": "lesson-M06-a2",
+      "title": "Aprofundamento 2 — Frações e incógnita no denominador",
+      "paragraphs": [
+        "Com frações, multiplique todos os termos dos dois membros pelo MMC dos denominadores, inclusive os sem fração, pondo parênteses nos numeradores com mais de um termo. (x + 2)/4 − (x − 1)/6 = 2, com MMC 12: 3(x + 2) − 2(x − 1) = 24, x = 16. Em x/3 + 4 = x/5 + 6, MMC 15: x = 15.",
+        "Com a incógnita no denominador, escreva primeiro a condição de existência: os valores que zeram algum denominador ficam proibidos. Depois multiplique pelo denominador, resolva e descarte valor proibido. (2x + 3)/(x + 2) = 3, com x ≠ −2, dá x = −3, que vale."
+      ],
+      "points": [
+        "Gastar 3/5 de x deixa 2/5 de x. Gasta 3/5, depois R$ 30, e fica com R$ 50: 2x/5 − 30 = 50, x = 200.",
+        "Proporção: 6/x = 9/12, com x ≠ 0, dá 9x = 72 e x = 8.",
+        "Valor descartado: (x + 1)/(x − 3) = 4/(x − 3) dá x = 3, que zera o denominador; S = ∅."
+      ]
+    },
+    {
+      "sectionId": "lesson-M06-a3",
+      "title": "Aprofundamento 3 — Montar a equação a partir do texto",
+      "paragraphs": [
+        "Roteiro: leia a pergunta primeiro, escolha a incógnita e escreva o que ela representa, escreva as outras quantidades em função de x, traduza a frase da igualdade, resolva, confira e responda exatamente o que foi pedido. Traduções: dobro 2x; terça parte x/3; 5 a mais x + 5; dobro do número mais 7 é 2x + 7; dobro da soma do número com 7 é 2(x + 7); consecutivos x e x + 1.",
+        "Retângulo com comprimento igual ao dobro da largura menos 3 m e perímetro 54 m: 2[x + (2x − 3)] = 54, largura 10 m e comprimento 17 m."
+      ],
+      "points": [
+        "A solução precisa caber no contexto: quantidade de objetos ou pessoas é inteira e não negativa; idade ou medida não é negativa. Fora disso, o modelo não tem solução válida; arredondar ou trocar o sinal muda o problema (3x + 4 = 18 dá 14/3, não inteiro).",
+        "Número de dois algarismos: 10a + b (não “ab”, que seria a × b); invertido, 10b + a. A diferença é 9(a − b) e a soma é 11(a + b).",
+        "Soma dos algarismos 11 e, invertido, diminui 45: a − b = 5, número 83."
+      ]
+    },
+    {
+      "sectionId": "lesson-M06-a4",
+      "title": "Aprofundamento 4 — Igualar duas expressões",
+      "paragraphs": [
+        "Quando duas quantidades mudam com x e se pergunta quando ficam iguais, escreva uma expressão para cada lado e iguale. Ponto de equilíbrio (lucro zero): receita (preço de venda × quantidade) = custo total (custo fixo + custo por unidade × quantidade). Custo fixo R$ 900, custo R$ 15 e venda R$ 24 por peça: 24x = 900 + 15x, x = 100 peças (cada peça deixa R$ 9; 900 ÷ 9 = 100). Acima de 100 há lucro.",
+        "Tarifas: R$ 50 + R$ 2,00 por km contra R$ 20 + R$ 3,50 por km se igualam em 20 km (diferença fixa 30 ÷ diferença por km 1,5). Acima de 20 km, o plano de tarifa por km menor fica mais barato."
+      ],
+      "points": [
+        "Saldos iguais: R$ 8.000 e R$ 5.000 pagando juntos R$ 4.000: sobram 9.000, R$ 4.500 para cada um; Carla paga 3.500 e Diego 500.",
+        "Idades: todas avançam o mesmo número de anos, e a diferença entre duas pessoas é sempre a mesma; “o triplo da idade” muda com o tempo.",
+        "Pai com 4 vezes a idade do filho e, daqui a 5 anos, o triplo: 4x + 5 = 3(x + 5), filho 10 e pai 40.",
+        "Lia 12 anos mais velha: Caio terá a terça parte da idade dela quando c = (c + 12)/3, c = 6."
+      ]
+    },
+    {
+      "sectionId": "lesson-M06-a5",
+      "title": "Aprofundamento 5 — Dois tipos de item, suposição e misturas",
+      "paragraphs": [
+        "Problemas com dois tipos de item dão duas equações: quantidade e valor. 40 ingressos, inteiras a R$ 30 e meias a R$ 15, total R$ 975: i + m = 40 e 30i + 15m = 975, logo 25 inteiras e 15 meias.",
+        "Método da suposição: suponha todos do tipo mais barato e divida o excesso pela diferença de preço. Todas meias dariam R$ 600; excesso 375 ÷ 15 = 25 inteiras. 26 moedas de R$ 0,25 e R$ 1,00 somando R$ 14,00: todas de 0,25 dariam R$ 6,50; 7,50 ÷ 0,75 = 10 moedas de R$ 1,00."
+      ],
+      "points": [
+        "Se o enunciado relaciona as quantidades, uma letra basta: x moedas de R$ 1, 3x de R$ 0,50 e 6 de R$ 0,10 somando R$ 15,60 dão 2,5x = 15, x = 6.",
+        "Mistura: custo total = preço médio × massa total. 6 kg a R$ 40/kg com x kg a R$ 25/kg para R$ 30/kg: 240 + 25x = 30(6 + x), x = 12 kg.",
+        "O preço médio fica entre os dois preços, mais perto do produto em maior quantidade."
+      ]
+    },
+    {
+      "sectionId": "lesson-M06-a6",
+      "title": "Aprofundamento 6 — Sistemas: substituição, adição e atalhos",
+      "paragraphs": [
+        "A solução de um sistema 2×2 é o par (x, y) que satisfaz as duas equações. Substituição: isole uma incógnita (de preferência com coeficiente 1), substitua na outra, resolva e volte. 3x + y = 7 e 2x − 3y = 12: y = 7 − 3x, então x = 3 e y = −2.",
+        "Adição: some as equações se os coeficientes de uma letra forem opostos, subtraia se forem iguais, ou multiplique antes. 2x + 3y = 8 e 3x + 2y = 7: multiplicando por 3 e por 2 e subtraindo, y = 2 e x = 1. Converta unidades antes: gramas para quilo em preço por quilo."
+      ],
+      "points": [
+        "Soma S e diferença D: maior = (S + D)/2 e menor = (S − D)/2. S = 50 e D = 14 dão 32 e 18.",
+        "Balanças: subtraia as pesagens (3 pacotes e 1 caixa = 20 kg; 1 pacote e 1 caixa = 12 kg; pacote 4 kg, caixa 8 kg).",
+        "Somas duas a duas: some as três equações. A + B = 13, B + C = 21 e A + C = 16 dão total 25; C = 12, A = 4, B = 9.",
+        "Responda o que foi pedido: x + y, o total ou uma só letra não é o par inteiro."
+      ]
+    },
+    {
+      "sectionId": "lesson-M06-a7",
+      "title": "Aprofundamento 7 — Classificação de sistemas, retas e parâmetros",
+      "paragraphs": [
+        "Possível e determinado (SPD): exatamente uma solução, retas concorrentes. Possível e indeterminado (SPI): infinitas soluções, retas coincidentes. Impossível (SI, ou incompatível): nenhuma solução, retas paralelas distintas.",
+        "Escreva o sistema como a1x + b1y = c1 e a2x + b2y = c2 e compare as razões entre os coeficientes correspondentes. Se as razões dos coeficientes de x e de y são diferentes, SPD. Se são iguais, não há solução única e decide o termo independente: na mesma proporção, SPI (2x + 3y = 6 e 4x + 6y = 12); fora dela, SI (2x + 3y = 6 e 4x + 6y = 10). Com coeficiente zero, há solução única exatamente quando a1 × b2 − a2 × b1 ≠ 0."
+      ],
+      "points": [
+        "Parâmetro: imponha a proporcionalidade dos coeficientes de x e de y e depois teste o termo independente.",
+        "2x − y = 4 e kx − 3y = 10: k = 6 torna o sistema impossível (deveria ser 12, é 10); qualquer k ≠ 6 dá SPD. Um único valor.",
+        "x − 2y = 5 e 3x − 6y = m: m = 15 dá SPI; qualquer m ≠ 15 dá SI. Infinitos valores.",
+        "x + y = 4 e kx + ky = 6: k = 3/2 dá SPI; qualquer outro k, SI.",
+        "Confira cada alternativa com a condição geral, não com um valor decorado."
+      ]
+    },
+    {
+      "sectionId": "lesson-M06-a8",
+      "title": "Aprofundamento 8 — Relação linear, encontro de móveis e equação modular",
+      "paragraphs": [
+        "Em y = ax + b, b é o valor de y quando x = 0 e a é a taxa de variação: a = (y2 − y1)/(x2 − x1). Com y = 11 para x = 2 e y = 23 para x = 6: a = 12/4 = 3, b = 5, y = 3x + 5; para y = 38, x = 11. Esquecer o termo fixo (38 ÷ 3) é o erro mais comum.",
+        "Distância = velocidade × tempo, nas mesmas unidades. Encontro em sentidos opostos: as velocidades se somam, (v1 + v2)t = D; 60 e 80 km/h a 210 km se encontram em 1,5 h. Perseguição no mesmo sentido: (v2 − v1)t = vantagem; 15 km de vantagem a 50 km/h contra 75 km/h dá 0,6 h = 36 min."
+      ],
+      "points": [
+        "Módulo é distância até o zero e nunca é negativo. |x − a| = b com b > 0: x = a + b ou x = a − b; com b = 0, x = a; com b < 0, sem solução.",
+        "|x + 1| = 7 dá {−8, 6}: as duas soluções precisam aparecer. |x − 2| = −3 não tem solução."
+      ]
+    },
+    {
+      "sectionId": "lesson-M06-a9",
+      "title": "Aprofundamento 9 — Mais exemplos resolvidos",
+      "paragraphs": [],
+      "points": [
+        "3c + 2p = 41 e 2c + 5p = 42: caneta R$ 4 e caderno R$ 11.",
+        "3x + my = 2 e 6x + 8y = 5 é impossível com m = 4.",
+        "5/(x − 1) = 2 + 1/(x − 1), com x ≠ 1: x = 3.",
+        "Rui com o triplo da idade de Ana e, há 4 anos, o quíntuplo: 3a − 4 = 5(a − 4), Ana 8 e Rui 24."
+      ]
+    },
+    {
+      "sectionId": "leitura-M06-18",
+      "title": "Pegadinhas e erros frequentes",
+      "paragraphs": [],
+      "points": [
+        "Multiplicar pelo MMC só os termos com fração.",
+        "Aceitar como solução o valor que zera o denominador.",
+        "Em idades, somar o tempo só à idade de uma pessoa.",
+        "Em perseguição, somar as velocidades; em encontro, subtrair.",
+        "Achar que coeficientes proporcionais sempre dão infinitas soluções.",
+        "Na equação modular, dar só uma das soluções; responder x quando pedem y, x + y ou o total."
+      ]
+    }
+  ]
+}

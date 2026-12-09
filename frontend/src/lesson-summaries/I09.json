@@ -1,0 +1,154 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "I09",
+  "lessonDigest": "1bffe3448672735bc60b5c0f1b8bbb484f0e75a67a9aeeb1a9a15fac8f8f7115",
+  "sections": [
+    {
+      "sectionId": "lesson-I09-s1",
+      "title": "1. Estrutura",
+      "paragraphs": [
+        "Referência da aula: PowerPoint do Microsoft 365 para Windows em português do Brasil. Apresentação é o arquivo completo; slide é cada página. Quatro recursos cuidam da aparência: Tema (guia Design) é o conjunto de cores, fontes e efeitos; Layout (Página Inicial > Layout) é a disposição dos espaços reservados; Slide Mestre (Exibir > Slide Mestre) guarda a formatação e os elementos comuns, e o que se altera nele vale para todos os slides baseados nele; Designer (Página Inicial ou Design) analisa o slide e sugere ideias de design prontas.",
+        "Tamanho do Slide fica em Design > Personalizar: Padrão (4:3), Widescreen (16:9, das apresentações novas) ou Personalizado."
+      ],
+      "points": [
+        "Slide Mestre define um padrão para todos os slides; Designer propõe arranjos para o slide em edição. Brasão em todos os slides: insira uma vez no Slide Mestre.",
+        "O tamanho e a orientação valem para todos os slides: não existe um slide 4:3 no meio de slides 16:9.",
+        "Maximizar mantém o conteúdo grande, e parte pode ficar fora do slide; Garantir o Ajuste reduz a escala para tudo caber."
+      ]
+    },
+    {
+      "sectionId": "lesson-I09-s2",
+      "title": "2. Objetos e organização",
+      "paragraphs": [
+        "Cada objeto fica em uma camada; o de cima cobre o de baixo. A ordem de empilhamento não muda posição nem tamanho. Em Página Inicial > Organizar: Trazer para a Frente (topo), Avançar (sobe uma), Enviar para Trás (fundo) e Recuar (desce uma).",
+        "O Painel de Seleção (Alt+F10) lista os objetos na ordem das camadas (o primeiro está por cima). Permite selecionar objeto coberto, ocultar ou mostrar pelo ícone de olho, reordenar e renomear. Objeto oculto continua no arquivo: ocultar não é excluir."
+      ],
+      "points": [
+        "Cortar (Formato da Imagem) só esconde as bordas; as áreas cortadas ficam no arquivo e podem ser recuperadas. Para eliminá-las: Compactar Imagens > Excluir áreas cortadas das imagens.",
+        "Captura de tela com CPF na lateral: cortar não basta para enviar o arquivo; é preciso excluir as áreas cortadas ou inserir imagem já editada.",
+        "Elementos do Gráfico (sinal de +) mostra, oculta ou formata partes: títulos, rótulos, legenda, linhas de grade. Estilos de Gráfico (pincel) troca o visual inteiro. Filtros de Gráfico (funil) escolhe séries e categorias."
+      ]
+    },
+    {
+      "sectionId": "lesson-I09-s3",
+      "title": "3. Transição x animação",
+      "paragraphs": [
+        "Transição ocorre entre slides: é o efeito da chegada de um slide, aplicado na guia Transições. Animação atua em objetos dentro do slide, na guia Animações, com quatro tipos: Entrada (aparece), Ênfase (chama atenção para objeto que já está no slide), Saída (desaparece) e Trajetórias de Animação (move-se por um caminho). Remover a transição não mexe nas animações, e vice-versa.",
+        "Na guia Transições: Opções de Efeito (variações, como direção), Duração (velocidade do efeito; valor maior é mais lento), Som, Avançar slide (ao clicar e/ou após um tempo) e Aplicar a Todos. A opção Nenhuma remove a transição.",
+        "Escolher outro efeito na galeria de animações substitui o anterior; Adicionar Animação acrescenta outro efeito ao mesmo objeto. O Painel de Animação lista os efeitos na ordem de execução, permite reordenar e remover um único efeito (o objeto continua). Para tirar todos os efeitos de um objeto, escolha Nenhuma; excluir o objeto apaga o objeto."
+      ],
+      "points": [
+        "Duração da transição é a velocidade do efeito; o tempo de avançar é quanto o slide fica na tela antes de mudar sozinho.",
+        "Iniciar: Ao Clicar espera um clique; Com o Anterior começa junto com o anterior; Após o Anterior começa logo depois que o anterior termina.",
+        "Atraso é a espera antes de começar; Duração é o tempo de execução. Após o Anterior, Atraso de 1,5 s e Duração de 0,5 s: espera 1,5 segundo e executa em meio segundo.",
+        "Aumentar o Atraso não deixa o efeito mais lento, só adia; para mais lento, aumenta-se a Duração.",
+        "Gatilho (botão Disparar): o efeito só começa ao clicar em um objeto específico, como um botão Ver resposta."
+      ]
+    },
+    {
+      "sectionId": "lesson-I09-s4",
+      "title": "4. Anotações e apresentação",
+      "paragraphs": [
+        "Modos de exibição (guia Exibir): Normal (edição, com painel de anotações embaixo, onde as anotações são digitadas), Estrutura de Tópicos (só o texto), Classificação de Slides (miniaturas lado a lado, para reordenar e organizar em seções), Anotações (página de anotações como será impressa), Modo de Exibição de Leitura (na janela do PowerPoint, não é edição) e Apresentação de Slides (tela inteira).",
+        "No Modo de Exibição do Apresentador, o palestrante vê o slide atual, o próximo slide, as anotações e um cronômetro; o público vê só o slide. É ligado na guia Apresentação de Slides e em geral entra sozinho com dois monitores."
+      ],
+      "points": [
+        "F5 inicia do começo; Shift+F5 do slide atual; Alt+F5 no Modo de Exibição do Apresentador; Esc encerra.",
+        "Ver todos os slides mostra as miniaturas para ir direto a qualquer uma e é o caminho para abrir slide oculto.",
+        "A lupa amplia temporariamente parte do slide, sem alterar o arquivo.",
+        "Tela preta: tecla B ou ponto; tela branca: W ou vírgula. Não encerra a apresentação.",
+        "Número do slide + Enter vai direto ao slide."
+      ]
+    },
+    {
+      "sectionId": "lesson-I09-s5",
+      "title": "5. Botões de ação e links",
+      "paragraphs": [
+        "Link liga texto, forma ou imagem a um destino: Inserir > Links > Link > Inserir Link (Ctrl+K). Em Vincular a: Página da Web ou Arquivo Existente, Colocar neste Documento (um slide da própria apresentação), Criar Novo Documento ou Endereço de Email. O link é acionado durante a apresentação. O botão Ação, no mesmo grupo, define o que acontece ao clicar ou passar o mouse (ir a outro slide, abrir programa, tocar som); os botões de ação prontos ficam em Inserir > Formas > Botões de Ação."
+      ],
+      "points": ["Link e Ação ficam na guia Inserir; Transições, Animações e Revisão não têm grupo de links."]
+    },
+    {
+      "sectionId": "lesson-I09-s6",
+      "title": "6. Criar, duplicar, reutilizar, ocultar e numerar slides",
+      "paragraphs": [
+        "Ctrl+M insere novo slide (só com os espaços reservados do layout) depois do selecionado; Ctrl+Shift+D duplica o slide, com todo o conteúdo, logo abaixo; Ctrl+D duplica o objeto selecionado. Para escolher o layout, use a seta de Novo Slide.",
+        "Reutilizar Slides (seta de Novo Slide) importa slides de outra apresentação como cópias independentes, sem vínculo. Por padrão adotam o tema do destino; com Manter formatação original, conservam o visual de origem."
+      ],
+      "points": [
+        "Ocultar Slide tira o slide da sequência, mas ele continua no arquivo; a miniatura fica esmaecida e com número riscado. Na apresentação é pulado; mostra-se por Ver todos os slides ou tecla H no slide anterior. Ocultar não é excluir.",
+        "Inserir > Cabeçalho e Rodapé, guia Slide: Data e hora, Número do slide, Rodapé e Não mostrar no slide de título (layout Slide de Título).",
+        "Aplicar vale só para o slide selecionado; Aplicar a Todos, para todos. A guia Anotações e Folhetos configura o material impresso."
+      ]
+    },
+    {
+      "sectionId": "lesson-I09-s7",
+      "title": "7. Vídeo, áudio e Cameo",
+      "paragraphs": [
+        "Vídeo entra por Inserir > Vídeo; selecionado, mostra as guias Formato do Vídeo (aparência) e Reprodução (comportamento). Em Reprodução > Iniciar: Na sequência de cliques (padrão), Automaticamente (assim que o slide aparece) ou Ao clicar no vídeo. A guia Reprodução também reúne tela inteira, repetição, ocultar enquanto não toca, volume e corte. Áudio segue a mesma lógica.",
+        "Cameo (Inserir > Cameo) coloca a imagem ao vivo da câmera do apresentador no slide, num espaço reservado formatável (guia Formato da Câmera)."
+      ],
+      "points": [
+        "A guia Transições não controla vídeo.",
+        "Só cabe um Cameo por slide; para vários slides, insira-o em um layout do Slide Mestre. É recurso recente, ausente em versões antigas, e fica em Inserir."
+      ]
+    },
+    {
+      "sectionId": "lesson-I09-s8",
+      "title": "8. Configurar e gravar a apresentação",
+      "paragraphs": [
+        "Configurar Apresentação de Slides (guia Apresentação de Slides) define tipo (orador, pessoa em janela ou quiosque, que repete até Esc), opções (repetir continuamente, Mostrar sem narração, Mostrar sem animação, cor da caneta e do laser), quais slides, como avançar e qual monitor. Iniciar a apresentação só executa; quem configura é essa caixa.",
+        "Gravar registra, slide a slide, a narração (e o vídeo, com câmera ligada), os intervalos e os traços de caneta e laser, para reprodução posterior com fala e ritmo originais."
+      ],
+      "points": [
+        "Mostrar sem animação e Mostrar sem narração desativam naquela exibição, sem apagar do arquivo.",
+        "Pausar permite retomar sem recomeçar. A narração não é gravada durante a transição: espere o slide entrar.",
+        "Regravar um slide substitui os registros anteriores dele; os outros ficam como estavam.",
+        "Limpar tem opções separadas para intervalos e narração, no slide atual ou em todos. Tempo longo só no slide 4: limpe os intervalos no slide atual.",
+        "Desmarcar Reproduzir Narrações exibe sem a narração sem apagá-la; Usar Intervalos faz o mesmo para o avanço automático."
+      ]
+    },
+    {
+      "sectionId": "lesson-I09-s9",
+      "title": "9. Imprimir slides, anotações e folhetos",
+      "paragraphs": [
+        "Arquivo > Imprimir (Ctrl+P): Slides em Página Inteira (um por folha), Anotações (slide em cima e anotações embaixo), Estrutura de Tópicos (só texto) e Folhetos (1, 2, 3, 4, 6 ou 9 miniaturas por folha)."
+      ],
+      "points": [
+        "O folheto de 3 slides por página traz linhas para o público anotar. Folhetos não imprimem as anotações do apresentador; para isso, o layout Anotações."
+      ]
+    },
+    {
+      "sectionId": "lesson-I09-s10",
+      "title": "10. Acessibilidade",
+      "paragraphs": [
+        "Apresentação acessível pode ser entendida por quem usa leitor de tela ou não distingue cores. O Verificador de Acessibilidade fica em Revisão > Verificar Acessibilidade e aponta problemas e correções."
+      ],
+      "points": [
+        "Texto alternativo em imagens, gráficos e formas: é o que o leitor de tela lê.",
+        "Ordem de leitura segue a ordem de registro dos objetos (em geral, a de inserção), que pode diferir da visual; corrige-se no painel Ordem de Leitura.",
+        "Título exclusivo em cada slide, porque o leitor de tela navega por lista de títulos.",
+        "Não usar só a cor para informar e manter contraste entre texto e fundo. Um cuidado não substitui o outro."
+      ]
+    },
+    {
+      "sectionId": "lesson-I09-s11",
+      "title": "11. PowerPoint para a Web: limites",
+      "paragraphs": [
+        "A versão do navegador abre, edita e apresenta, mas não tem todos os recursos do desktop. Repetição contínua (loop) não tem suporte na Web; é da caixa Configurar Apresentação de Slides no desktop. A Web reproduz animações, mas gatilhos constam como suportados só no PowerPoint para PC. Se depender de loop ou gatilhos, teste antes ou use o desktop."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "leitura-I09-15",
+      "title": "Exemplos resolvidos",
+      "paragraphs": ["Os exemplos combinam os ajustes de animação, numeração e apresentação."],
+      "points": [
+        "Mapa e legenda juntos com um clique e título lento um segundo depois: mapa Ao Clicar, legenda Com o Anterior, título Após o Anterior com Atraso de 1 s e Duração maior.",
+        "Número em todos os 12 slides menos na capa: Número do slide e Não mostrar no slide de título, depois Aplicar a Todos.",
+        "Slide reserva: ocultar o slide 9, começar no slide 6 com Shift+F5, pausar com a tecla B e abrir o slide 9 por Ver todos os slides se perguntarem.",
+        "Slides de outro arquivo mantendo o fundo azul: Reutilizar Slides com Manter formatação original; correções posteriores no original não chegam às cópias."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "I10",
+  "lessonDigest": "1f640a7fb5f0102a127314c44434ef6ce15e53f214ca08e3a21c123fbedc0197",
+  "sections": [
+    {
+      "sectionId": "lesson-I10-s1",
+      "title": "1. E-mail: Para, Cc e Cco",
+      "paragraphs": [
+        "Referência da aula: Edge, Chrome e Firefox no Windows 11, Outlook (Microsoft 365) e Thunderbird, e operadores da Pesquisa Google. E-mail é um serviço de comunicação pela rede, com endereços no formato usuario@dominio; depois do @ vem o domínio do provedor ou da instituição.",
+        "Para indica os destinatários principais, de quem se espera ação; Cc (com cópia) é para quem deve tomar conhecimento; os dois são vistos por todos. Cco (com cópia oculta) só o remetente vê. Use Cco ao escrever para muitas pessoas que não se conhecem."
+      ],
+      "points": [
+        "Responder vai só ao remetente original, sem os anexos.",
+        "Responder a Todos vai ao remetente e a todos em Para e Cc, sem os anexos.",
+        "Encaminhar vai a novos destinatários e inclui os anexos automaticamente.",
+        "Quem está em Cco não entra na resposta dos outros. Se ele usar Responder a Todos, a resposta vai ao remetente e a Para e Cc, e todos descobrem que ele recebeu.",
+        "Outlook reúne e-mails, calendário, contatos e tarefas, no computador, no celular e na Web; não é editor de texto nem navegador. Thunderbird, da Mozilla, é outro cliente de e-mail.",
+        "Antes de enviar, ainda é possível acrescentar ou retirar nomes em Para, Cc e Cco."
+      ]
+    },
+    {
+      "sectionId": "lesson-I10-s2",
+      "title": "2. Anexos",
+      "paragraphs": [
+        "Anexo é qualquer arquivo digital enviado junto à mensagem. Não é o endereço, o assunto, um antivírus nem o servidor. Link de compartilhamento em nuvem cumpre finalidade semelhante, mas não é anexar os bytes do arquivo."
+      ],
+      "points": [
+        "O limite de tamanho é do serviço de e-mail; acima dele o servidor recusa a mensagem, e a saída é enviar link da nuvem.",
+        "Anexo inesperado pode conter código malicioso: confirme remetente e contexto antes de abrir.",
+        "Ao responder, o anexo recebido não volta; ao encaminhar, segue junto."
+      ]
+    },
+    {
+      "sectionId": "lesson-I10-s3",
+      "title": "3. URL e link",
+      "paragraphs": [
+        "URL identifica um recurso; link é o elemento clicável que aponta para ele. Em https://portal.exemplo.gov.br/servicos/matricula/consulta.html?serie=5&turno=manha#documentos, a ordem é fixa: esquema (https, antes de ://), domínio (até a primeira barra, indica o servidor), caminho (/servicos/matricula/consulta.html), consulta (depois de ?, pares nome=valor separados por &) e fragmento (#documentos, parte dentro do documento, não enviada ao servidor). Nem toda URL tem consulta ou fragmento.",
+        "Endereço absoluto traz esquema, domínio e caminho. Link relativo omite partes, completadas com o endereço da página base: vagas.html fica na mesma pasta; ../contato.html sobe um nível; /mapa.html parte da raiz do domínio; #documentos é outra parte da mesma página."
+      ],
+      "points": [
+        "A porta pode vir após o domínio (exemplo.org:8080); em geral é omitida: 80 para HTTP e 443 para HTTPS.",
+        "Codificação por percentual: % seguido de dois dígitos hexadecimais; o espaço vira %20. Não é senha nem prova de identidade.",
+        "Ao resolver ../, tire o nome do arquivo da base, suba uma pasta e acrescente o destino. O arquivo da base nunca vira pasta e o link relativo nunca troca o domínio.",
+        "Link absoluto, como https://outro.exemplo.org/a.html, não depende da base."
+      ]
+    },
+    {
+      "sectionId": "lesson-I10-s4",
+      "title": "4. Busca",
+      "paragraphs": [
+        "Consultas específicas reduzem ruído; sempre avalie fonte, data e autenticidade. O buscador procura em toda a Web; para achar palavra na página aberta, o comando é Ctrl+F."
+      ],
+      "points": [
+        "Aspas pedem a expressão exata, na ordem digitada; o sinal de menos, colado à palavra, exclui páginas com ela (mercúrio -planeta).",
+        "site: restringe a um site ou domínio; filetype: a um tipo de arquivo (filetype:pdf). Sem espaço depois dos dois-pontos.",
+        "before: e after: restringem por data e podem formar um período (after:2024 before:2026). O filtro só seleciona: confira a data real no documento.",
+        "Cada operador tem um papel: site: espera domínio, não formato; filetype: espera formato; o sinal de menos não restringe a domínio. Operadores podem ser combinados.",
+        "\"plano municipal de educação\" site:exemplo.sp.gov.br filetype:pdf busca a frase exata, só naquele domínio, só em PDF."
+      ]
+    },
+    {
+      "sectionId": "lesson-I10-s5",
+      "title": "5. Segurança e impressão",
+      "paragraphs": [
+        "HTTP transmite páginas da Web; HTTPS é a versão criptografada, que usa o protocolo TLS para cifrar a comunicação entre navegador e servidor: quem intercepta não lê senhas nem dados de formulário. Protege o trajeto dos dados, mas não garante que o site seja legítimo; um domínio malicioso também pode usar HTTPS. Navegadores permitem imprimir ou salvar a página em PDF, conforme o sistema."
+      ],
+      "points": [
+        "Spam é e-mail não solicitado enviado em massa; pode ser propaganda, boato ou golpe, não precisa ser comercial.",
+        "Phishing imita uma instituição real para obter senhas, dados pessoais ou de cartão. Engenharia social engana a pessoa para que ela mesma entregue a informação.",
+        "Não confundir: quebrar senhas e invadir é ação de invasor (cracker); programa desatualizado é vulnerabilidade; erro de usuário é falha humana interna.",
+        "Contra phishing: conferir o domínio real do link, desconfiar de urgência e nunca informar senha em resposta a mensagem."
+      ]
+    },
+    {
+      "sectionId": "lesson-I10-s6",
+      "title": "6. Protocolos de e-mail e Caixa de saída",
+      "paragraphs": [
+        "O programa usa um protocolo para enviar e outro para receber. SMTP é o envio (servidor de saída), do programa ao servidor e entre servidores; não lê a caixa de entrada. POP3 recebe por download: conecta, baixa e desconecta, sem sincronizar pastas; a cópia no servidor pode ser apagada ou mantida, conforme a configuração. IMAP recebe com sincronização: as mensagens ficam no servidor e todos os dispositivos mostram o mesmo conteúdo, estado e pastas.",
+        "A Caixa de saída guarda mensagens prontas que ainda não foram enviadas; é uma fila. No Thunderbird, Arquivo > Enviar depois coloca a mensagem ali (a ajuda chama a pasta de Saída); o mesmo ocorre em modo off-line. Rascunhos guarda mensagens em redação. Enviados prova que o envio foi feito, mas não que o destinatário recebeu ou leu."
+      ],
+      "points": [
+        "HTTP e FTP não são protocolos de e-mail. POP3 e IMAP não enviam: o envio é sempre SMTP.",
+        "Recebe mas não envia: confira o Servidor de envio (SMTP) nas Configurações da conta (servidor, porta, segurança, autenticação); mexer no IMAP não resolve.",
+        "No Thunderbird, servidores SMTP são cadastrados à parte; duas contas podem usar o mesmo, se o provedor permitir, e a autenticação continua exigida.",
+        "Não é verdade que o POP sempre apaga do servidor: o Thunderbird pode manter as mensagens lá.",
+        "No IMAP, apagar em um dispositivo apaga no servidor e nos outros. Sincronizar não é cópia de segurança.",
+        "O Thunderbird pode baixar só os cabeçalhos; sem conexão, mensagem sem corpo baixado não abre, e a pesquisa no corpo só acha o que já foi baixado."
+      ]
+    },
+    {
+      "sectionId": "lesson-I10-s7",
+      "title": "7. Navegadores: cache, cookies, histórico e navegação privativa",
+      "paragraphs": [
+        "Navegador abre páginas da Web: Edge, Chrome e Firefox. Não são navegadores o buscador (Google é site de pesquisa), a Adobe, a impressora e o pop-up. Histórico é a lista de páginas visitadas (Ctrl+H). Cache é a cópia local temporária de partes dos sites, para abrir mais rápido. Cookies são pequenos dados que o site grava para guardar preferências e a sessão.",
+        "A navegação privativa não guarda no dispositivo histórico, cookies, dados de sites, cache nem o que foi digitado em formulários. No Firefox, os cookies da sessão privativa ficam separados dos das janelas comuns e são descartados quando a última janela privativa é fechada; você também é desconectado dos sites em que entrou nessa sessão. Protege diante de outras pessoas que usam o mesmo dispositivo, não diante da rede."
+      ],
+      "points": [
+        "Página desatualizada ou misturada: causa provável é cache velho; limpe e recarregue. Ignorar o cache: Ctrl+F5 no Firefox; Shift+F5 ou Ctrl+Shift+R no Edge. Limpar cache não apaga documentos.",
+        "Limpar cookies exige novo login; a conta continua no servidor. Dá para limpar só um site (Limpar dados de sites específicos); Ctrl+Shift+Delete abre a limpeza no Firefox e no Edge.",
+        "Atalhos: Nova janela privativa no Firefox (Ctrl+Shift+P); InPrivate no Edge e anônima no Chrome (Ctrl+Shift+N).",
+        "Downloads e favoritos criados na janela privativa permanecem. Ela não apaga documentos, não limpa dados de outras pessoas e não remove programas.",
+        "Não dá anonimato, não oculta IP nem localização, não esconde a atividade de sites, provedor, escola ou empregador, não protege contra programas espiões e não dispensa login."
+      ]
+    },
+    {
+      "sectionId": "lesson-I10-s8",
+      "title": "8. Recursos do navegador",
+      "paragraphs": [
+        "Ctrl+F procura o texto somente na página aberta, destaca e conta as ocorrências; F3 vai para a próxima. Ctrl+J abre os downloads; clicar no link só inicia o pedido, então confira o status do item (em andamento, pausado, com falha ou concluído). Favorito (estrela ou Ctrl+D) é referência ao endereço, não cópia da página: sem Internet, não garante acesso.",
+        "Extensões acrescentam funções, mas podem fazer um site funcionar mal. Teste por eliminação, uma por vez; o Modo de solução de problemas do Firefox reinicia com todas desativadas. Permissões (notificações, câmera, microfone, localização) valem por site e podem ser revistas."
+      ],
+      "points": [
+        "Remover do histórico tira só o registro; Excluir arquivo baixado apaga do disco; Limpar downloads limpa a lista sem excluir arquivos.",
+        "Em Configurações > Downloads > Arquivos e aplicativos, cada tipo tem ação própria; Sempre perguntar vale só para aquele tipo. Abrir com aplicativo também baixa o arquivo.",
+        "Exportar favoritos para HTML gera arquivo importável em outro navegador; o backup JSON serve ao próprio Firefox. Importar dados de outro navegador permite escolher origem, perfil e quais dados.",
+        "Informações da página (Ctrl+I), aba Permissões: Permitir, Bloquear ou Sempre perguntar; não atesta que o conteúdo é verdadeiro. Remover site revoga e permite novo pedido; Bloquear impede novos pedidos.",
+        "Notificações Web Push chegam mesmo sem o site em aba aberta; fechar a aba ou apagar o favorito não cancela. É preciso revogar ou bloquear.",
+        "Site com defeito: teste outro site (conexão), o mesmo site em outro navegador (se funciona, a causa é o primeiro) e limpe cache e cookies antes de testar extensões."
+      ]
+    },
+    {
+      "sectionId": "lesson-I10-s9",
+      "title": "9. Internet, intranet, extranet e protocolos",
+      "paragraphs": [
+        "Internet é a rede mundial e pública. Intranet é a rede privada e interna da organização, com as mesmas tecnologias da Internet, só para usuários autorizados dela. Extranet libera parte dos sistemas, de forma restrita e controlada, a usuários externos determinados, como fornecedores e parceiros. Wi-Fi é tecnologia de acesso sem fio, não um desses alcances."
+      ],
+      "points": [
+        "DNS traduz nomes de domínio em endereços IP; DHCP entrega automaticamente as configurações de rede, como o IP.",
+        "FTP transfere arquivos e o FTP comum não criptografa; Telnet é acesso remoto em modo terminal; UDP é protocolo de transporte simples.",
+        "HTTP e HTTPS transmitem páginas; SMTP envia e POP3 e IMAP recebem e-mail."
+      ]
+    },
+    {
+      "sectionId": "leitura-I10-13",
+      "title": "Exemplos resolvidos",
+      "paragraphs": ["Os exemplos aplicam a leitura de URL, os operadores de busca e os protocolos."],
+      "points": [
+        "Em ?ubs=12&mes=11#horarios há dois parâmetros (ubs vale 12; mes vale 11) e o fragmento #horarios.",
+        "Na página /alunos/turmas/lista.html, notas.html fica em /alunos/turmas/ e ../calendario.html vai para /alunos/calendario.html, no mesmo domínio.",
+        "\"lei orgânica\" site:camara.exemplo.sp.gov.br filetype:pdf -emenda: frase exata, só no domínio, só PDF, sem emenda.",
+        "Mesmas pastas no computador e no celular: IMAP para receber e SMTP para enviar.",
+        "Comprovante baixado em janela privativa continua na pasta de downloads, e a empresa dona da rede pode ter visto o acesso."
+      ]
+    }
+  ]
+}

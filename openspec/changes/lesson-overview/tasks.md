@@ -54,8 +54,8 @@ Nos grupos de conteúdo, há também a conferência de fidelidade (D6).
 
 ## 3. Resumos das disciplinas comuns (P01–P10, I01–I10, M01–M12), depende de 1
 
-- [ ] 3.1 Escrever os 32 resumos (D6) e conferir a fidelidade de cada um.
-- [ ] 3.2 Passar a verificação do acervo e habilitar os resumos no app local.
+- [x] 3.1 Escrever os 32 resumos (D6) e conferir a fidelidade de cada um.
+- [x] 3.2 Passar a verificação do acervo e habilitar os resumos no app local.
 
 ## 4. Resumos de Escolar (S01–S11), depende de 1
 

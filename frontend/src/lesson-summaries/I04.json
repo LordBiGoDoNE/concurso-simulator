@@ -1,0 +1,138 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "I04",
+  "lessonDigest": "c196fb22e2a9c722b8775f1d3a979570a8e66918e68260f5bc91722f15b05c7f",
+  "sections": [
+    {
+      "sectionId": "lesson-I04-s1",
+      "title": "1. Tabelas",
+      "paragraphs": [
+        "Tabelas têm linhas, colunas e células; fazem cálculos simples, mas para análise numérica o Excel é mais adequado. Insere-se em Inserir > Tabela, pela grade ou pela caixa Inserir Tabela, onde se informa a quantidade de colunas e de linhas. Com o cursor na tabela surgem as guias Design da Tabela (estilos, sombreamento, bordas) e Layout da Tabela (linhas, colunas, células, tamanho), que não é a guia Layout da página.",
+        "Converter Texto em Tabela (Inserir > Tabela) monta a tabela a partir de dois sinais: o caractere separador (tabulação, vírgula ou outro) define as colunas e cada marca de parágrafo define uma linha. Na caixa, confira colunas e linhas, o ajuste automático e o separador em Separar texto em. O inverso é Converter em Texto (Layout da Tabela, grupo Dados): cada linha vira um parágrafo e o conteúdo é preservado."
+      ],
+      "points": [
+        "Mesclar Células une células vizinhas da mesma linha ou coluna; Dividir Células pede o número de colunas e de linhas.",
+        "Largura de coluna fixa não muda quando o texto cresce; ajuste automático ao conteúdo dá a cada coluna a largura do seu texto; ajuste automático à janela ocupa a largura disponível e acompanha mudanças, como de margens.",
+        "Se o conteúdo tem vírgula (endereço), não use vírgula como separador: use tabulações. Separador sobrando gera coluna extra; Mostrar/Ocultar (¶) ajuda a enxergar.",
+        "Bordas são formatação e saem na impressão (tabela nova vem com bordas pretas); linhas de grade (Exibir Linhas de Grade) só aparecem na tela e valem para todas as tabelas.",
+        "Na tabela: Tab vai à próxima célula, Shift+Tab volta, Ctrl+Tab insere uma tabulação na célula."
+      ]
+    },
+    {
+      "sectionId": "lesson-I04-s2",
+      "title": "2. Quebra de página x seção",
+      "paragraphs": [
+        "Quebra de linha (Shift+Enter), de página (Ctrl+Enter) e de coluna (Ctrl+Shift+Enter) só mudam o ponto em que o texto continua; nenhuma cria seção, e na quebra de página cabeçalho, rodapé e numeração continuam iguais. Seção é o trecho que pode ter configuração de página própria: margens, orientação, colunas, cabeçalho, rodapé e numeração. As quebras de seção ficam em Layout > Quebras.",
+        "Para excluir uma quebra de seção, com as marcas visíveis, ponha o cursor logo antes dela e pressione Delete. O texto não é apagado: o trecho vira uma seção só e assume a formatação da seção seguinte (se a 1 era retrato e a 2 paisagem, tudo fica em paisagem)."
+      ],
+      "points": [
+        "Próxima Página: nova seção na página seguinte; é a quebra para começar página nova com rodapé ou numeração diferentes.",
+        "Contínua: cria seção na mesma página, por exemplo para mudar o número de colunas.",
+        "Página Par e Página Ímpar: a seção começa na próxima página par ou ímpar (do fim da página 3 vai para a 4 ou para a 5).",
+        "O Word para a Web insere quebras de página, mas não de seção.",
+        "Mostrar/Ocultar (¶) ou Ctrl+Shift+8 exibe as marcas de formatação e as quebras.",
+        "Para só repetir cabeçalho ou rodapé, mantenha a quebra e use Vincular ao anterior."
+      ]
+    },
+    {
+      "sectionId": "lesson-I04-s3",
+      "title": "3. Numeração e campos",
+      "paragraphs": [
+        "O número de página é um campo, inserido em Inserir > Número de Página; em Formatar Números de Página escolhe-se o formato (1, 2, 3; i, ii, iii; a, b, c) e o valor inicial em Iniciar em. Como é configuração da seção, dá para numerar o início em romanos e reiniciar em 1, em arábicos, na seção seguinte.",
+        "Campo é um código que o Word calcula e substitui por um resultado: PAGE dá o número da página, DATE a data atual. Sumário, índice remissivo, legendas e referências cruzadas também são campos, por isso podem ficar desatualizados até serem atualizados."
+      ],
+      "points": [
+        "F9 atualiza; Shift+F9 alterna código e resultado no campo; Alt+F9 alterna em todos os campos; Ctrl+F9 insere campo vazio.",
+        "Ctrl+Shift+F9 desvincula: o resultado vira texto comum, de forma definitiva.",
+        "Ctrl+F11 bloqueia (continua campo, sem atualizar); Ctrl+Shift+F11 desbloqueia.",
+        "F11 vai ao próximo campo e Shift+F11 ao anterior; Alt+Shift+P insere PAGE e Alt+Shift+D insere DATE.",
+        "Bloquear não é desvincular: o bloqueado pode voltar a atualizar; o desvinculado deixou de ser campo."
+      ]
+    },
+    {
+      "sectionId": "lesson-I04-s4",
+      "title": "4. Índices e legendas",
+      "paragraphs": [
+        "Os recursos de documento longo ficam na guia Referências (questões trocam por Design, Layout, Revisão ou Correspondências): Sumário, Notas de Rodapé, Citações e Bibliografia, Legendas e Índice. O sumário é montado a partir dos parágrafos com estilo de título (Título 1, Título 2) e é um campo: não muda sozinho. Atualizar Sumário oferece atualizar só os números de página ou o sumário inteiro, que recolhe títulos novos ou renomeados. Sumário digitado à mão não é atualizado.",
+        "Legenda é um rótulo numerado (Figura 1, Tabela 2) inserido com o objeto selecionado em Referências > Inserir Legenda; o número é campo, e após mover ou excluir legendas, selecione tudo e pressione F9. As legendas alimentam o índice de ilustrações."
+      ],
+      "points": [
+        "Inserir Citação: escolha o estilo (APA, MLA e outros), cursor no fim do trecho; fonte cadastrada se escolhe na lista, nova via Adicionar Nova Fonte.",
+        "Índice remissivo: lista termos em ordem alfabética com as páginas, em geral no final.",
+        "Marcar Entrada (Alt+Shift+X) insere um campo XE; depois Inserir Índice e, com novas entradas, F9 no índice.",
+        "Sumário vem dos estilos de título; índice remissivo das entradas marcadas; índice de ilustrações das legendas."
+      ]
+    },
+    {
+      "sectionId": "lesson-I04-s5",
+      "title": "5. Objetos e caixas de texto",
+      "paragraphs": [
+        "Imagens, formas, gráficos e caixas de texto são objetos inseridos; o ajuste de texto define como o texto flui em torno do objeto."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "lesson-I04-s6",
+      "title": "6. Cabeçalho e rodapé por seção",
+      "paragraphs": [
+        "Cabeçalho e rodapé são áreas das margens superior e inferior que se repetem nas páginas; clique duplo abre a edição e a guia Cabeçalho e Rodapé, e Esc ou Fechar Cabeçalho e Rodapé sai. Primeira Página Diferente deixa a primeira página com cabeçalho e rodapé próprios (vazios de início), recurso para a capa sem número, sem criar seção. Também há a opção de pares e ímpares diferentes, para frente e verso: uma seção pode ter até três cabeçalhos.",
+        "Uma seção nova nasce com cabeçalho e rodapé vinculados à anterior. Para mudar a partir de certo ponto: quebra de seção Próxima Página, clique duplo no cabeçalho da nova seção, desative Vincular ao anterior e edite; o anterior não muda."
+      ],
+      "points": [
+        "Primeira Página Diferente vale por seção, para a seção do cursor.",
+        "Cabeçalho e rodapé têm vínculos separados: desvincular um não desvincula o outro.",
+        "Com primeira página ou pares e ímpares diferentes, cada tipo se liga ao mesmo tipo da seção anterior.",
+        "Vincular ao anterior esmaecido: cursor na primeira seção ou documento com seção única."
+      ]
+    },
+    {
+      "sectionId": "lesson-I04-s7",
+      "title": "7. Notas de rodapé e notas de fim",
+      "paragraphs": [
+        "Notas trazem explicações ou fontes ligadas a um ponto do texto. O Word coloca no corpo uma marca de referência (número ou símbolo sobrescrito), repetida no início da nota, e renumera as marcas sozinho. Nota de rodapé não é o rodapé da seção: a nota aparece só na página da marca e se insere pela guia Referências; o rodapé se repete nas páginas da seção e se insere pela guia Inserir ou clique duplo na margem inferior."
+      ],
+      "points": [
+        "Nota de rodapé: pé da página da marca; Referências > Inserir Nota de Rodapé ou Ctrl+Alt+F.",
+        "Nota de fim: final do documento ou da seção; Inserir Nota de Fim ou Ctrl+Alt+D.",
+        "Para excluir, apague a marca de referência no corpo; apagar só o texto da nota deixa a marca."
+      ]
+    },
+    {
+      "sectionId": "lesson-I04-s8",
+      "title": "8. Margens e marca-d'água",
+      "paragraphs": [
+        "As margens ficam em Layout > Margens; quando as medidas não batem com uma predefinição, use Margens Personalizadas, que abre Configurar Página na aba Margens, para digitar Superior, Inferior, Esquerda e Direita (por exemplo, 4 cm em cima e 2,5 cm nas demais). O grupo Parágrafo trata de recuos, não de margens; Revisão e Exibir não têm comando de margens.",
+        "Marca-d'água é texto ou imagem esmaecida atrás do conteúdo, em todas as páginas, em Design > Marca-d'água: prontas (RASCUNHO, CONFIDENCIAL, NÃO COPIAR) ou Marca-d'água Personalizada, de texto ou de imagem (Selecionar Imagem)."
+      ],
+      "points": [
+        "Tabela, gráfico e vídeo não são opções de marca-d'água.",
+        "O Word para a Web exibe a marca-d'água, mas não insere nem altera; use Abrir no Word."
+      ]
+    },
+    {
+      "sectionId": "lesson-I04-s9",
+      "title": "9. Modelos, PDF e impressão",
+      "paragraphs": [
+        "Modelo é ponto de partida para novos documentos (timbre, textos padrão, estilos, layout); cada documento criado é um arquivo novo e o modelo não muda. O usuário cria modelo salvando um documento existente como .dotx (ou .dotm, com macros), que vai por padrão para Modelos Personalizados do Office, em Documentos; o documento de origem continua utilizável.",
+        "O Word abre PDF para edição avisando que fará uma conversão: cria cópia editável e deixa o PDF intacto. Como o PDF guarda posições e não a estrutura, o layout pode mudar; funciona melhor em PDF de texto, e PDF digitalizado pode chegar como imagem, sem texto editável."
+      ],
+      "points": [
+        ".docx documento; .dotx modelo; .dotm modelo habilitado para macros.",
+        "Elementos mal convertidos do PDF incluem tabelas, notas de rodapé que ocupam mais de uma página, notas de fim, quadros, bordas e cores de página e alterações controladas; nota de rodapé não reconhecida vira texto comum.",
+        "Imprimir: Arquivo > Imprimir (Ctrl+P). Imprimir Todas as Páginas é o padrão; Imprimir Página Atual sai só a página exibida.",
+        "Impressão Personalizada: hífen para intervalo e vírgula para itens (2-4 imprime 2, 3 e 4; 1, 5-7 imprime 1, 5, 6 e 7)."
+      ]
+    },
+    {
+      "sectionId": "leitura-I04-14",
+      "title": "Pegadinhas e erros frequentes",
+      "paragraphs": ["Confusões que a aula aponta como frequentes."],
+      "points": [
+        "Digitar números de página à mão ou criar sumário manual e esperar atualização.",
+        "Achar que a quebra Contínua muda de página ou que a quebra de página comum permite outro rodapé.",
+        "Chamar de sumário o índice remissivo: sumário lista títulos; índice lista termos e páginas.",
+        "Pressionar Tab na tabela esperando tabulação: Tab muda de célula."
+      ]
+    }
+  ]
+}

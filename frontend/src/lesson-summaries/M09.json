@@ -1,0 +1,192 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "M09",
+  "lessonDigest": "5084d786d39d7b5aa6b8e8dd9336d4f73694eed74541decc214268543b6274a8",
+  "sections": [
+    {
+      "sectionId": "lesson-M09-s1",
+      "title": "1. Cerca ou piso? Perímetro e área",
+      "paragraphs": [
+        "Perímetro é o contorno (uma cerca); área é a superfície interna (o piso). Base b e altura perpendicular h devem estar na mesma unidade. Retângulo 7 por 4: perímetro 22 e área 28. Quadrado de lado 5: área 25. Triângulo de base 10 e altura 6: metade do retângulo, 30."
+      ],
+      "points": [
+        "Retângulo: P = 2(b + h), A = b × h. Quadrado: P = 4 × l, A = l². Triângulo: A = b × h ÷ 2.",
+        "Perímetro usa unidade linear; área, unidade quadrada.",
+        "A altura do triângulo é perpendicular à base, não qualquer lado."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-s2",
+      "title": "2. Círculo e caixa: identificar a medida pedida",
+      "paragraphs": [
+        "Raio r vai do centro à borda; diâmetro é 2r; π é aproximadamente 3,14. Com raio 3, a borda mede 6π e a área, 9π. Para volume, conte uma camada de cubinhos e multiplique pelas camadas: caixa 2 por 5 por 3 tem 30 unidades cúbicas."
+      ],
+      "points": [
+        "Circunferência C = 2πr; círculo A = πr²; bloco retangular V = comprimento × largura × altura.",
+        "Se vier o diâmetro, divida por 2 para obter o raio.",
+        "Use a aproximação de π pedida, ou mantenha π na resposta."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-s3",
+      "title": "3. Ângulo reto e Pitágoras",
+      "paragraphs": [
+        "Um quarto de volta mede 90°, meia volta 180° e volta completa 360°. Complementares somam 90°; suplementares, 180°. No triângulo retângulo, os catetos formam o ângulo reto e a hipotenusa fica oposta a ele. Catetos 3 e 4: 9 + 16 = 25, hipotenusa = √25 = 5."
+      ],
+      "points": [
+        "h² = a² + b²; h = √(a² + b²), com a e b catetos.",
+        "Não some 3 + 4 para achar a hipotenusa; ela é o maior lado.",
+        "Não aplique Pitágoras sem um ângulo de 90°."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-a1",
+      "title": "Aprofundamento 1 — Áreas e perímetros das figuras planas",
+      "paragraphs": [
+        "Perímetro é a soma de todas as bordas; área é a superfície ocupada; coloque as medidas na mesma unidade. Fórmulas de área: quadrado ℓ²; retângulo b × h; paralelogramo b × h (altura perpendicular, não o lado inclinado); triângulo b × h ÷ 2; trapézio (B + b) × h ÷ 2; losango D × d ÷ 2; círculo πr².",
+        "Paralelogramo de base 9, lado inclinado 5 e altura 4: área 36 e perímetro 28; fazer 9 × 5 = 45 é erro. Trapézio: para achar a altura, h = 2 × A ÷ (B + b); bases 11 e 5 com área 72 dão h = 9. Losango: diagonais perpendiculares que se cortam no ponto médio; diagonais 16 e 12 dão área 96, e as metades (8 e 6) são catetos cujo lado é 10."
+      ],
+      "points": [
+        "Peça com furo: a borda do furo entra no perímetro (64 cm na moldura de 12 com abertura de 4), mas a área do furo é descontada (144 − 16 = 128 cm²).",
+        "Triângulo: área proporcional à base e à altura. Base × 4 e altura ÷ 4 não mudam a área.",
+        "Triângulos de mesma base têm áreas na razão das alturas (8 : 12 = 2 : 3), sem elevar ao quadrado.",
+        "Losango, caminho inverso: d = 2 × A ÷ D (2 × 54 ÷ 12 = 9 cm).",
+        "Trapézio: some as bases antes de multiplicar."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-a2",
+      "title": "Aprofundamento 2 — Figuras compostas, recortes e pavimentação",
+      "paragraphs": [
+        "Figura irregular: componha (divida em partes conhecidas e some) ou recorte (parta da figura maior e subtraia). Os dois dão o mesmo resultado: terreno 12 × 9 sem canto 5 × 4 tem 108 − 20 = 88 m². Polígono regular pode ser dividido em triângulos iguais ligando o centro aos vértices. Reorganizar peças sem sobrepor nem perder material conserva a área, mas o perímetro pode mudar.",
+        "Pavimentação: peças = área do piso ÷ área de cada peça; o caminho mais seguro é contar fileiras. Sala de 4,2 m por 3 m com lajotas de 30 cm: 14 × 10 = 140 lajotas."
+      ],
+      "points": [
+        "Tirar um canto retangular não muda o perímetro (42 m nos dois casos); um entalhe no meio de um lado aumenta.",
+        "Dividir a área pelo lado da peça é erro: compara área com comprimento.",
+        "Lado da peça × k multiplica a área da peça por k²: lado dobrado, peça 4 vezes maior e 4 vezes menos peças.",
+        "Se os lados do piso não forem múltiplos do lado da peça, a divisão das áreas dá só um mínimo.",
+        "Mesmo perímetro, áreas diferentes: quanto mais próximos os lados, maior a área; o quadrado tem a maior área (6 × 6 = 36 com perímetro 24).",
+        "Entre retângulos de mesma área, o quadrado tem o menor perímetro."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-a3",
+      "title": "Aprofundamento 3 — Círculo: raio, arco, setor e coroa",
+      "paragraphs": [
+        "Circunferência é a linha da borda; círculo é a região limitada por ela. C = 2πr (ou π × diâmetro) e A = πr². Para achar o raio: r² = A ÷ π (área 147 com π = 3 dá r = 7) ou r = C ÷ (2π).",
+        "Arco e setor são a fração ângulo ÷ 360° do todo: arco = (ângulo ÷ 360°) × 2πr; setor = (ângulo ÷ 360°) × πr². 120° é 1/3; 90°, 1/4; 60°, 1/6; 45°, 1/8."
+      ],
+      "points": [
+        "Coroa circular: π × (R² − r²). Com R = 7, r = 4 e π = 3, dá 99 m².",
+        "Subtrair os raios antes de elevar ao quadrado está errado.",
+        "Círculo inscrito no quadrado: diâmetro = lado; área fora do círculo = ℓ² − πr² (100 − 78,5 = 21,5 cm²)."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-a4",
+      "title": "Aprofundamento 4 — Ângulos, bissetriz e retas paralelas",
+      "paragraphs": [
+        "Agudo é menor que 90°; reto, 90°; obtuso, entre 90° e 180°; raso, 180°. Complemento de x é 90° − x; suplemento, 180° − x (para 28°: 62° e 152°). Bissetriz divide o ângulo em duas partes iguais; as bissetrizes de dois ângulos vizinhos suplementares formam 90°."
+      ],
+      "points": [
+        "Opostos pelo vértice são iguais; vizinhos são suplementares (40°, 140°, 40°, 140°).",
+        "Paralelas cortadas por transversal: só aparecem x e 180° − x.",
+        "Correspondentes, alternos internos e alternos externos são iguais.",
+        "Colaterais internos e externos são suplementares: interno de 72° tem alterno de 72° e colateral de 108°."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-a5",
+      "title": "Aprofundamento 5 — Triângulos: existência, classificação, ângulos e medianas",
+      "paragraphs": [
+        "Três medidas formam triângulo somente se cada lado for menor que a soma dos outros dois; basta testar o maior lado. 5, 8 e 12 existe; 3, 6 e 10 não existe; 4, 6 e 10 não forma (pontos alinhados). Com dois lados conhecidos, o terceiro fica entre a diferença e a soma: lados 7 e 3 dão 4 < x < 10.",
+        "Os ângulos internos somam 180°. No isósceles, os ângulos da base são iguais: vértice de 50° dá base de 65°. Equilátero tem três ângulos de 60°. O ângulo externo soma 180° com o interno do mesmo vértice e é igual à soma dos dois internos não adjacentes; os três externos somam 360°."
+      ],
+      "points": [
+        "Pelos lados: equilátero, isósceles (pelo menos dois iguais), escaleno. Pelos ângulos: acutângulo, retângulo, obtusângulo.",
+        "Mediana liga um vértice ao ponto médio do lado oposto; todo triângulo tem três.",
+        "No triângulo retângulo, a mediana relativa à hipotenusa mede metade da hipotenusa (15 ÷ 2 = 7,5 cm).",
+        "Não confunda com a altura relativa à hipotenusa (9 × 12 ÷ 15 = 7,2 cm)."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-a6",
+      "title": "Aprofundamento 6 — Polígonos: ângulos e diagonais",
+      "paragraphs": [
+        "Soma dos ângulos internos de polígono convexo de n lados: S = (n − 2) × 180°, pois as diagonais de um vértice formam n − 2 triângulos. Quadrilátero 360°, pentágono 540°, hexágono 720°, octógono 1.080°, decágono 1.440°. Achar n pela soma: n = S ÷ 180° + 2.",
+        "No polígono regular, cada interno vale S ÷ n; os externos somam 360° em qualquer polígono convexo, então externo = 360° ÷ n e n = 360° ÷ externo. Externo de 36° dá 10 lados; interno de 140° dá externo 40° e 9 lados."
+      ],
+      "points": [
+        "Diagonais: d = n × (n − 3) ÷ 2, pois de cada vértice saem n − 3 e cada diagonal é contada duas vezes.",
+        "Pentágono 5, hexágono 9, decágono 35 diagonais.",
+        "Erro comum: usar n em vez de n − 2 na soma dos ângulos internos."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-a7",
+      "title": "Aprofundamento 7 — Pitágoras em ação",
+      "paragraphs": [
+        "Com hipotenusa a e catetos b e c: a² = b² + c². Para a hipotenusa, some os quadrados; para um cateto, subtraia: cabo de 17 m preso a 8 m da base dá altura √(289 − 64) = 15 m. Ternos frequentes: 3, 4, 5; 5, 12, 13; 8, 15, 17; 7, 24, 25 e múltiplos como 6, 8, 10.",
+        "Diagonal do retângulo: √(b² + h²). Do quadrado: ℓ√2. Do cubo: ℓ√3. Do bloco: √(a² + b² + c²). No plano cartesiano, segmento horizontal mede a diferença dos x e vertical, a dos y; entre dois pontos quaisquer, d = √((x 2 − x 1 )² + (y 2 − y 1 )²). P = (2, −1) e Q = (14, 4): diferenças 12 e 5, distância 13.",
+        "Lados com incógnita: identifique a hipotenusa (maior expressão), monte Pitágoras, resolva a equação do 2º grau e descarte a raiz que torna lado negativo ou nulo. Catetos x e x + 7 e hipotenusa x + 8 dão x = 5 (descarta −3): lados 5, 12 e 13."
+      ],
+      "points": [
+        "Coordenada não é comprimento: no retângulo de (−2, 1) a (4, 5), a base mede 6, não 4.",
+        "Somar 12 + 5 = 17 mede caminho pelos eixos, não a distância em linha reta.",
+        "Objeto sem girar cabe se largura e altura forem menores ou iguais às do espaço; diagonal menor não garante caber.",
+        "Geratriz do cone: g² = r² + h² (r = 6 e h = 8 dão g = 10)."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-a8",
+      "title": "Aprofundamento 8 — Sólidos",
+      "paragraphs": [
+        "Prisma e cilindro: volume = área da base × altura; no cilindro, V = πr² × h (r = 4, h = 10 e π = 3 dão 480 cm³ = 480 mL). Unidades iguais antes da conta. Área lateral do cilindro, desenrolada, é um retângulo: 2πr × h; a total soma as duas bases (240 + 2 × 48 = 336 cm²).",
+        "Pirâmide e cone têm um terço do volume do prisma ou cilindro de mesma base e altura: V = (1/3) × área da base × altura; altura = 3 × V ÷ área da base. Cubo: V = a³ e área total 6a². Esfera: V = (4/3) × π × r³."
+      ],
+      "points": [
+        "Raio do cilindro × k multiplica base e volume por k²; raio triplicado, base 9 vezes maior.",
+        "Cilindro de 150 cm³ corresponde a cone de 50 cm³ com mesma base e altura.",
+        "Cubo de aresta 5 (área 150 cm²) sem um cubinho de 1 cm: no canto, a área continua 150 cm²; no meio de uma aresta, sobe para 152 cm²; no centro de uma face, para 154 cm².",
+        "Cubo de aresta n pintado e cortado: vértices 8 (3 faces), arestas 12 × (n − 2) (2 faces), faces 6 × (n − 2)² (1 face), interior (n − 2)³. Para aresta 4: 8 + 24 + 24 + 8 = 64.",
+        "Esfera: raio dobrado, volume 8 vezes maior; raios 2 : 5, volumes 8 : 125.",
+        "Erro: esquecer 1/3 no cone e na pirâmide, ou usá-lo no prisma e no cilindro."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-a9",
+      "title": "Aprofundamento 9 — Semelhança",
+      "paragraphs": [
+        "Figuras semelhantes têm ângulos iguais e medidas proporcionais, com razão k. Comprimentos e perímetros seguem k; áreas, k²; volumes, k³. Lados 3 : 4 dão áreas 9 : 16: o menor de 18 cm² corresponde a um maior de 32 cm². Maquete 1 : 50: áreas reais 2.500 vezes maiores e volumes 125.000 vezes."
+      ],
+      "points": [
+        "Caminho inverso: áreas 4 : 9 indicam lados 2 : 3 (raiz quadrada); volumes 8 : 27 também (raiz cúbica).",
+        "Sem semelhança, não se eleva nada ao quadrado."
+      ]
+    },
+    {
+      "sectionId": "lesson-M09-a10",
+      "title": "Aprofundamento 10 — Mais exemplos resolvidos",
+      "paragraphs": [
+        "Sala 6 × 5 sem armário 2 × 1: 28 m² ÷ 0,25 m² = 112 placas. Caminho de 1 m em volta de canteiro de raio 3 m (π = 3): coroa 3 × (16 − 9) = 21 m². Interno de 144°: externo 36°, 10 lados, 35 diagonais, soma 1.440°. Caixa-d'água de diâmetro 1,2 m e altura 1,5 m: raio 0,6 m, volume 1,6956 m³, cerca de 1.695,6 L."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "leitura-M09-19",
+      "title": "Pegadinhas e erros frequentes",
+      "paragraphs": [],
+      "points": [
+        "Confundir área e perímetro ou esquecer unidade quadrada/cúbica.",
+        "Usar diâmetro como raio.",
+        "Aplicar Pitágoras em triângulo não retângulo; somar quadrados para achar cateto.",
+        "Usar o lado inclinado do paralelogramo como altura.",
+        "No trapézio, esquecer de somar as bases ou de dividir por 2.",
+        "Achar que três medidas positivas sempre formam triângulo.",
+        "Confundir colaterais internos (suplementares) com alternos internos (iguais).",
+        "Manter a raiz negativa da equação do 2º grau como lado; usar k em vez de k² e k³ em semelhança."
+      ]
+    }
+  ]
+}

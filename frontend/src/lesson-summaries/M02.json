@@ -1,0 +1,151 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "M02",
+  "lessonDigest": "c110a4db319e28fe9708047a2becb184e4a35260a32ed1476c6a89a2a85bb92e",
+  "sections": [
+    {
+      "sectionId": "lesson-M02-s1",
+      "title": "1. Múltiplo é repetir; divisor é repartir",
+      "paragraphs": [
+        "Múltiplos aparecem na tabuada; divisores repartem uma quantidade sem sobra. O MMC é o menor múltiplo comum positivo; o MDC é o maior divisor comum. Múltiplos de 4: 4, 8, 12, 16…; de 6: 6, 12, 18…; logo MMC(4, 6) = 12. Divisores de 12: 1, 2, 3, 4, 6, 12."
+      ],
+      "points": ["A aula trabalha com inteiros positivos: o zero é múltiplo, mas não é o MMC positivo procurado."]
+    },
+    {
+      "sectionId": "lesson-M02-s2",
+      "title": "2. Fatorar: desmontar em multiplicações",
+      "paragraphs": [
+        "Primos têm exatamente dois divisores positivos: 1 e o próprio número. Fatorar é escrever o número como produto de primos: 12 = 2 × 2 × 3 = 2² × 3; 18 = 2 × 3²."
+      ],
+      "points": [
+        "MMC: todos os primos, cada um com o maior expoente. MMC(12, 18) = 2² × 3² = 36.",
+        "MDC: só os primos comuns, com o menor expoente. MDC(12, 18) = 2 × 3 = 6.",
+        "Coprimos têm MDC 1 e não precisam ser primos; para coprimos positivos, o MMC é o produto."
+      ]
+    },
+    {
+      "sectionId": "lesson-M02-s3",
+      "title": "3. Escolher MMC ou MDC pela situação",
+      "paragraphs": [
+        "Ciclos que começam juntos e se repetem pedem reencontro: MMC. Cortes iguais do maior tamanho, sem sobra, pedem MDC. Eventos a cada 6 e 8 min se reencontram em 24 min; fitas de 24 e 36 cm têm maior corte comum de 12 cm (2 e 3 peças)."
+      ],
+      "points": [
+        "Reencontro = MMC dos intervalos; maior corte comum = MDC dos comprimentos.",
+        "Para somar 1/6 + 1/8, use MMC(6, 8) = 24 como denominador mínimo. Não some intervalos para achar reencontros."
+      ]
+    },
+    {
+      "sectionId": "lesson-M02-a1",
+      "title": "Aprofundamento 1 — Divisão exata, divisores e critérios",
+      "paragraphs": [
+        "Em toda divisão de naturais: dividendo = divisor × quociente + resto, com o resto menor que o divisor (47 = 5 × 9 + 2). Resto zero é divisão exata: o divisor divide o dividendo, e o dividendo é múltiplo dele e divisível por ele.",
+        "Divisores vêm em pares complementares cujo produto é n. Para listar, teste 1, 2, 3… e pare quando passar da raiz quadrada de n. Divisores de 48: 1, 2, 3, 4, 6, 8, 12, 16, 24 e 48 (10 divisores). Repartir 48 pessoas em equipes iguais só funciona com tamanhos que sejam divisores de 48."
+      ],
+      "points": [
+        "Por 2: último algarismo par. Por 5: termina em 0 ou 5. Por 10: termina em 0.",
+        "Por 3: soma dos algarismos divisível por 3. Por 9: soma divisível por 9 (5.364, soma 18, é divisível; 5.363, soma 17, não).",
+        "Por 4: os dois últimos algarismos formam número divisível por 4. Por 6: divisível por 2 e por 3.",
+        "Por 11: numere as posições a partir da direita, some as ímpares e as pares separadamente; se a diferença for 0, 11, 22…, é divisível. 4.928: 17 − 6 = 11, divisível.",
+        "Algarismo desconhecido: 2x5 divisível por 5 e por 9 exige 7 + x múltiplo de 9, logo x = 2 (225). Com duas condições, confira as duas."
+      ]
+    },
+    {
+      "sectionId": "lesson-M02-a2",
+      "title": "Aprofundamento 2 — Números primos e fatoração",
+      "paragraphs": [
+        "Primo tem exatamente dois divisores: 1 e ele mesmo. O 1 não é primo e o 2 é o único primo par; número maior que 1 que não é primo é composto. Todo composto tem divisor primo menor ou igual à sua raiz quadrada; por isso basta testar os primos até √n. Ex.: 149 não é divisível por 2, 3, 5, 7 nem 11 (√149 fica entre 12 e 13), logo é primo; 187 = 11 × 17 é composto.",
+        "Para fatorar, divida pelo menor primo que divide e repita com o quociente até chegar a 1. A fatoração é única: 540 = 2² × 3³ × 5."
+      ],
+      "points": [
+        "Todo divisor de 540 usa só primos da fatoração, com expoentes que não passam dos de 540.",
+        "Maior divisor ímpar de 540: tire os fatores 2, fica 3³ × 5 = 135. Maior divisor que não é múltiplo de 5: 2² × 3³ = 108.",
+        "8 = 2³ não divide 540, que só tem dois fatores 2.",
+        "Divisor garantido de n = 2 elevado a a × 5 elevado a b, com a ≥ 2 e b ≥ 1: 2² × 5 = 20 (menores expoentes permitidos); 40 pode falhar."
+      ]
+    },
+    {
+      "sectionId": "lesson-M02-a3",
+      "title": "Aprofundamento 3 — Quantidade de divisores e quadrados perfeitos",
+      "paragraphs": [
+        "Quantidade de divisores positivos: some 1 a cada expoente da fatoração e multiplique. 540 = 2² × 3³ × 5 tem 3 × 4 × 2 = 24 divisores; os pares exigem o 2 com expoente 1 ou 2, então são 2 × 4 × 2 = 16.",
+        "Um número é quadrado perfeito quando todos os expoentes da fatoração são pares (3.600 = 2⁴ × 3² × 5² = 60²). Só o quadrado perfeito tem quantidade ímpar de divisores, porque um divisor faz par consigo mesmo: 36 tem 9 divisores."
+      ],
+      "points": [
+        "Exatamente 2 divisores: primo. Exatamente 3: quadrado de primo (4, 9, 25, 49).",
+        "2.016 = 2⁵ × 3² × 7: o menor multiplicador que gera quadrado é 2 × 7 = 14 (28.224 = 168²); o menor divisor que deixa quadrado também é 14 (144 = 12²).",
+        "Divisores quadrados perfeitos de 2.016: só expoentes pares possíveis, 3 × 2 = 6 divisores."
+      ]
+    },
+    {
+      "sectionId": "lesson-M02-a4",
+      "title": "Aprofundamento 4 — Calcular MDC e MMC",
+      "paragraphs": [
+        "Pela fatoração, o MDC usa os primos comuns a todos com o menor expoente, e o MMC usa todos os primos que aparecem com o maior expoente. Com 90, 150 e 210: MDC = 2 × 3 × 5 = 30 e MMC = 2 × 3² × 5² × 7 = 3.150; o 7 fica fora do MDC porque não está nos três.",
+        "Na decomposição simultânea, divida todos pelo menor primo que divida pelo menos um, repetindo quem não for divisível, até todos virarem 1. O MMC é o produto de todos os primos da coluna; o MDC, só dos que dividiram todos ao mesmo tempo. Para 16, 24 e 36: MMC = 2⁴ × 3² = 144 e MDC = 2 × 2 = 4."
+      ],
+      "points": [
+        "Euclides: MDC(a, b) = MDC(b, resto). Repita até o resto zero; o último resto não nulo é o MDC. MDC(390, 144) = 6.",
+        "Três números em etapas: MDC(a, b, c) = MDC(MDC(a, b), c). MDC(390, 144, 81) = MDC(6, 81) = 3."
+      ]
+    },
+    {
+      "sectionId": "lesson-M02-a5",
+      "title": "Aprofundamento 5 — Propriedades de MDC e MMC",
+      "paragraphs": [
+        "Para dois inteiros positivos: MDC(a, b) × MMC(a, b) = a × b. Ex.: 20 e 36 têm MDC 4 e MMC 180, e 4 × 180 = 720 = 20 × 36. Assim, MMC = a × b ÷ MDC. Se a = 28, MDC = 4 e MMC = 168, então 28 × b = 672 e b = 24. A relação vale só para dois números.",
+        "Coprimos (primos entre si) têm MDC 1 e MMC igual ao produto: MMC(8, 15) = 120. Um divisor comum de a e b divide também a + b e a − b; por isso MDC(a + b, b) = MDC(a, b), e consecutivos ou ímpares consecutivos são sempre coprimos.",
+        "Divisores comuns são os divisores do MDC: MDC(90, 150) = 30, e os divisores comuns são os 8 divisores de 30. Múltiplos comuns são os múltiplos do MMC: de 9 e 12, são 36, 72, 108…"
+      ],
+      "points": [
+        "Se a divide b: MDC = a e MMC = b. MDC(12, 60) = 12; MMC(12, 60) = 60.",
+        "O MDC sempre divide o MMC: com MDC 6, o MMC não pode ser 63. MDC ≤ menor ≤ maior ≤ MMC.",
+        "Multiplicar os dois números por k multiplica MDC e MMC por k (não se soma k). Elevar os dois ao quadrado eleva MDC e MMC ao quadrado.",
+        "Contar coprimos com 20 de 1 a 20: retire pares e múltiplos de 5; sobram 8 números.",
+        "De 1 a 300 há 8 múltiplos de 36; o primeiro múltiplo comum de 9 e 12 maior que 250 é 252.",
+        "Divisível por 9 e por 12 equivale a divisível por 36, não por 108.",
+        "Menor k para 15 × k ser múltiplo de 35: MMC(15, 35) = 105, então k = 7."
+      ]
+    },
+    {
+      "sectionId": "lesson-M02-a6",
+      "title": "Aprofundamento 6 — Reencontro, partes iguais e restos",
+      "paragraphs": [
+        "Eventos periódicos voltam a coincidir depois do MMC dos períodos, todos na mesma unidade. Ônibus a cada 12, 18 e 30 minutos que saem juntos às 7h10: MMC = 180 min = 3 h, juntos de novo às 10h10. Tarefas a cada 1h30 e 2h: 90 e 120 min, coincidem a cada 6 horas.",
+        "Repartir em partes iguais, sem sobra e do maior tamanho, usa o MDC. Barras de 84 e 120 cm: pedaços de 12 cm, 7 + 10 = 17 pedaços. Kits com 48 cadernos e 72 canetas: 24 kits de 2 cadernos e 3 canetas. O MDC dá o tamanho da parte; o total de pedaços é a soma das divisões.",
+        "N deixa resto r na divisão por d quando N = d × q + r, com r menor que d. Liste candidatos: entre 40 e 60, resto 2 por 5 e resto 3 por 4, a resposta é 47."
+      ],
+      "points": [
+        "Fração irredutível em uma etapa: divida pelo MDC. 168/252, MDC 84, vira 2/3.",
+        "Se falta sempre o mesmo (restos 1, 2 e 3 por 2, 3 e 4), N + 1 é múltiplo de MMC(2, 3, 4) = 12: N pode ser 11, 23, 35…",
+        "Fase deslocada: múltiplos de 6 e minutos com resto 4 por 10 coincidem primeiro no minuto 24 e depois a cada MMC(6, 10) = 30 minutos. Usar só o MMC erra.",
+        "Maior divisor com restos dados: subtraia os restos e calcule o MDC. Restos 5 em 77 e 8 em 128: MDC(72, 120) = 24, maior que os restos.",
+        "Com MDC d, a = d × x e b = d × y, x e y coprimos. MDC 6 e soma 48: x + y = 8, números 6 e 42 ou 18 e 30.",
+        "Em alternativas, confira todas as condições em cada par."
+      ]
+    },
+    {
+      "sectionId": "lesson-M02-a7",
+      "title": "Aprofundamento 7 — Mais exemplos resolvidos",
+      "paragraphs": [],
+      "points": [
+        "600 = 2³ × 3 × 5² tem 4 × 2 × 3 = 24 divisores; 18 são pares.",
+        "MDC 5 e MMC 150: produto 750, x × y = 30; os números podem ser 5 e 150, 10 e 75, 15 e 50 ou 25 e 30.",
+        "Rolos de 180 m, 252 m e 324 m: peças de 36 m (MDC), total de 21 peças.",
+        "Entre 100 e 500, divisíveis por 8 e por 14: múltiplos de MMC = 56, são 7 números. Usar 8 × 14 = 112 perderia 168, 280 e 392."
+      ]
+    },
+    {
+      "sectionId": "leitura-M02-16",
+      "title": "Pegadinhas e erros frequentes",
+      "paragraphs": [],
+      "points": [
+        "Confundir “menor tempo comum” com MDC.",
+        "No MMC, usar o menor expoente; no MDC, incluir fator que não é comum.",
+        "Contar divisores multiplicando os expoentes sem somar 1 a cada um.",
+        "No teste de primo, parar antes da raiz quadrada.",
+        "Confundir o tamanho da parte (MDC) com o número de partes.",
+        "Escolher um par com o MDC pedido, mas sem a soma ou o produto pedidos."
+      ]
+    }
+  ]
+}

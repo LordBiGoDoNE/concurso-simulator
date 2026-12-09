@@ -1,0 +1,169 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "I03",
+  "lessonDigest": "f09d7815dd62713f6ff6d8d16c2965bab70bfbe7c3f3ddf2f7f8bca908ab85d3",
+  "sections": [
+    {
+      "sectionId": "lesson-I03-s1",
+      "title": "1. Estrutura do documento",
+      "paragraphs": [
+        "A referência é o Word do Microsoft 365 para Windows em português do Brasil; vários atalhos mudam na interface em inglês. A formatação tem três níveis: caractere (só o texto selecionado ou o que será digitado: letra, tamanho, negrito, cor; grupo Fonte), parágrafo (o parágrafo do cursor ou os selecionados: alinhamento, recuo, espaçamento, tabulações, paginação; grupo Parágrafo) e página ou seção (margens, orientação, tamanho do papel; guia Layout).",
+        "Para o Word, parágrafo é tudo o que fica entre duas marcas ¶, criadas a cada Enter; um título de uma palavra é um parágrafo. A marca ¶ guarda a formatação do parágrafo."
+      ],
+      "points": [
+        "Quase tudo da aula está na guia Página Inicial: grupos Área de Transferência, Fonte, Parágrafo, Estilos e Edição.",
+        "O iniciador de caixa de diálogo (seta no canto inferior direito de Fonte e Parágrafo) abre as caixas Fonte e Parágrafo; a caixa Fonte não fica em Referências, Correspondências ou Revisão."
+      ]
+    },
+    {
+      "sectionId": "lesson-I03-s2",
+      "title": "2. Alinhamentos",
+      "paragraphs": [
+        "Alinhamento é formatação de parágrafo: basta o cursor estar dentro dele. Esquerda deixa a borda esquerda regular, Direita a direita, Centralizado centra entre as margens e Justificado ajusta os espaços para encostar nas duas margens, com a última linha à esquerda."
+      ],
+      "points": [
+        "Word em português: Ctrl+J justifica, Ctrl+E centraliza, Ctrl+Q alinha à esquerda. Ctrl+J é igual na interface em inglês."
+      ]
+    },
+    {
+      "sectionId": "lesson-I03-s3",
+      "title": "3. Parágrafo",
+      "paragraphs": [
+        "Recuo é do parágrafo (distância entre a margem e o texto daquele parágrafo); margem é da página (guia Layout) e vale para todo o documento ou seção. Para afastar só um parágrafo, altere o recuo; mexer na margem desloca todo o texto. A caixa Parágrafo tem as guias Recuos e Espaçamento e Quebras de Linha e de Página, a área Visualização e os botões Tabulação e Definir como Padrão.",
+        "Antes e Depois definem, em pontos, o espaço acima e abaixo do parágrafo, sem mudar a distância entre as linhas; é o jeito certo de separar parágrafos, no lugar de vários Enter. Espaçamento entre linhas controla a distância dentro do parágrafo: Simples (Ctrl+1), 1,5 linhas (Ctrl+5), Duplo (Ctrl+2), Pelo menos (altura mínima em pontos, pode crescer), Exatamente (altura fixa em pontos, não cresce) e Múltiplo (fator: 1,15 = 15% a mais; 3 = triplo). Nenhum muda o tamanho da fonte."
+      ],
+      "points": [
+        "Especial: Primeira linha recua só a primeira linha (entrada tradicional); Deslocado deixa a primeira no lugar e recua as demais (comum em referências bibliográficas).",
+        "Não adicionar espaço entre parágrafos do mesmo estilo ignora Antes e Depois entre parágrafos consecutivos de mesmo estilo; não mexe em linhas nem recuos.",
+        "Definir como Padrão vale só para o documento ou para os novos documentos do modelo Normal; não reescreve arquivos já salvos.",
+        "Paginação: Controle de linhas órfãs/viúvas (marcado por padrão) evita linha sozinha; Manter com o próximo, aplicado ao título, prende-o ao parágrafo seguinte; Manter linhas juntas não divide o parágrafo; Quebrar página antes começa em nova página.",
+        "Enter novo parágrafo; Shift+Enter quebra de linha; Ctrl+Enter quebra de página; Ctrl+Shift+Enter quebra de coluna.",
+        "Ctrl+Shift+Barra de espaços insere espaço incondicional: as duas palavras ficam sempre na mesma linha (Dr. e o sobrenome, 15 e km)."
+      ]
+    },
+    {
+      "sectionId": "lesson-I03-s4",
+      "title": "4. Edição e revisão",
+      "paragraphs": [
+        "Localizar pesquisa texto e Substituir troca ocorrências de forma controlada (Ctrl+U no Word em português; Ctrl+H em inglês). O botão Mostrar tudo (¶), no grupo Parágrafo, exibe marcas de parágrafo, espaços, tabulações e quebras, que não saem na impressão."
+      ],
+      "points": [
+        "Ctrl+Z desfaz e Ctrl+Y refaz.",
+        "Ctrl+Alt+Z percorre os locais das quatro últimas alterações; só move o cursor, não desfaz nada."
+      ]
+    },
+    {
+      "sectionId": "lesson-I03-s5",
+      "title": "5. Cabeçalho e rodapé",
+      "paragraphs": [
+        "Cabeçalho ocupa a região superior e rodapé a inferior, com texto, campos, data e numeração. Podem variar por seção e por primeira página, conforme a configuração."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "lesson-I03-s6",
+      "title": "6. Seleção de texto",
+      "paragraphs": [
+        "Quase toda formatação de fonte exige selecionar antes; sem seleção, o comando vale para o que for digitado a partir do cursor. Com um trecho selecionado, digitar substitui o trecho, sem precisar de Delete; Ctrl+Z desfaz."
+      ],
+      "points": [
+        "Um clique no texto só posiciona o cursor; duplo clique seleciona a palavra; três cliques, o parágrafo.",
+        "Na área de seleção (faixa à esquerda, ponteiro em seta inclinada para a direita): um clique seleciona a linha; duplo clique, o parágrafo.",
+        "Ctrl+T seleciona todo o documento no Word em português.",
+        "Ctrl+Shift+F8 e as setas selecionam um bloco vertical; Shift + setas estende a seleção."
+      ]
+    },
+    {
+      "sectionId": "lesson-I03-s7",
+      "title": "7. Formatação de fonte",
+      "paragraphs": [
+        "Os comandos do grupo Fonte mudam a aparência dos caracteres, nunca o texto, e podem ser combinados. Fonte escolhe o tipo de letra, sem mudar o tamanho; Tamanho é medido em pontos. Tachado risca o texto sem apagar; subscrito fica abaixo da linha de base (o 2 de CO 2) e sobrescrito acima (o 3 de cm 3). Limpar Toda a Formatação devolve o trecho ao padrão e mantém as palavras.",
+        "Os atalhos seguem o idioma da interface. No Word em português: Ctrl+N negrito, Ctrl+I itálico, Ctrl+S sublinhado, Ctrl+B salvar, Ctrl+T selecionar tudo, Ctrl+U substituir, Ctrl+J justificar. Em inglês: Ctrl+B negrito, Ctrl+U sublinhado, Ctrl+S salvar, Ctrl+A selecionar tudo, Ctrl+H substituir."
+      ],
+      "points": [
+        "Se a questão disser Word em português, Ctrl+S é sublinhado, não salvar.",
+        "Shift+F3 alterna entre maiúsculas, minúsculas e iniciais maiúsculas.",
+        "Cor da Fonte pinta as letras; Cor do Realce do Texto pinta o fundo do trecho; Cor da Página (guia Design) pinta a página inteira.",
+        "Efeitos de Texto e Tipografia (contorno, sombra, reflexo, brilho) não é sombreamento, que é cor de fundo do parágrafo.",
+        "Caixa Fonte abre pelo iniciador ou Ctrl+D; a guia Avançado traz o espaçamento entre caracteres, diferente do espaçamento entre linhas."
+      ]
+    },
+    {
+      "sectionId": "lesson-I03-s8",
+      "title": "8. Pincel de Formatação e estilos",
+      "paragraphs": [
+        "O Pincel de Formatação (grupo Área de Transferência) copia a aparência de um trecho e aplica em outro, sem mudar o texto do destino. Um clique aplica uma vez e desliga; duplo clique mantém ativo para vários trechos, até Esc. Origem com parte de parágrafo copia só caractere; parágrafo inteiro com a marca ¶ copia também a formatação de parágrafo.",
+        "Estilo é um conjunto de formatações com nome (Normal, Título 1, Título 2, Título, Subtítulo), que deixa o documento uniforme. Para alterar: botão direito no estilo na galeria > Modificar; o botão Formatar dá acesso a Fonte, Parágrafo e Tabulação, e tudo o que usa o estilo muda de uma vez."
+      ],
+      "points": [
+        "No Microsoft 365, Ctrl+Alt+C copia e Ctrl+Alt+V cola a formatação; Ctrl+Shift+C e Ctrl+Shift+V eram de versões anteriores.",
+        "No Microsoft 365, Ctrl+Shift+V cola apenas o texto, sem a formatação de origem.",
+        "Em Modificar Estilo, Novos documentos baseados neste modelo leva a mudança para os próximos documentos; sem ela, vale só para o atual."
+      ]
+    },
+    {
+      "sectionId": "lesson-I03-s9",
+      "title": "9. Tabulações e listas automáticas",
+      "paragraphs": [
+        "Tab leva o cursor à próxima parada de tabulação; alinhar com a barra de espaços falha porque as letras têm larguras diferentes. Paradas são formatação de parágrafo e se definem na régua (Exibir > Régua) ou no botão Tabulação da caixa Parágrafo.",
+        "A AutoFormatação ao Digitar, ativada por padrão, cria listas: asterisco e espaço inicia lista com marcadores; 1. e espaço inicia lista numerada. Enter em item vazio encerra a lista."
+      ],
+      "points": [
+        "Tipos de parada: Esquerda, Centralizada, Direita, Decimal (alinha pelo separador decimal, a vírgula no padrão brasileiro) e Barra (desenha linha vertical, não alinha texto).",
+        "Marcadores e Numeração ficam no grupo Parágrafo.",
+        "Desligar listas automáticas: Arquivo > Opções > Revisão de Texto > Opções de AutoCorreção, guia AutoFormatação ao Digitar."
+      ]
+    },
+    {
+      "sectionId": "lesson-I03-s10",
+      "title": "10. Localizar e Substituir",
+      "paragraphs": [
+        "No grupo Edição, Localizar abre o painel Navegação e Substituir abre a caixa Localizar e Substituir (Ctrl+U), com os campos Localizar e Substituir por. O Word grava letra por letra o que estiver em Substituir por."
+      ],
+      "points": [
+        "Localizar Próxima vai à próxima ocorrência sem alterar; Substituir troca só a selecionada; Substituir Tudo troca todas e informa quantas.",
+        "Para decidir caso a caso, alterne Localizar Próxima e Substituir.",
+        "Botão Mais: Diferenciar maiúsculas de minúsculas; Localizar apenas palavras inteiras (mesa não acha mesada); Usar caracteres curinga (? um caractere, * uma sequência).",
+        "Substituir Tudo não pede confirmação: trocar ata por registro sem opções altera data para dregistro. Ctrl+Z desfaz."
+      ]
+    },
+    {
+      "sectionId": "lesson-I03-s11",
+      "title": "11. Guia Revisão",
+      "paragraphs": [
+        "A guia Revisão verifica, conta e registra; não formata. O Word marca ortografia com ondulado vermelho e gramática com azul, sublinhados que não são impressos e são só aviso de possível erro. O idioma de revisão vale para o trecho selecionado (Revisão > Idioma > Definir Idioma de Revisão de Texto); texto em inglês marcado como português fica cheio de sublinhados.",
+        "Com Controlar Alterações ligado (Ctrl+Shift+E), inserções aparecem sublinhadas e coloridas e exclusões tachadas, cada revisor com uma cor. Marcação Simples, Todas as Marcações, Sem Marcação e Original são apenas modos de exibição: Sem Marcação oculta as marcas, que continuam gravadas. Só Aceitar ou Rejeitar resolve a alteração."
+      ],
+      "points": [
+        "Botão direito na palavra sublinhada mostra sugestões; F7 abre o Editor para o documento inteiro.",
+        "Nomes próprios corretos podem ser marcados e palavra errada que existe no dicionário pode passar.",
+        "A barra de status mostra o total de palavras e, com seleção, a parcial (como 84 de 1.230 palavras).",
+        "Novo Comentário: Ctrl+Alt+M. O comentário moderno é rascunho até Postar comentário ou Ctrl+Enter na caixa; fechar o painel ou salvar não publica.",
+        "Resolver marca a conversa como concluída sem apagar e pode ser reaberta; Excluir remove.",
+        "Ctrl+Enter no corpo do documento insere quebra de página; na caixa do comentário, posta."
+      ]
+    },
+    {
+      "sectionId": "lesson-I03-s12",
+      "title": "12. Salvar e Salvar uma Cópia",
+      "paragraphs": [
+        "Salvar (Ctrl+B no Word em português) grava no próprio arquivo. Salvar uma Cópia (guia Arquivo) cria outro arquivo, com nome e local escolhidos, e mantém o original com o nome que tinha; aparece no lugar de Salvar como quando o documento está no OneDrive ou no SharePoint."
+      ],
+      "points": [
+        "Nesses locais o Salvamento Automático fica ligado e grava no original a cada poucos segundos.",
+        "Para preservar o original, use Salvar uma Cópia antes de editar; depois, o original já terá as mudanças."
+      ]
+    },
+    {
+      "sectionId": "leitura-I03-17",
+      "title": "Pegadinhas e erros frequentes",
+      "paragraphs": ["Confusões que a aula aponta como frequentes."],
+      "points": [
+        "Usar espaços repetidos para alinhar ou aplicar formatação manual onde estilo seria mais consistente.",
+        "Trocar Exatamente (fixo) por Pelo menos (mínimo), ou ler Múltiplo 1,5 como medida em pontos.",
+        "Trocar Manter linhas juntas (um parágrafo) por Manter com o próximo (dois parágrafos).",
+        "Achar que Sem Marcação aceita ou apaga as alterações controladas."
+      ]
+    }
+  ]
+}

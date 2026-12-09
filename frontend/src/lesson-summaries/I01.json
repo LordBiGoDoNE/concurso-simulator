@@ -1,0 +1,171 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "I01",
+  "lessonDigest": "bed7a9616ce1ef5572a50dfd9e0a5a5f74c75b2a6b2e83ba976240adc570f0e2",
+  "sections": [
+    {
+      "sectionId": "lesson-I01-s1",
+      "title": "1. Arquivo, pasta e caminho",
+      "paragraphs": [
+        "Arquivo é uma unidade de informação gravada, normalmente identificada por nome e extensão. Pasta ou diretório é um contêiner lógico que organiza arquivos e outras pastas em estrutura hierárquica; não executa nada e não é arquivo de texto. Caminho descreve a localização, como C:\\Usuários\\Gaby\\Documentos\\prova.pdf. A raiz é o nível superior da unidade.",
+        "O Explorador de Arquivos é o gerenciador de arquivos e pastas do Windows; abre com a tecla do logotipo do Windows + E."
+      ],
+      "points": [
+        "O perfil fica em C:\\Usuários\\nome-do-usuário e já nasce com Área de Trabalho, Documentos, Downloads, Imagens, Músicas e Vídeos, sem depender de instalar programas.",
+        "Documentos é só o destino sugerido; em Salvar como dá para escolher outra pasta. A Área de Trabalho também aceita arquivos."
+      ]
+    },
+    {
+      "sectionId": "lesson-I01-s2",
+      "title": "2. Extensões",
+      "paragraphs": [
+        "Em ata.docx, o ponto separa o nome principal da extensão, que fica no fim e indica o formato. A extensão é opcional e não tem tamanho fixo (.js, .pdf, .docx), mas é por ela que o Windows escolhe o programa que abre o arquivo.",
+        "Aplicativo padrão se troca em Configurações > Aplicativos > Aplicativos padrão, digitando a extensão. Muda só a associação: os arquivos não são convertidos nem renomeados."
+      ],
+      "points": [
+        "A extensão não garante segurança, não informa o autor e não transforma documento em programa.",
+        "Trocar a extensão pelo Renomear não converte o conteúdo; o arquivo pode deixar de abrir.",
+        "Exibir > Mostrar > Extensões de nomes de arquivos distingue lista.pdf de lista.exe.",
+        "Miniatura ou prévia (Alt+P) não garante programa capaz de editar o arquivo."
+      ]
+    },
+    {
+      "sectionId": "lesson-I01-s3",
+      "title": "3. Copiar x mover",
+      "paragraphs": [
+        "Copiar cria uma segunda instância dos dados no destino, preservando a origem. Mover altera a localização lógica. Arrastar entre pastas da mesma unidade costuma mover; entre unidades diferentes, costuma copiar. A prova pode focar nos comandos explícitos, menos ambíguos."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "lesson-I01-s4",
+      "title": "4. Exclusão e Lixeira",
+      "paragraphs": [
+        "A exclusão comum de arquivo local geralmente envia para a Lixeira, de onde pode ser restaurado enquanto não removido definitivamente. Shift+Delete costuma excluir sem enviar à Lixeira; em mídias e contextos específicos o comportamento pode variar."
+      ],
+      "points": [
+        "Arquivo aberto em um programa fica em uso, e o Windows pode recusar excluir, mover ou renomear até que ele seja fechado.",
+        "Tamanho, comprimento do nome e data de criação não impedem a exclusão."
+      ]
+    },
+    {
+      "sectionId": "lesson-I01-s5",
+      "title": "5. Propriedades e pesquisa",
+      "paragraphs": [
+        "Propriedades exibem tipo, tamanho, datas, local e atributos; abrem pelo botão direito > Propriedades ou Alt+Enter. A pesquisa do Explorador fica no canto superior direito (Ctrl+F leva até ela) e procura a partir da pasta aberta; o que a torna rápida é a indexação."
+      ],
+      "points": ["Diferencie nome, extensão e caminho completo."]
+    },
+    {
+      "sectionId": "lesson-I01-s6",
+      "title": "6. Explorador: navegação e exibição",
+      "paragraphs": [
+        "Início é a página padrão do Explorador; Este Computador mostra unidades e locais de rede; Acesso rápido lista pastas fixadas. Fixar cria apenas um acesso: a pasta não é movida, copiada nem vira backup, e desafixar não apaga nada.",
+        "Para abrir direto nas unidades: Ver mais > Opções > Abrir Explorador de Arquivos para > Este Computador. O modo Detalhes mostra um item por linha com colunas (Nome, Data de modificação, Tipo, Tamanho) e é o indicado para comparar arquivos; clicar no título da coluna ordena."
+      ],
+      "points": [
+        "Para recortar o conteúdo de uma pasta do Acesso rápido, abra a pasta e aplique os comandos aos itens dentro dela.",
+        "Exibir > Mostrar > Itens ocultos revela itens com atributo Oculto; ocultar não exclui, não criptografa e não muda permissões.",
+        "Menu de contexto do Windows 11 é simplificado; Mostrar mais opções (Shift+F10) abre o menu tradicional completo.",
+        "Atalhos: F2 renomeia; Ctrl+Shift+N nova pasta; Delete envia à Lixeira; Shift+Delete exclui sem Lixeira; Alt+Enter propriedades; Alt+Seta para cima sobe um nível; F5 atualiza."
+      ]
+    },
+    {
+      "sectionId": "lesson-I01-s7",
+      "title": "7. Regras de nomes e caminhos",
+      "paragraphs": [
+        "Nomes de arquivo ou pasta não podem conter os nove caracteres reservados: \\ / : * ? \" < > |. A barra invertida é o separador dos componentes do caminho, por isso nunca faz parte do nome: em D:\\Editais\\2026\\anexo.pdf há quatro componentes (unidade D:, pasta Editais, subpasta 2026 e arquivo anexo.pdf).",
+        "No comportamento padrão, o Windows não diferencia maiúsculas de minúsculas: ATA.docx, Ata.docx e ata.docx são o mesmo nome e entram em conflito na mesma pasta; D:\\ e d:\\ são a mesma unidade."
+      ],
+      "points": [
+        "O nome não deve terminar com espaço nem com ponto; CON, PRN, AUX e NUL são reservados.",
+        "Ponto, hífen, sublinhado e espaço no meio do nome são permitidos.",
+        "Caminho local começa pela letra da unidade, dois-pontos e barra invertida (C:\\Atas\\maio.docx).",
+        "Caminho UNC começa com duas barras invertidas, servidor e compartilhamento (\\\\servidor\\rh\\ferias.xlsx); não tem letra de unidade e não é URL.",
+        "Caminho relativo parte da pasta atual: .. é a pasta pai e . a própria pasta."
+      ]
+    },
+    {
+      "sectionId": "lesson-I01-s8",
+      "title": "8. Indexação de pesquisa",
+      "paragraphs": [
+        "Indexação cataloga em um índice as propriedades dos arquivos (nome, caminho completo, datas) e as palavras do conteúdo dos arquivos com texto. A busca consulta o índice em vez de varrer o disco e sai muito mais rápida; dá para achar arquivo por metadado, como a data de criação.",
+        "Fica em Configurações > Privacidade e segurança, em Localizar meus arquivos. O modo Clássico indexa por padrão Documentos, Imagens, Música e a área de trabalho; o Avançado, todo o computador, com resultados mais completos e possível uso maior de recursos."
+      ],
+      "points": [
+        "O índice não é backup, não compacta, não libera espaço e não substitui permissões.",
+        "No Clássico, incluir pasta: Personalizar os locais de pesquisa > Opções de Indexação > Modificar. Fixar no Acesso rápido não indexa.",
+        "A primeira indexação pode levar até duas horas; depois roda em segundo plano e reindexa só o que mudou.",
+        "Durante a indexação, arquivo que não aparece na busca não foi apagado, só não foi catalogado."
+      ]
+    },
+    {
+      "sectionId": "lesson-I01-s9",
+      "title": "9. Pastas compactadas (ZIP)",
+      "paragraphs": [
+        "Pasta compactada é um arquivo .zip que reúne vários itens em um só e, em geral, ocupa menos espaço. No Explorador se comporta como pasta comum, aceita tipos diferentes juntos e compactar não converte nem corrompe os arquivos."
+      ],
+      "points": [
+        "Criar: botão direito > Mostrar mais opções > Enviar para > Pasta compactada (mesmo nome, mesmo local).",
+        "Acrescentar a ZIP existente: arrastar os arquivos para ele; Enviar para cria outro ZIP.",
+        "Extrair tudo pelo botão direito; um item só: abrir o ZIP e arrastar o item.",
+        "ZIP comum não tem senha nem criptografia. O Windows 11 (versão 24H2) não opera compactados criptografados.",
+        "Fotos JPEG já são comprimidas; a redução não tem valor fixo."
+      ]
+    },
+    {
+      "sectionId": "lesson-I01-s10",
+      "title": "10. Rede local: compartilhar e mapear",
+      "paragraphs": [
+        "Compartilhar na rede local: botão direito > Mostrar mais opções > Conceder acesso a > Pessoas específicas; Todos libera a todos da rede; Remover acesso encerra. Rede local não é Internet: cria caminho UNC (\\\\recepcao\\modelos), não endereço público.",
+        "Mapear unidade de rede associa uma letra (como Z:) a uma pasta compartilhada, que aparece em Este Computador: Ver mais > Mapear unidade de rede, escolher letra, informar a pasta e, se quiser, marcar Reconectar-se na entrada."
+      ],
+      "points": [
+        "Esconder o caminho não restringe nada: quem decide o acesso é a permissão.",
+        "Remover acesso aparece em todas as pastas; vê-lo não prova compartilhamento.",
+        "Mapear não copia arquivos (não é backup nem cópia offline) e não dispensa permissões.",
+        "Com o servidor desligado, a unidade não abre, mesmo com Reconectar-se na entrada, e isso não significa arquivos apagados.",
+        "Atalho ou fixar no Acesso rápido não atribui letra de unidade."
+      ]
+    },
+    {
+      "sectionId": "lesson-I01-s11",
+      "title": "11. OneDrive e Arquivos Sob Demanda",
+      "paragraphs": [
+        "O OneDrive é a nuvem da Microsoft e aparece como pasta no Explorador, sincronizada com a nuvem e os outros dispositivos; exige entrar com conta da Microsoft (pessoal, corporativa ou de estudante).",
+        "Com Arquivos Sob Demanda, tudo aparece no Explorador, mas só ocupa disco o que foi baixado. Nuvem azul: Somente online (precisa de Internet). Marca de seleção verde: Disponível localmente. Círculo verde com marca branca: Sempre disponível."
+      ],
+      "points": [
+        "Sincronização não é backup: a exclusão também propaga.",
+        "Lixeira do OneDrive: 30 dias na conta pessoal e 93 dias na corporativa ou de estudante.",
+        "Arquivo somente online é achado pelo nome, mas a pesquisa não procura no conteúdo; para usá-lo sem Internet, baixe antes e confira o ícone.",
+        "Sempre manter neste dispositivo baixa e mantém no disco; numa pasta, vale também para os arquivos novos que entrarem nela. Dá para marcar um só arquivo.",
+        "Liberar espaço deixa o item somente online, sem excluí-lo do OneDrive."
+      ]
+    },
+    {
+      "sectionId": "lesson-I01-s12",
+      "title": "12. Acesso de aplicativos às bibliotecas",
+      "paragraphs": [
+        "Em Configurações > Privacidade e segurança, escolhendo Documentos, Imagens ou Vídeos, define-se se o acesso à biblioteca está permitido e quais aplicativos podem usá-la. Se um editor de vídeo mostra a lista de clipes vazia enquanto o Explorador mostra os vídeos, confira a permissão do aplicativo antes de suspeitar dos arquivos."
+      ],
+      "points": [
+        "Negar o acesso não apaga arquivos; afeta o aplicativo. Negar uma biblioteca não libera as outras.",
+        "Não confundir: Privacidade e segurança (aplicativos do próprio computador), Conceder acesso a (outros computadores da rede local) e Aplicativos padrão (programa que abre cada tipo)."
+      ]
+    },
+    {
+      "sectionId": "lesson-I01-s13",
+      "title": "13. Prompt de Comando: o comando cd",
+      "paragraphs": [
+        "O Prompt de Comando (cmd) mostra sempre o diretório atual, como C:\\Users\\Ana>, e exibe os nomes reais das pastas: Users e Documents, que o Explorador mostra como Usuários e Documentos. O comando cd (o mesmo que chdir) exibe ou muda o diretório atual."
+      ],
+      "points": [
+        "cd sozinho exibe a unidade e o diretório atuais.",
+        "cd Relatorios entra na pasta dentro do diretório atual; cd .. sobe para a pasta pai; cd \\ volta à raiz da unidade.",
+        "cd /d D:\\Dados muda unidade e diretório de uma vez.",
+        "cd não mostra conteúdo de arquivos, não renomeia, não define permissões e não troca de usuário."
+      ]
+    }
+  ]
+}

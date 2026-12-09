@@ -1,0 +1,171 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "M12",
+  "lessonDigest": "2c19f4daef4339cbd6dbe77e8f64f547269ba4af072c64760cdc2d98d7283de8",
+  "sections": [
+    {
+      "sectionId": "lesson-M12-s1",
+      "title": "1. Linguagem de conjuntos",
+      "paragraphs": [
+        "Pertinência liga elemento a conjunto: x ∈ A ou x ∉ A. Inclusão liga conjunto a conjunto: A ⊂ B quando todo elemento de A está em B (na aula, ⊂ e ⊆ admitem A = B; é própria se B tem elemento fora de A). Ordem e repetição não mudam o conjunto: {1, 2, 3} = {3, 1, 2}.",
+        "Em A = {3, {3, 4}, 5}, os elementos são 3, o conjunto {3, 4} e 5. Logo {3, 4} ∈ A, mas {3, 4} ⊄ A, porque 4 ∉ A. Para pertinência, procure o objeto inteiro na lista; para inclusão, verifique cada elemento do conjunto menor."
+      ],
+      "points": [
+        "Se A ⊂ B e B ⊂ A, então A = B.",
+        "Conjunto vazio (∅ ou { }) tem n(∅) = 0 e está contido em qualquer conjunto.",
+        "Unitário tem exatamente um elemento, como {7}.",
+        "∅ ≠ {∅}: {∅} é unitário, n({∅}) = 1; {∅, {∅}} tem dois elementos.",
+        "n(A), |A| ou #A indicam o número de elementos."
+      ]
+    },
+    {
+      "sectionId": "lesson-M12-s2",
+      "title": "2. União e interseção",
+      "paragraphs": [
+        "União A ∪ B: quem está em A ou em B (ou em ambos). Interseção A ∩ B: quem está nos dois. Diferença A − B: quem está em A e não em B. Diferença simétrica (A − B) ∪ (B − A): quem está em exatamente um. A diferença não é comutativa; união e interseção são.",
+        "Inclusão-exclusão: n(A ∪ B) = n(A) + n(B) − n(A ∩ B), pois a interseção é contada duas vezes na soma. Ao contrário, n(A ∩ B) = n(A) + n(B) − n(A ∪ B). Dois círculos criam quatro regiões: ambos, somente A, somente B e nenhum. Em 90 pessoas, com 52 em A, 41 em B e 17 nos dois: união 76, somente A 35, somente B 24, nenhum 14.",
+        "Disjuntos não têm elemento comum (A ∩ B = ∅) e então n(A ∪ B) = n(A) + n(B); ser disjunto não exige conjunto vazio. Partição divide o universo em partes não vazias, disjuntas e que cobrem tudo; nela as quantidades se somam (120 − 47 − 39 = 34)."
+      ],
+      "points": [
+        "Pelo menos um é a união; exatamente um é a diferença simétrica (35 + 24 = 59); somente A exclui a interseção, mas lê jornal a inclui (52).",
+        "Em porcentagem o universo vale 100%: 60% + 55% − 100% = 15% em ambos, se todos estão em pelo menos um.",
+        "Percentual de percentual: 25% desses 40% é 10% do total, e não 25%.",
+        "Múltiplos de a ou de b: some os múltiplos de cada um e desconte os do MMC. De 1 a 100: 33 + 20 − 6 = 47.",
+        "Use o MMC, não o produto: de 1 a 120, múltiplos de 6 e de 9 coincidem nos de 18; união 27."
+      ]
+    },
+    {
+      "sectionId": "lesson-M12-s3",
+      "title": "3. Complemento",
+      "paragraphs": [
+        "O complementar depende do universo: Aᶜ = U − A e n(Aᶜ) = n(U) − n(A). Vale para qualquer conjunto, inclusive interseção: com U de 200 e n(A ∩ B) = 48, o complementar tem 152. A − B = A ∩ Bᶜ."
+      ],
+      "points": [
+        "De Morgan: (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ (fora da união é fora de A e fora de B).",
+        "(A ∩ B)ᶜ = Aᶜ ∪ Bᶜ (não estar nos dois é estar fora de pelo menos um).",
+        "Não usa nenhum é o complementar da união, para dois, três ou mais conjuntos: 150 − 112 = 38, sem conhecer as sobreposições."
+      ]
+    },
+    {
+      "sectionId": "lesson-M12-s4",
+      "title": "4. Estratégia",
+      "paragraphs": [
+        "Defina universo e conjuntos; traduza cada frase (usa A = n(A); somente A = região exclusiva; ambos = interseção; nenhum = fora da união; pelo menos um = união); verifique se as interseções informadas incluem a parte comum a todos; preencha do centro para fora (interseção, exclusivas, exterior) e confira se a soma das regiões dá o universo."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "lesson-M12-s5",
+      "title": "5. Diagramas lógicos e inclusões",
+      "paragraphs": [
+        "Cada termo vira um círculo e o retângulo é o universo. Todo A é B: A dentro de B (podem coincidir), A ⊂ B. Nenhum A é B: círculos separados, A ∩ B = ∅. Algum A é B: pelo menos um elemento na parte comum. Algum A não é B: pelo menos um elemento de A fora de B. O diagrama mostra o que a frase garante e deixa em aberto o resto.",
+        "Uma condicional que vale para todos os elementos (se está em A, está em B) é o mesmo que A ⊂ B. Em conjuntos encaixados (D 1 ⊂ D 2 ⊂ D 3 …, com D n = {1, 2, …, n}), o de condição mais restrita é o menor; a união é o maior e a interseção, o menor."
+      ],
+      "points": [
+        "Algum A é B não informa se todos os A são B.",
+        "Negação de todo A é B é algum A não é B; de nenhum A é B, algum A é B.",
+        "Transitividade: A ⊂ B e B ⊂ C dão A ⊂ C, mas não A = C nem C ⊂ A.",
+        "Se A ⊂ B: A ∪ B = B, A ∩ B = A, A − B = ∅ e n(B − A) = n(B) − n(A) (40 − 23 = 17).",
+        "Sempre vale A ∩ B ⊂ A ⊂ A ∪ B.",
+        "Menor menos maior é vazio (D 10 − D 20 = ∅); a faixa entre níveis é maior menos menor: D 20 − D 10 tem 10 elementos."
+      ]
+    },
+    {
+      "sectionId": "lesson-M12-s6",
+      "title": "6. Três conjuntos",
+      "paragraphs": [
+        "Três círculos criam oito regiões: três de somente um, três de exatamente dois, o centro (nos três) e o exterior. Em geral, o valor informado de cada interseção dupla inclui quem está nos três; por isso comece pelo centro, desconte-o de cada dupla, depois calcule as partes somente e por fim o exterior.",
+        "Exemplo: 100 servidores; Excel 45, Word 38, Redação 30; duplas 15, 12 e 10; 6 nos três. Duplas sem o centro: 9, 6 e 4. Somente: 24, 19 e 14. União 82; nenhum 18.",
+        "Inclusão-exclusão: n(A ∪ B ∪ C) = n(A) + n(B) + n(C) − n(A ∩ B) − n(A ∩ C) − n(B ∩ C) + n(A ∩ B ∩ C). A tripla volta porque quem está nos três é somado três vezes e subtraído três vezes. Atalho: soma dos tamanhos − união = (exatamente dois) + 2 × (nos três); no exemplo, 113 − 82 = 31 = 19 + 2 × 6."
+      ],
+      "points": [
+        "Pertence a E inclui todas as regiões de E (45); somente E é 24.",
+        "Somente E pelos dados: 45 − 15 − 12 + 6 = 24 (o centro sai duas vezes e volta uma).",
+        "Exatamente dois exclui o centro (9 + 6 + 4 = 19); pelo menos dois inclui (19 + 6 = 25).",
+        "Exatamente um: 24 + 19 + 14 = 57.",
+        "Pelo menos um é a união; nenhum é o complementar da união.",
+        "Se ninguém está nos três, soma − união é exatamente quem está em dois."
+      ]
+    },
+    {
+      "sectionId": "lesson-M12-s7",
+      "title": "7. Valores mínimo e máximo",
+      "paragraphs": [
+        "Conhecendo só os tamanhos, interseção e união têm limites. Interseção: máximo é o menor conjunto; mínimo é n(A) + n(B) − n(U), se positivo, senão 0. União: máximo é n(A) + n(B), sem passar de n(U); mínimo é o maior conjunto. Com U = 40, n(A) = 27 e n(B) = 22, a interseção fica entre 9 e 22 e a união entre 27 e 40."
+      ],
+      "points": [
+        "Em porcentagem: 80% e 70% garantem pelo menos 50% nos dois.",
+        "Mínimo nos três: universo menos a soma dos complementares. U = 50 com 44, 42 e 40: complementares 6, 8 e 10, pelo menos 26 nos três."
+      ]
+    },
+    {
+      "sectionId": "lesson-M12-s8",
+      "title": "8. Princípio da casa dos pombos",
+      "paragraphs": [
+        "Se n + 1 objetos vão para n caixas, alguma caixa recebe pelo menos 2. Versão geral: mais de k × n objetos em n caixas garantem alguma com pelo menos k + 1. Também se chama princípio das gavetas ou de Dirichlet.",
+        "Perguntas com garantir, com certeza ou no mínimo para ter certeza pedem o pior caso: imagine a distribuição mais desfavorável e acrescente mais um. Com n categorias e objetos suficientes de cada uma, para garantir k objetos de uma mesma categoria: n × (k − 1) + 1."
+      ],
+      "points": [
+        "3 cartas do mesmo naipe (4 naipes): 8 + 1 = 9.",
+        "3 pessoas nascidas no mesmo dia da semana: 14 + 1 = 15.",
+        "50 documentos em 7 gavetas: alguma tem pelo menos 8.",
+        "Com 10 azuis, 8 vermelhas e 5 verdes: garantir uma verde exige 19; duas cores diferentes, 11.",
+        "O princípio garante a existência de uma caixa cheia, não igualdade entre caixas.",
+        "Erro comum: esquecer de somar 1 depois do pior caso."
+      ]
+    },
+    {
+      "sectionId": "lesson-M12-s9",
+      "title": "9. Contagem",
+      "paragraphs": [
+        "Princípio multiplicativo: etapas sucessivas multiplicam os modos de cada etapa; casos alternativos sem sobreposição se somam (princípio aditivo). Senha de 3 letras com repetição: 26 × 26 × 26; sem repetição: 26 × 25 × 24, pois cada etapa tem uma opção a menos. Produto cartesiano: n(A × B) = n(A) × n(B); 4 camisas e 3 calças dão 12 modos.",
+        "Fatorial: n! = n × (n − 1) × … × 1, com 0! = 1; 5! = 120. Permutar n objetos dá n! modos. Arranjo (ordem importa): n! ÷ (n − k)!; presidente, vice e secretário entre 8: 336. Combinação (ordem não importa): C(n, k) = n! ÷ [k! × (n − k)!] = arranjo ÷ k!; comissão de 3 entre 8: 56. C(n, 2) = n × (n − 1) ÷ 2."
+      ],
+      "points": [
+        "Teste: trocar a ordem de dois escolhidos muda o resultado? Sim, arranjo (cargos, senhas); não, combinação (comissões).",
+        "Num código o primeiro algarismo pode ser zero; num número natural de vários algarismos, não.",
+        "Escolhas independentes se multiplicam: 3! × 3! = 36.",
+        "Em etapas: 1 coordenador entre 4 e 2 auxiliares entre 7 dão 4 × 21 = 84; duas salas com 2 de 5 pessoas: 10 × 3 = 30.",
+        "Um conjunto de n elementos tem 2ⁿ subconjuntos (5 elementos: 32), contando o vazio e ele mesmo.",
+        "Não vazios: 2ⁿ − 1; com elemento fixo: 2 elevado a (n − 1); com exatamente k elementos: C(n, k)."
+      ]
+    },
+    {
+      "sectionId": "lesson-M12-s10",
+      "title": "10. Probabilidade",
+      "paragraphs": [
+        "Espaço amostral é o conjunto dos resultados possíveis; evento é um subconjunto. Em espaço equiprovável, P(E) = casos favoráveis ÷ casos possíveis. Ao acaso, aleatoriamente e uniformemente indicam resultados igualmente prováveis. Dois dados geram 36 pares ordenados: soma 7 tem probabilidade 1/6; soma 4, 1/12. Mesmo com dados idênticos, (1, 3) e (3, 1) são resultados diferentes.",
+        "Sabendo que, dado que e escolhido entre os que restringem o espaço amostral ao conjunto da condição: P(B | A) = n(A ∩ B) ÷ n(A). Entre 35 candidatos da manhã, 14 fizeram curso: 14/35 = 2/5; sorteando entre os 60, ser da manhã e ter feito curso é 14/60 = 7/30."
+      ],
+      "points": [
+        "0 ≤ P(E) ≤ 1; impossível 0, certo 1; P(não E) = 1 − P(E).",
+        "Com contagem: dupla específica entre 6 pessoas tem chance 1/15; exatamente um aprovado (3 e 3) é 9/15 = 3/5.",
+        "O numerador pode ser o mesmo; o denominador é sempre o conjunto de onde se sorteia.",
+        "Erro comum: no universo restrito, dividir pelo total."
+      ]
+    },
+    {
+      "sectionId": "leitura-M12-14",
+      "title": "Exemplos resolvidos",
+      "paragraphs": [
+        "50 pessoas em pelo menos uma de três oficinas, listas somando 71 nomes e 4 nas três: 71 − 50 = 21 = x + 2 × 4, logo 13 em exatamente duas. Lápis de 5 cores, garantir 3 iguais: 11. Códigos com 2 vogais distintas e 2 algarismos distintos: 5 × 4 × 10 × 9 = 1 800. Entre 80 inscritos, 50 mulheres e 20 delas aprovadas: sorteando uma mulher, 2/5; sorteando qualquer inscrito, 1/4."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "leitura-M12-15",
+      "title": "Pegadinhas e erros frequentes",
+      "paragraphs": [],
+      "points": [
+        "Somar conjuntos sem descontar a interseção.",
+        "Desenhar nenhum com sobreposição; confundir algum com todos.",
+        "Confundir ∈ com ⊂, ou achar ∅ igual a {∅}.",
+        "Supor que A − B = B − A; ler faz A como somente A.",
+        "Esquecer que as duplas informadas costumam incluir os três, ou contar os três em exatamente dois.",
+        "Usar o produto em vez do MMC nos múltiplos comuns.",
+        "Usar combinação quando a ordem importa ou arranjo quando não importa.",
+        "Inverter a inclusão em conjuntos encaixados: o de condição mais restrita é o menor."
+      ]
+    }
+  ]
+}

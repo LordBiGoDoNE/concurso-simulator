@@ -38,12 +38,28 @@
 .reader-index nav button[aria-current] { background: var(--blue-soft); color: var(--blue); font-weight: 650; }
 .reader-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 
-/* Sumário lateral da aula (lesson-reading-outline): fixo ao lado da aula em telas largas. */
-.lesson-outline { display: none; }
+/* Sumário da aula (lesson-reading-outline): fixo ao lado da aula em telas largas (D4);
+   botão com a seção atual e painel sobreposto em telas estreitas (D5). */
+.lesson-outline { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 14px 10px; font-size: .9rem; overflow-y: auto; overscroll-behavior: contain; }
 @media (min-width: 1101px) {
   .reader-layout { grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 24px; }
   .reader-layout > :only-child { grid-column: 1 / -1; }
-  .lesson-outline { display: block; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 14px 10px; font-size: .9rem; }
+  .lesson-outline-shell { display: contents; }
+  .lesson-outline-toggle { display: none; }
+  .lesson-outline { position: sticky; top: 24px; max-height: calc(100vh - 48px); }
+}
+@media (max-width: 1100px) {
+  .lesson-outline-shell { position: sticky; top: 0; z-index: 3; min-width: 0; }
+  .lesson-outline-toggle { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-width: 0; text-align: left; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px; box-shadow: var(--shadow-menu); }
+  .lesson-outline-toggle:not(:disabled):hover { background: var(--canvas); color: var(--ink); }
+  .lesson-outline-toggle-label { color: var(--teal); text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; font-weight: 750; }
+  .lesson-outline-here { max-width: 100%; min-width: 0; font-size: .92rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lesson-outline-toggle::after { content: '▾'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .lesson-outline-toggle[aria-expanded="true"]::after { content: '▴'; }
+  .lesson-outline-toggle { position: relative; padding-right: 40px; overflow: hidden; }
+  .lesson-outline { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px); max-height: 70vh; box-shadow: var(--shadow-menu); }
+  .lesson-outline.open { display: block; }
+  .reader-layout .native-lesson [id] { scroll-margin-top: 84px; }
 }
 .lesson-outline-title { margin: 0 8px 8px; color: var(--teal); text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; font-weight: 750; }
 .lesson-outline ol { list-style: none; margin: 0; padding: 0; }

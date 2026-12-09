@@ -61,6 +61,10 @@ Nenhuma.
 - `study-experience`: novos requisitos de sumário lateral da aula, acompanhamento
   da posição de leitura e sumário em telas estreitas; conteúdo das aulas e
   ausência de progresso pessoal preservados.
+- `new-student-experience`: os requisitos "Índice acima da leitura" e "Aula nativa
+  no layout da aplicação" passam a prever que, em telas acima de 1100 px, a aula
+  ocupa a coluna ao lado do sumário da aula, e que, até 1100 px, usa a largura toda
+  do leitor.
 
 ## Impact
 

@@ -37,7 +37,7 @@ public final class ExamQuestion {
         this.theme = TextRules.optional(theme, TextRules.NAME_MAX, "Tema");
         if (page != null && (page < 1 || page > MAX_PAGE)) throw new IllegalArgumentException("Página inválida");
         this.page = page;
-        this.statement = Objects.requireNonNull(statement);
+        this.statement = Objects.requireNonNull(statement).requireAtMost(ExamText.STATEMENT_MAX, "Enunciado");
         this.alternatives = List.copyOf(alternatives);
         if (this.alternatives.size() < MIN_ALTERNATIVES || this.alternatives.size() > MAX_ALTERNATIVES)
             throw new IllegalArgumentException("Quantidade de alternativas inválida");
@@ -50,7 +50,7 @@ public final class ExamQuestion {
         this.marked = Objects.requireNonNull(marked);
         if (!letters.containsAll(marked.letters()))
             throw new IllegalArgumentException("Marcação fora das alternativas");
-        this.resolution = resolution;
+        this.resolution = resolution == null ? null : resolution.requireAtMost(ExamText.STATEMENT_MAX, "Resolução");
         this.outcome = QuestionOutcome.of(answerKey, marked);
     }
 

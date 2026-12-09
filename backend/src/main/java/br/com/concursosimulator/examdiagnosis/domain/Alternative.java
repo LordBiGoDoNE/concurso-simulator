@@ -6,6 +6,6 @@ import java.util.Objects;
 public record Alternative(Letter letter, ExamText content) {
     public Alternative {
         Objects.requireNonNull(letter);
-        Objects.requireNonNull(content);
+        Objects.requireNonNull(content).requireAtMost(ExamText.ALTERNATIVE_MAX, "Alternativa");
     }
 }

@@ -42,6 +42,16 @@ class ExamDomainTests {
                 .contains("\t");
         assertThatIllegalArgumentException().isThrownBy(() -> ExamText.of("x".repeat(101), List.of(), 100, "E"));
         assertThatIllegalArgumentException().isThrownBy(() -> ExamText.of("\uD800", List.of(), 100, "E"));
+        // O construtor canônico, usado pela reconstrução da persistência, aplica as mesmas regras de texto.
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("texto\u0007", List.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("a\r\nb", List.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("x\uDC00", List.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("x\uD800", List.of()));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new ExamText("x".repeat(ExamText.STATEMENT_MAX + 1), List.of()));
+        assertThat(new ExamText("x".repeat(ExamText.STATEMENT_MAX), List.of()).text())
+                .hasSize(ExamText.STATEMENT_MAX);
+        assertThat(new ExamText("emoji 😀\n\tok", List.of()).text()).contains("\t");
         assertThatIllegalArgumentException().isThrownBy(() -> new ImageRef("B".repeat(64), "Figura"));
         assertThatIllegalArgumentException().isThrownBy(() -> new ImageRef("b".repeat(64), " "));
         assertThatIllegalArgumentException().isThrownBy(() -> metadata("Chave-Maiuscula"));
@@ -50,6 +60,31 @@ class ExamDomainTests {
         var images = new ArrayList<ImageRef>();
         for (int i = 0; i < 9; i++) images.add(new ImageRef(String.format("%064x", i), "Figura " + i));
         assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("", images));
+    }
+
+    @Test
+    void roleLimitsApplyWhenBlocksAreBuiltByCanonicalConstructors() {
+        var longAlternative = text("x".repeat(ExamText.ALTERNATIVE_MAX + 1));
+        assertThatIllegalArgumentException().isThrownBy(() -> new Alternative(Letter.of("A"), longAlternative));
+        assertThat(new Alternative(Letter.of("A"), text("x".repeat(ExamText.ALTERNATIVE_MAX)))
+                        .content()
+                        .text())
+                .hasSize(ExamText.ALTERNATIVE_MAX);
+        var longest = text("x".repeat(ExamText.STATEMENT_MAX));
+        var question = ExamQuestion.create(
+                UUID.randomUUID(),
+                1,
+                "crase",
+                null,
+                null,
+                longest,
+                alternatives("A", "B"),
+                key("A"),
+                marked("A"),
+                longest,
+                null);
+        assertThat(question.statement().text()).hasSize(ExamText.STATEMENT_MAX);
+        assertThat(question.resolution()).contains(longest);
     }
 
     @Test

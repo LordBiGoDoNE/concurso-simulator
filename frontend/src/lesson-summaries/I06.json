@@ -1,0 +1,164 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "I06",
+  "lessonDigest": "334c1b8fca33d5172ed13a54bce09b6b6b47b6e55f9e1e28b899f1dcc9f42528",
+  "sections": [
+    {
+      "sectionId": "lesson-I06-s1",
+      "title": "1. Operadores e precedência",
+      "paragraphs": [
+        "Referência da aula: Excel do Microsoft 365 para Windows em português do Brasil. Os nomes das funções são em português, o ponto e vírgula (;) separa argumentos, os dois-pontos indicam intervalo e a vírgula é o separador decimal (2,5). Toda fórmula começa com o sinal de igual (=): digitar B2+B3 sem ele deixa só esse texto na célula. Depois do =, a fórmula combina constantes, referências, operadores e funções.",
+        "Aritméticos: + (adição), - (subtração ou sinal negativo), * (multiplicação), / (divisão), ^ (potência) e % (divide o número por 100; =80*25% resulta em 20). Comparação: =, <>, >, <, >= e <=, que devolvem VERDADEIRO ou FALSO. Concatenação: & junta textos; =D2&\" \"&E2 resulta em Marta Lopes, =D2&E2 resulta em MartaLopes e =D2+E2 resulta em #VALOR!.",
+        "Ordem de precedência: 1ª operadores de referência (:), 2ª negação, 3ª %, 4ª ^, 5ª * e /, 6ª + e -, 7ª &, 8ª comparação. Operadores do mesmo nível são calculados da esquerda para a direita, e os parênteses alteram a ordem padrão."
+      ],
+      "points": [
+        "Referência válida: letras da coluna seguidas do número da linha, sem nada no meio. AB7 é válida; =B[C2] e =(B+C)2 não são aceitas. =SOMA(B2:D4)+SOMA(C3) é válida.",
+        "^ é potência, não multiplicação: =5^2 resulta em 25, e não 10. Os sinais × e ÷ não são operadores do Excel.",
+        "Em =A1=B1, o primeiro = abre a fórmula e o segundo compara. <> é \"diferente de\"; >= e <= incluem a igualdade.",
+        "=2+3*4 resulta em 14 e =(2+3)*4 em 20; =2*3^2 resulta em 18 e =(2*3)^2 em 36; =12/2*3 resulta em 18 (mesmo nível, da esquerda para a direita).",
+        "=-3^2 resulta em 9, porque a negação vem antes da potência; =2+3>4 resulta em VERDADEIRO, porque a comparação é a última.",
+        "Aspas, apóstrofo, & e # não alteram a ordem de cálculo; só os parênteses fazem isso."
+      ]
+    },
+    {
+      "sectionId": "lesson-I06-s2",
+      "title": "2. Funções básicas",
+      "paragraphs": [
+        "Uma função tem nome, parênteses e argumentos. O ponto e vírgula separa argumentos e os dois-pontos formam intervalo: =SOMA(A1:A5) soma cinco células e =SOMA(A1;A5) soma só duas. Argumentos entre colchetes, como [número2], são opcionais.",
+        "Com B2:B6 contendo 8, 3, 10, 3 e 11: SOMA resulta em 35, MÉDIA em 7, MED em 8, MÁXIMO em 11, MÍNIMO em 3, =MAIOR(B2:B6;2) em 10, =MENOR(B2:B6;3) em 8 e CONT.NÚM em 5.",
+        "SUBTOTAL(núm_função;ref1;[ref2];…) calcula só sobre as linhas visíveis depois de um filtro. Códigos: 1 para MÉDIA, 2 para CONT.NÚM, 3 para CONT.VALORES, 4 para MÁXIMO, 5 para MÍNIMO e 9 para SOMA. Com F2:F5 = 100, 200, 300 e 400 e só 100 e 300 visíveis, =SUBTOTAL(9;F2:F5) resulta em 400, mas =SOMA(F2:F5) continua em 1000."
+      ],
+      "points": [
+        "SOMA ignora texto no intervalo; o operador + com texto gera #VALOR!.",
+        "MÉDIA é a média aritmética; MED é a mediana (valor central em ordem; com quantidade par, média dos dois centrais). =MÉDIA(7;2;30) resulta em 13, =MED(7;2;30) em 7 e =MED(2;4;6;20) em 5.",
+        "MÉDIA e MED ignoram células vazias, textos e valores lógicos, mas contam o zero: com 10, vazia e 20, a média é 15; com 10, 0 e 20, é 10.",
+        "Em MAIOR e MENOR, k é a posição na ordem, não quantidade. Repetidos ocupam posições seguidas: =MENOR(B2:B6;1) e =MENOR(B2:B6;2) resultam ambos em 3.",
+        "CONT.NÚM conta números; CONT.VALORES conta células não vazias (número, texto, valor lógico ou erro); CONTAR.VAZIO conta vazias. O zero é número e não conta como vazio.",
+        "MÍNIMO trata de números, não de letras minúsculas (isso é MINÚSCULA).",
+        "SUBTOTAL sempre exclui linhas escondidas por filtro. Linhas ocultadas manualmente entram com os códigos de 1 a 11 e são ignoradas com os de 101 a 111 (109 para SOMA). SOMA, SOMASE e CONT.VALORES calculam também as linhas filtradas."
+      ]
+    },
+    {
+      "sectionId": "lesson-I06-s3",
+      "title": "3. Função SE",
+      "paragraphs": [
+        "SE(teste_lógico;valor_se_verdadeiro;[valor_se_falso]) testa uma condição e retorna um valor se ela for verdadeira e outro se for falsa. =SE(A1>=60;\"Aprovado\";\"Reprovado\") resulta em Aprovado com A1 = 72 e em Reprovado com A1 = 45.",
+        "SES verifica várias condições na ordem escrita e retorna o valor da primeira verdadeira: com A1 = 7,5, =SES(A1>=9;\"Ótimo\";A1>=7;\"Bom\";A1<7;\"Rever\") resulta em Bom. E retorna VERDADEIRO só se todos os argumentos forem verdadeiros; OU, se pelo menos um for; NÃO inverte o valor lógico."
+      ],
+      "points": [
+        "Texto dentro da fórmula vai entre aspas duplas; números e referências, não. Sem aspas, o Excel entende Aprovado como nome desconhecido e mostra #NOME?.",
+        "=E(7>3;2>9) resulta em FALSO; =OU(7<3;9>2) resulta em VERDADEIRO; =NÃO(4>1) resulta em FALSO.",
+        "Com nota 8 e frequência 70, =SE(E(B2>=6;C2>=75);\"Aprovado\";\"Reprovado\") resulta em Reprovado; trocando E por OU, seria Aprovado."
+      ]
+    },
+    {
+      "sectionId": "lesson-I06-s4",
+      "title": "4. Funções com critério",
+      "paragraphs": [
+        "CONT.SE(intervalo;critérios) conta as células que atendem ao critério. SOMASE(intervalo;critérios;[intervalo_soma]) testa o critério em intervalo e soma os valores correspondentes de intervalo_soma; sem o terceiro argumento, soma o próprio intervalo. MÉDIASE faz o mesmo calculando a média. CONT.SES e SOMASES só consideram as linhas que atendem a todos os critérios ao mesmo tempo.",
+        "Na tabela da aula (RH/Pago 50, TI/Pago 80, RH/Aberto 70, RH/Pago 30, TI/Aberto 20): =CONT.SE(A2:A6;\"RH\") resulta em 3, =SOMASE(A2:A6;\"RH\";C2:C6) em 150, =MÉDIASE(A2:A6;\"RH\";C2:C6) em 50, =CONT.SES(A2:A6;\"RH\";B2:B6;\"Pago\") em 2 e =SOMASES(C2:C6;A2:A6;\"RH\";B2:B6;\"Pago\") em 80."
+      ],
+      "points": [
+        "Critério de texto ou com operador fica entre aspas (\"RH\", \">=50\"); número sozinho dispensa aspas.",
+        "Ordem dos argumentos: em SOMASE, o intervalo de soma é o último; em SOMASES, é o primeiro.",
+        "Erro típico em SOMASES: somar todo o RH (150) ou tudo que está Pago (160) em vez de só as linhas com os dois critérios.",
+        "Se nenhuma célula atende ao critério, CONT.SE e SOMASE resultam em 0, mas MÉDIASE resulta em #DIV/0!."
+      ]
+    },
+    {
+      "sectionId": "lesson-I06-s5",
+      "title": "5. Referências dentro das fórmulas",
+      "paragraphs": [
+        "Ao copiar fórmula com taxa fixa, use referência absoluta: =A2*$F$1 multiplica cada valor pela taxa guardada em F1. Não fixar a referência da taxa é erro frequente."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "lesson-I06-s6",
+      "title": "6. Funções matemáticas",
+      "paragraphs": [
+        "ARRED(número;núm_dígitos) mantém as casas pedidas olhando o algarismo seguinte: de 0 a 4, mantém a última casa; de 5 a 9, aumenta essa casa em uma unidade. =ARRED(7,468;2) resulta em 7,47; =ARRED(7,464;2) em 7,46; =ARRED(7,468;1) em 7,5; =ARRED(7,468;0) em 7. Com núm_dígitos negativo, arredonda à esquerda da vírgula: =ARRED(1284;-2) resulta em 1300.",
+        "Na divisão de 23 por 4, =23/4 resulta em 5,75, =QUOCIENTE(23;4) retorna a parte inteira (5) e =MOD(23;4) retorna o resto (3). PRODUTO multiplica os argumentos: =PRODUTO(5;2;7) resulta em 70. SOMARPRODUTO multiplica os valores da mesma posição em cada intervalo e soma os produtos: quantidade vezes preço, somando tudo."
+      ],
+      "points": [
+        "Arredondar não é truncar: cortar 7,468 daria 7,46. ARRED altera o valor; formatar menos casas decimais muda só a exibição.",
+        "ABS tira o sinal: =ABS(-27) e =ABS(27) resultam em 27; =ABS(10-45) resulta em 35.",
+        "RAIZ retorna a raiz quadrada positiva: =RAIZ(144) resulta em 12 (nunca -12); =RAIZ(-144) gera #NÚM!. Não confunda com =12^2, que resulta em 144.",
+        "=MOD(A1;2) resulta em 0 quando A1 é par e em 1 quando é ímpar; divisor 0 gera #DIV/0!.",
+        "SOMARPRODUTO não é multiplicar as somas: no exemplo da aula dá 112, enquanto =SOMA(B2:B4)*SOMA(C2:C4) daria 390. Intervalos de tamanhos diferentes geram #VALOR!."
+      ]
+    },
+    {
+      "sectionId": "lesson-I06-s7",
+      "title": "7. Funções de texto",
+      "paragraphs": [
+        "Para juntar textos há o operador &, CONCAT(texto1;[texto2];…) e a antiga CONCATENAR, mantida por compatibilidade. Nenhuma insere espaço sozinha: =CONCAT(D2;\" \";E2) resulta em Marta Lopes. Também se junta texto e número: com B5 = 12, =\"Total: \"&B5 resulta em Total: 12.",
+        "Com A2 = LIM-2026-0457 (posições contadas a partir de 1, e todo caractere conta, inclusive hífen e espaço): =ESQUERDA(A2;3) resulta em LIM, =DIREITA(A2;4) em 0457, =EXT.TEXTO(A2;5;4) em 2026 e =NÚM.CARACT(A2) em 13. MAIÚSCULA, MINÚSCULA e PRI.MAIÚSCULA mudam só as letras e não alteram a célula de origem; o resultado aparece onde a fórmula foi escrita."
+      ],
+      "points": [
+        "Em EXT.TEXTO, o segundo argumento é onde começar e o terceiro é quantos caracteres pegar, não a posição final.",
+        "ESQUERDA e DIREITA sem a quantidade usam 1: =ESQUERDA(A2) resulta em L.",
+        "NÚM.CARACT conta espaços e devolve caracteres, não palavras: =NÚM.CARACT(\"Sala 12\") resulta em 7.",
+        "PRI.MAIÚSCULA põe em maiúscula a primeira letra de cada palavra: \"maria de souza\" vira Maria De Souza.",
+        "Não confundir: MÍNIMO é o menor número; TEXTO(valor;formato_texto) transforma número em texto formatado (=TEXTO(0,285;\"0,0%\") resulta em 28,5%); CONVERTER converte unidades de medida.",
+        "SUBSTITUIR(texto;texto_antigo;novo_texto;[núm_da_ocorrência]): sem o quarto argumento, troca todas as ocorrências; =SUBSTITUIR(\"17/11/2026\";\"/\";\"-\";2) troca só a segunda barra e resulta em 17/11-2026.",
+        "ARRUMAR retira os espaços do início e do fim e reduz a um só os repetidos entre palavras; não remove o espaço incondicional, frequente em textos copiados da web."
+      ]
+    },
+    {
+      "sectionId": "lesson-I06-s8",
+      "title": "8. Funções de data e hora",
+      "paragraphs": [
+        "O Excel guarda cada data como um número de série (o número 1 corresponde a 1º de janeiro de 1900) e a hora como a parte decimal. Por isso é possível somar dias a uma data e subtrair datas: =HOJE()+30 retorna a data de daqui a 30 dias, e =DATA(2026;12;25)-DATA(2026;12;1) resulta em 24 (formato Geral)."
+      ],
+      "points": [
+        "HOJE() traz só a data; AGORA() traz data e hora. Não têm argumentos, mas os parênteses são obrigatórios.",
+        "O resultado de HOJE e AGORA não fica fixo: é atualizado quando a planilha é recalculada. AGORA não funciona como relógio contínuo.",
+        "DATA(ano;mês;dia): a ordem é sempre ano, mês, dia, mesmo que a célula exiba dia/mês/ano. =DATA(2026;3;15) resulta em 15/03/2026.",
+        "TEMPO(hora;minuto;segundo) forma um horário. DATA e TEMPO exigem os três argumentos."
+      ]
+    },
+    {
+      "sectionId": "lesson-I06-s9",
+      "title": "9. Pesquisa: PROCV, ÍNDICE e CORRESP",
+      "paragraphs": [
+        "PROCV(valor_procurado;matriz_tabela;núm_índice_coluna;[intervalo_pesquisa]) desce pela primeira coluna da matriz até achar a chave e retorna, nessa linha, a coluna indicada, contada a partir de 1 na coluna mais à esquerda da matriz. Na tabela da aula (101 Caneta 240; 102 Grampo 75; 103 Papel A4 130), =PROCV(102;A2:C4;2;FALSO) resulta em Grampo e =PROCV(105;A2:C4;2;FALSO) resulta em #N/D.",
+        "ÍNDICE(matriz;núm_linha;[núm_coluna]) retorna o conteúdo do cruzamento, contado dentro da matriz e não pelos números da planilha: =ÍNDICE(A2:C4;3;2) resulta em Papel A4. CORRESP(valor_procurado;matriz_procurada;[tipo_correspondência]) retorna a posição, não o item: =CORRESP(\"Papel A4\";B2:B4;0) resulta em 3. Juntas, =ÍNDICE(C2:C4;CORRESP(\"Grampo\";B2:B4;0)) resulta em 75."
+      ],
+      "points": [
+        "intervalo_pesquisa: FALSO (ou 0) exige correspondência exata; VERDADEIRO (ou 1) aceita aproximada e pede a primeira coluna em ordem crescente. Se omitido, vale VERDADEIRO.",
+        "PROCV só retorna colunas à direita da chave: =PROCV(\"Grampo\";A2:C4;1;FALSO) resulta em #N/D; com a matriz começando em B, =PROCV(\"Grampo\";B2:C4;2;FALSO) resulta em 75.",
+        "Em CORRESP, o tipo 0 pede correspondência exata; a função só informa a posição."
+      ]
+    },
+    {
+      "sectionId": "lesson-I06-s10",
+      "title": "10. Erros, referência circular e modo de cálculo",
+      "paragraphs": [
+        "Valores de erro começam com #: #DIV/0! (divisão por zero ou por célula vazia), #N/D (valor não disponível, típico de PROCV e CORRESP), #NOME? (função digitada errado ou texto sem aspas, como =SOMAR(B2:B6)), #NÚM! (número inválido, como =RAIZ(-144)), #REF! (referência inválida, por exemplo célula excluída), #VALOR! (tipo de dado errado, como =\"Ana\"+2) e #NULO! (interseção de intervalos que não se cruzam, em geral um espaço entre duas referências).",
+        "SEERRO(valor;valor_se_erro) retorna o segundo argumento se o primeiro der erro; senão, o próprio resultado. Ela troca o que é exibido, não corrige a causa, e pode esconder defeito: =SEERRO(SOMAR(B2:B6);0) mostra 0.",
+        "Referência circular: a fórmula depende da própria célula, de forma direta (C1 com =C1*2, ou B6 com =SOMA(B2:B6)) ou indireta (A1 com =B1+1 e B1 com =A1+1). O Excel exibe aviso, a barra de status indica Referências Circulares e Fórmulas > Verificação de Erros > Referências Circulares lista as células. A correção é tirar a própria célula da fórmula; o cálculo iterativo permite esse tipo de fórmula, mas não muda o diagnóstico."
+      ],
+      "points": [
+        "##### não é erro de fórmula: a coluna está estreita demais para o número ou a data. Basta alargar.",
+        "Na referência circular, a célula pode mostrar 0 ou o último valor calculado; não conte com resultado certo.",
+        "Modo de cálculo (Fórmulas > Cálculo > Opções de Cálculo): Automático é o padrão e recalcula a cada mudança; no Manual, só recalcula quando o usuário manda.",
+        "Fórmula com resultado antigo depois de mudar a origem: a primeira conferência é o modo de cálculo.",
+        "F9 (Calcular Agora) recalcula todas as pastas de trabalho abertas; Shift+F9 (Calcular Planilha) só a planilha ativa. Voltar para Automático resolve de forma permanente; mudar a cor ou renomear o arquivo não atualiza nada."
+      ]
+    },
+    {
+      "sectionId": "leitura-I06-14",
+      "title": "Exemplos resolvidos",
+      "paragraphs": [
+        "Os exemplos treinam a ordem de cálculo, os critérios combinados e as funções aninhadas, resolvidas de dentro para fora."
+      ],
+      "points": [
+        "=20-6/2+2^3: primeiro a potência (8), depois a divisão (3) e por fim da esquerda para a direita: 20 - 3 = 17 e 17 + 8 = 25.",
+        "Com Manhã/Tarde e Sim/Não, SOMASE com o critério Manhã soma as três linhas Manhã (45); SOMASES com Manhã e Sim soma só as duas que têm os dois (20).",
+        "=MAIÚSCULA(ESQUERDA(\"limeira\";3))&\"-\"&DIREITA(\"2026\";2) resulta em LIM-26.",
+        "50 pastas em caixas de 8: =QUOCIENTE(50;8) resulta em 6 caixas cheias e =MOD(50;8) em 2 pastas restantes; =50/8 daria 6,25."
+      ]
+    }
+  ]
+}

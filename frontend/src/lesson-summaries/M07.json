@@ -1,0 +1,186 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "M07",
+  "lessonDigest": "e0f6084c2bf6d1cb8bccb8c2f7b1309ec9ea682bf5fb57ef5e8b7d3d0d542ec0",
+  "sections": [
+    {
+      "sectionId": "lesson-M07-s1",
+      "title": "1. Ler antes de fazer contas",
+      "paragraphs": [
+        "Título, eixos, unidades, legenda e período fazem parte dos dados. A legenda identifica as categorias de cada cor ou símbolo; os eixos dizem o que cada posição representa. Se a unidade é milhares, a marca 12 representa 12 × 1.000 = 12.000."
+      ],
+      "points": [
+        "valor real = valor mostrado × multiplicador da unidade.",
+        "Não misture milhares com unidades, nem meses com anos.",
+        "Um gráfico não prova sozinho a causa de uma mudança."
+      ]
+    },
+    {
+      "sectionId": "lesson-M07-s2",
+      "title": "2. Unidades e porcentagens são comparações diferentes",
+      "paragraphs": [
+        "De 80 para 100 há 20 unidades de aumento. O percentual compara essas 20 com o valor inicial: 20 ÷ 80 = 0,25, ou seja, 25%. A conclusão completa é aumento de 20 unidades, ou de 25%."
+      ],
+      "points": [
+        "variação absoluta = final − inicial.",
+        "variação (%) = ((final − inicial) ÷ inicial) × 100; a base é sempre o valor inicial.",
+        "A base percentual não pode ser zero.",
+        "De 50 para 40: queda de magnitude 10 unidades ou 20%; a variação é −10 ou −20%."
+      ]
+    },
+    {
+      "sectionId": "lesson-M07-s3",
+      "title": "3. Escalas e tabelas: conferir o que os olhos sugerem",
+      "paragraphs": [
+        "Um eixo começando em 80 pode fazer uma diferença parecer enorme, mas os números reais não mudam. Leia as marcas (80, 90, 100: passos de 10) e calcule pelos valores, não pela altura aparente. Em tabela de dupla entrada, leia a célula no cruzamento da linha com a coluna."
+      ],
+      "points": [
+        "participação (%) = (parte ÷ total) × 100, com total diferente de zero. Ex.: 40 de 200 = 20%.",
+        "Eixo truncado não impede toda leitura, mas pode amplificar a impressão visual.",
+        "Conclusões precisam ser sustentadas pelos dados."
+      ]
+    },
+    {
+      "sectionId": "lesson-M07-a1",
+      "title": "Aprofundamento 1 — Tabelas: totais, dupla entrada e grandezas calculadas",
+      "paragraphs": [
+        "Tabela de dupla entrada cruza duas classificações: cada célula conta os casos que pertencem às duas categorias ao mesmo tempo. Com categorias disjuntas que cobrem todos os casos, o total de cada linha é a soma das suas células, o de cada coluna também, e a soma dos totais de linha é igual à soma dos totais de coluna (total geral). Se não fecha, há erro de digitação, categoria omitida ou dupla contagem.",
+        "Célula faltante: monte uma equação com os totais. Ex.: 26 + x + 19 + 31 = 110, logo x = 34. Se o enunciado dá uma relação entre totais, iguale as expressões; muitas vezes a diferença ou a soma das incógnitas sai direto.",
+        "Quando a tabela não traz pronta a grandeza comparada, calcule-a em cada linha antes de ordenar: faturamento = preço unitário × quantidade; custo de plano com franquia = valor fixo + (consumo acima da franquia) × preço do excedente. No exemplo da copiadora, para 3.500 cópias o plano de R$ 210,00 é mais barato; para 2.500 cópias, o de R$ 120,00 sai por R$ 165,00 e vence."
+      ],
+      "points": [
+        "A frase do enunciado define o denominador. Na tabela da secretaria, 40 declarações à tarde: entre os da tarde, 40 ÷ 80 = 50%; entre as declarações, 40 ÷ 75 ≈ 53,3%; do total, 40 ÷ 170 ≈ 23,5%.",
+        "Entre os, dos que, do turno da tarde restringem o denominador; total geral só quando a pergunta fala de todos.",
+        "Ordenar só pela quantidade ou só pelo preço dá classificação diferente da do faturamento.",
+        "Se o consumo não passa da franquia, o excedente é zero.",
+        "Presença simultânea: ordene entradas e saídas, divida o dia em intervalos e conte presentes em cada um.",
+        "Pelo menos dois inclui os momentos com três; exatamente dois não inclui.",
+        "Para subtrair horários, converta para minutos ou empreste 60 minutos de uma hora: 16:40 − 9:15 = 7 h 25 min."
+      ]
+    },
+    {
+      "sectionId": "lesson-M07-a2",
+      "title": "Aprofundamento 2 — Frequências, classes e frequência acumulada",
+      "paragraphs": [
+        "Frequência absoluta é a contagem; relativa é absoluta ÷ total de observações, em fração, decimal ou porcentagem. Em classes disjuntas e completas, as relativas somam 1 (100%). A acumulada até uma classe soma essa classe e todas as anteriores; a da última classe é o total.",
+        "Com dados agrupados os valores individuais se perdem. A média é estimada supondo cada valor igual ao ponto médio da classe, (limite inferior + limite superior) ÷ 2; no exemplo de espera de 80 pessoas, 860 ÷ 80 = 10,75 minutos, apenas uma aproximação."
+      ],
+      "points": [
+        "De absoluta para relativa, divida pelo total: 21 ÷ 60 = 35%. De relativa para absoluta, multiplique: 0,35 × 60 = 21. Não divida o total pelo percentual.",
+        "a ├ b significa de a até menos de b: inclui a e exclui b. Quem esperou exatamente 10 minutos está em 10 ├ 15.",
+        "Valor igual ao limite entre classes fica na classe em que ele é o limite inferior.",
+        "Frequência de uma classe = acumulada dela − acumulada da anterior (62 − 40 = 22). Não some acumuladas entre si.",
+        "Com dados agrupados não se obtém a soma nem a média exata."
+      ]
+    },
+    {
+      "sectionId": "lesson-M07-a3",
+      "title": "Aprofundamento 3 — Média, mediana, moda e amplitude",
+      "paragraphs": [
+        "Média aritmética = soma dos valores ÷ quantidade. Com tabela de frequências, multiplique cada valor pela frequência, some e divida pelo total de observações (média ponderada). Da definição sai total = média × quantidade: para média de 40 em 6 dias, com 175 nos 5 primeiros, faltam 240 − 175 = 65 no sexto dia.",
+        "A mediana é o valor do meio dos dados em ordem; ordene antes, contando repetidos tantas vezes quantas aparecem. Em tabela de frequências, use a acumulada para ver as posições de cada valor. Ex.: 25 alunos, posição (25 + 1) ÷ 2 = 13, que vale 1 falta.",
+        "A média usa todos os valores, então um valor extremo (discrepante ou atípico) a desloca; a mediana quase não muda. Salários de R$ 2.000 a R$ 2.400 têm média e mediana de R$ 2.200; incluindo R$ 15.000, a média vai a ≈ R$ 4.333,33 e a mediana só a R$ 2.250."
+      ],
+      "points": [
+        "n ímpar: termo central, posição (n + 1) ÷ 2; a mediana é sempre um dos dados.",
+        "n par: média dos valores nas posições n ÷ 2 e n ÷ 2 + 1; pode não ser um dos dados (ex.: 10,5).",
+        "Compare valores com a média calculada, não com o valor do meio da lista.",
+        "Moda: valor ou categoria de maior frequência; vale para categorias sem número. Não é o maior valor nem a primeira em ordem alfabética. Empate na maior frequência: bimodal.",
+        "Amplitude total = máximo − mínimo (30 − 7 = 23); mede o espalhamento, não é a média dos extremos.",
+        "Média, mediana e moda podem ser diferentes no mesmo conjunto.",
+        "Novo valor maior que a média anterior sempre aumenta a média."
+      ]
+    },
+    {
+      "sectionId": "lesson-M07-a4",
+      "title": "Aprofundamento 4 — Tipos de gráfico: quando usar e como ler",
+      "paragraphs": [
+        "Todo gráfico deve trazer título, identificação dos eixos, legenda e fonte; leia-os antes dos números. Colunas ou barras comparam quantidades entre categorias; barras empilhadas mostram total e composição; linhas mostram evolução no tempo; setores mostram partes de um único total que somam 100%; histograma mostra dados numéricos agrupados em classes; pictograma usa símbolos; dispersão mostra pares (x, y).",
+        "Setores: o círculo (360°) é o total e ângulo = fração da parte × 360°. Ex.: 15% equivale a 54°. Caminho inverso: 54 ÷ 360 = 0,15; se esse setor vale R$ 27.000, o total é R$ 180.000.",
+        "Histograma: barras encostadas e a área (largura × altura) representa a frequência. Com larguras iguais, a altura pode ser a própria frequência; com larguras diferentes, altura = frequência ÷ largura da classe (densidade)."
+      ],
+      "points": [
+        "Barras empilhadas: proporção = segmento ÷ total daquela barra. A escola B tem mais aprovados em números absolutos, mas A tem a maior proporção (80% contra 64%).",
+        "Linhas são indicadas quando uma variável é o tempo; setores por mês perderiam a ordem temporal.",
+        "Graus e percentuais são escalas diferentes: 15% não é 15°.",
+        "Na tabela de espera, a classe 20 ├ 30 tem largura 10 e altura 4 ÷ 10 = 0,4; desenhá-la com altura igual à frequência dobraria a área aparente.",
+        "Pictograma: total = número de símbolos (com frações) × valor de cada símbolo; 5,25 × 40 = 210 livros. Contar ícones sem multiplicar pela legenda é erro comum.",
+        "Dispersão: pontos subindo juntos indicam associação positiva; um sobe e outro desce, negativa. Associação não prova causa."
+      ]
+    },
+    {
+      "sectionId": "lesson-M07-a5",
+      "title": "Aprofundamento 5 — Escalas, unidades do eixo e distorções",
+      "paragraphs": [
+        "O rótulo do eixo diz a unidade e faz parte da resposta: em milhares de reais, 3,6 vale R$ 3.600; em milhões de habitantes, 1,25 vale 1.250.000; em %, o valor já é percentual.",
+        "Eixo que não começa em zero (truncado) torna as alturas desproporcionais. Colunas de 480 e 520 com eixo iniciado em 440 mostram partes de 40 e 80, mas a segunda é só cerca de 8,3% maior. Calcule sempre com os valores lidos na escala."
+      ],
+      "points": [
+        "Início acima de zero ou quebra do eixo devem estar claramente indicados; confira de onde parte o eixo.",
+        "Escala linear: intervalos visuais iguais valem diferenças iguais. Marcas iguais rotuladas 0, 50, 100, 500 e 1.000 distorcem a leitura.",
+        "Gráficos 3D: a profundidade não representa dado e a perspectiva altera o tamanho aparente.",
+        "Dois gráficos lado a lado só se comparam visualmente com a mesma escala.",
+        "Recortar poucos períodos pode esconder a tendência da série."
+      ]
+    },
+    {
+      "sectionId": "lesson-M07-a6",
+      "title": "Aprofundamento 6 — Variações, taxas, saldos e números-índices",
+      "paragraphs": [
+        "Variação absoluta entre períodos consecutivos é posterior − anterior, com sinal; a percentual é sobre o valor anterior. Na série de pedidos, o maior aumento absoluto foi de 2024 para 2025 (+64), mas o maior percentual foi de 2023 para 2024 (16%), porque a base era menor.",
+        "Para comparar grupos de tamanhos diferentes, use taxas: divida cada contagem pela própria base. Bairro A: 18 em 4.500 = 4 por 1.000; bairro B: 15 em 2.500 = 6 por 1.000. B tem menos ocorrências, mas taxa maior.",
+        "Número-índice compara cada período com um período-base que vale 100 (o IBGE publica o INPC com base em dezembro de 1993 = 100). Função afim f(x) = ax + b é reconhecida em tabela pela variação constante: a é a variação por unidade de x e b = f(0). Ex.: diferenças de 7 e f(0) = 12 dão f(x) = 7x + 12."
+      ],
+      "points": [
+        "O ano de maior valor não é necessariamente o de maior aumento.",
+        "Participação: confira qual é o total (tabela inteira, grupo ou soma ainda por fazer).",
+        "Saldo = receita − despesa; estoque final = inicial + entradas − saídas (120 + 75 − 140 = 55). O mês de maior receita não é necessariamente o de maior saldo.",
+        "Em relação à base: variação % = índice − 100 (118 indica alta de 18%; 95, queda de 5%).",
+        "Entre períodos fora da base: (índice final ÷ índice inicial − 1) × 100. De 118 para 133 é cerca de 12,7%, não 15%; 15 são pontos do índice.",
+        "Taxa de variação = (y 2 − y 1 ) ÷ (x 2 − x 1 ); interpolação linear só vale se o trecho for informado como linear.",
+        "Se x anda de 2 em 2, divida a diferença pelo passo. Diferenças não constantes com passos iguais: não é função afim."
+      ]
+    },
+    {
+      "sectionId": "lesson-M07-a7",
+      "title": "Aprofundamento 7 — Percentuais de pesquisa e conclusões que os dados permitem",
+      "paragraphs": [
+        "Na resposta única com todas as opções, as categorias são exclusivas e somam 100% (diferença pequena só por arredondamento informado); é o caso do gráfico de setores. Categoria omitida: com A = 48% e B = 31% em 300 pessoas, faltam 21%, ou 63 pessoas.",
+        "Na resposta múltipla a soma pode passar de 100%, porque quem marcou duas opções aparece duas vezes; esses percentuais não formam gráfico de setores. Em categorias sobrepostas, desconte a dupla contagem: 34 + 27 − 9 = 52 pessoas distintas.",
+        "Percentuais descrevem a amostra; para generalizar à população, a amostra precisa ser representativa. Associação (correlação) não demonstra causa: pode haver terceiro fator, direção inversa ou efeito da seleção. Ex.: guarda-chuvas e atrasos de ônibus são explicados pela chuva."
+      ],
+      "points": [
+        "Viés de seleção: a forma de escolher participantes favorece um tipo de pessoa (só meninos, só quem quis opinar).",
+        "Mais respostas não corrigem seleção enviesada; virar gráfico não cria representatividade.",
+        "Dados ausentes: se a tabela soma 46 de 50, os 4 restantes podem estar em qualquer faixa.",
+        "Sem denominador não há taxa: 31 aprovações sem o total de participantes não dão a taxa.",
+        "Tabela por classes não informa valores individuais, soma nem média exatas.",
+        "Faltando dado, a conclusão correta é informação insuficiente; não suponha o dado ausente."
+      ]
+    },
+    {
+      "sectionId": "lesson-M07-a8",
+      "title": "Aprofundamento 8 — Mais exemplos resolvidos",
+      "paragraphs": [
+        "Teletrabalho: com 63 da Educação que disseram sim, entre os da Educação são 63 ÷ 90 = 70%; entre os que disseram sim, 63 ÷ 99 ≈ 63,6%; do total, 63 ÷ 150 = 42%. O numerador é o mesmo; a pergunta escolhe o denominador.",
+        "Setor de 126° com 840 pessoas: 126 ÷ 360 = 0,35, total 2.400; uma categoria de 18% tem 432 pessoas e 64,8°. Índice de 108 para 117 é alta de cerca de 8,3%; a diferença de 9 é em pontos do índice. Histograma com larguras 2, 4 e 6: alturas 9, 6 e 2; a barra mais alta não é a classe com mais crianças."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "leitura-M07-17",
+      "title": "Pegadinhas e erros frequentes",
+      "paragraphs": [],
+      "points": [
+        "Ignorar unidade ou confiar no tamanho visual sem ler o eixo.",
+        "Calcular percentual sobre o valor final.",
+        "Concluir tendência com poucos pontos sem apoio.",
+        "Usar o total geral quando a pergunta restringe o grupo.",
+        "Colocar o valor b na classe a ├ b.",
+        "Tomar graus por percentual no gráfico de setores.",
+        "Somar categorias de resposta múltipla ou sobrepostas como se fossem exclusivas.",
+        "Concluir causa a partir de associação ou generalizar de amostra não representativa."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "I07",
+  "lessonDigest": "abf8ade79fbf238ac5684144d9ee48a39ef3e9a32e9138bf7b19ce84f3a5f36f",
+  "sections": [
+    {
+      "sectionId": "lesson-I07-s1",
+      "title": "1. Classificar x filtrar",
+      "paragraphs": [
+        "Referência da aula: Excel do Microsoft 365 para Windows em português do Brasil. Classificar muda a ordem de exibição dos registros segundo critérios (A-Z, maior-menor, múltiplos níveis). Filtrar oculta temporariamente as linhas que não atendem aos critérios, sem apagá-las. Os comandos ficam em Dados, grupo Classificar e Filtrar (Classificar de A a Z, de Z a A, Classificar..., Filtro, Limpar, Reaplicar e Avançado), e também em Página Inicial > Classificar e Filtrar.",
+        "A caixa Classificar tem: Meus dados têm cabeçalhos (marcada, a primeira linha fica fora da ordenação; também aparece como Meus dados contêm cabeçalhos), Classificar por (a coluna), Classificar em (Valores das Células, Cor da Célula, Cor da Fonte ou Ícone de Formatação Condicional), Ordem (De A a Z, De Z a A ou Lista Personalizada...), Adicionar Nível (até 64 níveis) e Opções... (orientação e diferenciação de maiúsculas e minúsculas).",
+        "O primeiro nível manda; o segundo só desempata. Para listar alunos por turma e, dentro dela, em ordem alfabética, o primeiro nível é Turma e o segundo é Aluno. Lista personalizada serve para ordens que não são alfabéticas nem numéricas, como Pequeno, Médio, Grande."
+      ],
+      "points": [
+        "Comprimento do texto, comentário e texto da fórmula não são critérios de Classificar em. Classificar por cor sobe as linhas marcadas; nada é apagado.",
+        "Cabeçalho deve ocupar uma só linha; título em duas linhas ou repetido no meio é classificado como registro.",
+        "Números como texto vão depois dos números de verdade: 7, 12, 105 e o texto 40 ficam 7, 12, 105, 40. Converta (Converter em Número ou =VALOR(\"40\")).",
+        "Datas como texto são comparadas caractere por caractere, e espaço inicial vem antes de qualquer letra (\" Bruno\" antes de \"Ana\"; =ARRUMAR(\" Bruno\") resolve). Classifique o intervalo inteiro, não uma coluna isolada.",
+        "Filtro e classificação não se refazem sozinhos: Dados > Reaplicar (Ctrl+Alt+L). Não existe \"desclassificar\": crie antes uma coluna de índice (1, 2, 3...); Ctrl+Z só vale enquanto houver histórico.",
+        "Classificar da esquerda para a direita (Opções > Orientação) reordena colunas e só existe para intervalos comuns; Tabela do Excel precisa ser convertida antes.",
+        "Ctrl+Shift+L liga ou desliga o filtro (desligar remove todos). Limpar Filtro de \"coluna\" tira só aquele; Dados > Limpar tira todos e mantém as setas."
+      ]
+    },
+    {
+      "sectionId": "lesson-I07-s2",
+      "title": "2. Gráficos",
+      "paragraphs": [
+        "Colunas e barras comparam categorias; linhas mostram evolução no tempo; pizza mostra composição de um todo com poucas categorias. Para criar: Inserir, grupo Gráficos, onde Gráficos Recomendados sugere tipos e abre a caixa Inserir Gráfico (guias Gráficos Recomendados e Todos os Gráficos); Alt+F1 cria um gráfico incorporado na própria planilha, do tipo padrão (colunas); F11 cria em folha de gráfico separada; ou Análise Rápida (Ctrl+Q).",
+        "O gráfico comum fica ligado às células de origem e muda sozinho quando um valor muda. Gráfico Dinâmico é o gráfico ligado a uma Tabela Dinâmica, não um requisito para atualizar."
+      ],
+      "points": [
+        "Pizza: uma única série e poucas categorias. Rosca: partes de um todo em anéis, aceita mais de uma série.",
+        "X Y (Dispersão): pares de valores, dois eixos numéricos. Bolhas: dispersão com um terceiro valor no tamanho da bolha.",
+        "Histograma: valores agrupados em faixas. Caixa e Bigodes (box plot, também Caixa e Caixa Estreita): caixa do 1º ao 3º quartil, linha interna é a mediana, pontos soltos são discrepantes. Os dois ficam no botão de gráficos de estatística.",
+        "Cascata: acréscimos e reduções sucessivos do valor inicial ao final. Radar: eixos que partem de um mesmo centro. Superfície: relevo para achar a melhor combinação entre dois conjuntos numéricos.",
+        "Pizza e rosca mostram participação no total, não distribuição; colunas e linhas tratam o eixo horizontal como rótulos de categoria."
+      ]
+    },
+    {
+      "sectionId": "lesson-I07-s3",
+      "title": "3. Tabelas do Excel",
+      "paragraphs": [
+        "Transformar intervalo em Tabela adiciona cabeçalhos, filtros, expansão automática e referências estruturadas. Cria-se em Inserir > Tabela; o atalho é Ctrl+Alt+T na interface em português (Ctrl+T ou Ctrl+L em inglês). Com a Tabela selecionada aparece a guia Design da Tabela, que em versões anteriores e em muitas provas surge como Ferramentas de Tabela > Design.",
+        "Referência estruturada usa o nome da Tabela e da coluna: =SOMA(Despesas[Valor]) devolve 250 e passa a incluir linhas novas."
+      ],
+      "points": [
+        "A alça de dimensionamento fica no canto inferior direito. Também se redimensiona por Design da Tabela > Redimensionar Tabela ou digitando logo abaixo ou à direita.",
+        "Converter em Intervalo (Design da Tabela, grupo Ferramentas): dados e formatação permanecem; somem setas de filtro, expansão automática e a guia Design da Tabela.",
+        "Na conversão, referências estruturadas viram comuns: =SOMA(Despesas[Valor]) passa a =SOMA(Planilha1!$C$2:$C$4), com o mesmo resultado. Não exclui linhas nem é só troca de estilo."
+      ]
+    },
+    {
+      "sectionId": "lesson-I07-s4",
+      "title": "4. Dados externos",
+      "paragraphs": [
+        "O Excel importa dados de texto/CSV, outras pastas de trabalho, bancos de dados e páginas da Web. No Microsoft 365 isso é feito pelo Power Query, na guia Dados, grupo Obter e Transformar Dados. O fluxo é obter (Obter Dados, De Texto/CSV, Da Web, De Tabela/Intervalo), gerando uma consulta; transformar no Editor do Power Query, com cada ajuste gravado como etapa; e carregar (Fechar e Carregar), em geral como Tabela.",
+        "Em Dados > Da Web, informa-se o endereço e escolhe-se uma das tabelas da página; chegam os dados, não o site. Dados > Atualizar Tudo (Ctrl+Alt+F5) executa as consultas de novo."
+      ],
+      "points": [
+        "Mesclar consultas junta duas consultas lado a lado por uma coluna-chave comum: o resultado ganha colunas.",
+        "Acrescentar consultas empilha linhas, casando colunas pelo cabeçalho: janeiro (40 linhas) e fevereiro (35 linhas) viram 75 linhas.",
+        "Acrescentar preserva cada registro; consolidar calcula um resumo e não mantém as linhas originais.",
+        "Níveis de privacidade: Público, Organizacional ou Privado. Evitam que dados de fonte privada sejam enviados a outra fonte na combinação; ignorá-los pode expor informação sigilosa."
+      ]
+    },
+    {
+      "sectionId": "lesson-I07-s5",
+      "title": "5. Impressão e quebra de páginas",
+      "paragraphs": [
+        "Área de impressão, orientação, margens, escala e quebras controlam a saída em papel ou PDF. Ajustar a planilha para caber em uma página pode reduzir muito o tamanho do conteúdo."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "lesson-I07-s6",
+      "title": "6. Tabela Dinâmica",
+      "paragraphs": [
+        "Relatório interativo que calcula, resume e analisa uma lista sem fórmulas. Trabalha sobre uma cópia interna: montar ou alterar o relatório não muda a origem. Para criar, organize a lista com uma única linha de cabeçalho e sem linhas ou colunas vazias, clique nela e use Inserir > Tabela Dinâmica; escolha Nova Planilha ou Planilha Existente (ali também fica \"Adicionar estes dados ao Modelo de Dados\").",
+        "Áreas: Linhas (rótulos das linhas), Colunas (rótulos das colunas), Valores (campo calculado em cada cruzamento) e Filtros (restringe o relatório inteiro). Exemplo: Unidade em Linhas, Mês em Colunas, Quantidade em Valores e Tipo em Filtros. Sem campo em Valores não há o que resumir. Marcando só a caixa do campo, texto vai para Linhas, datas para Colunas e números para Valores.",
+        "Campo numérico entra como Soma; com textos ou vazias na origem, o Excel pode propor Contagem. Troca-se por botão direito > Resumir Valores por ou em Configurações do Campo de Valor."
+      ],
+      "points": [
+        "Contagem conta não vazios, números ou textos (como CONT.VALORES); Contar Números conta só números (como CONT.NÚM). Com 10, 20 e \"isento\": Soma 30, Contagem 3, Contar Números 2, Média 15.",
+        "Mudar só o título (\"Soma de Pontos\" para \"Média de Pontos\") não muda o cálculo. Trocar a função não altera a origem.",
+        "O mesmo campo pode entrar em Valores mais de uma vez, com funções diferentes; nada é duplicado na origem.",
+        "Contagem Distinta conta valores diferentes (Ana, Ana, Bia, Caio, Bia: Contagem 5, Contagem Distinta 3) e só existe com o Modelo de Dados.",
+        "Não se atualiza sozinha: botão direito > Atualizar, ou Atualizar na guia Análise de Tabela Dinâmica (Alt+F5; Analisar em versões anteriores). Atualizar Tudo (Ctrl+Alt+F5) atualiza todas as Tabelas Dinâmicas e consultas.",
+        "Atualizar relê o intervalo definido; registros fora dele exigem Alterar Fonte de Dados ou uma Tabela do Excel como origem. A guia Inserir cria, mas não atualiza; não se digitam dados dentro da Tabela Dinâmica."
+      ]
+    },
+    {
+      "sectionId": "lesson-I07-s7",
+      "title": "7. Análise Rápida",
+      "paragraphs": [
+        "Ao selecionar dados, o botão Análise Rápida aparece no canto inferior direito da seleção; o atalho é Ctrl+Q. Reúne, com visualização prévia, recursos de outras guias: Formatação (formatação condicional), Gráficos (recomendados), Totais, Tabelas (Tabela ou Tabela Dinâmica) e Minigráficos (pequenos gráficos dentro de uma célula)."
+      ],
+      "points": ["Erros plantados em prova: botão no canto esquerdo e atalho com outra letra."]
+    },
+    {
+      "sectionId": "lesson-I07-s8",
+      "title": "8. Validação de Dados",
+      "paragraphs": [
+        "Dados > Validação de Dados (grupo Ferramentas de Dados) restringe o que pode ser digitado. Formatação Condicional só muda a aparência, Proteger Planilha impede a edição, classificar e filtrar organizam o que já existe. Guias: Configurações (em Permitir, o tipo: Número inteiro, Decimal, Lista, Data, Hora, Comprimento do texto, Personalizado; em Dados, a condição e os limites), Mensagem de entrada (aparece ao selecionar a célula, antes de digitar) e Alerta de erro (aparece depois de um valor inválido)."
+      ],
+      "points": [
+        "Dia do mês: Número inteiro entre 1 e 31; digitar 40 ou 7,5 dispara o alerta.",
+        "Estilos do alerta: Parar recusa o valor; Aviso e Informações avisam, mas deixam manter.",
+        "Permitir = Lista cria lista suspensa; a Fonte pode ter itens separados por ponto e vírgula (Aberto;Em andamento;Encerrado) ou um intervalo (=$H$2:$H$4).",
+        "Com intervalo, as opções são o conteúdo das células; se a lista cresceu para H5, a referência precisa alcançar H5. Largura da coluna, formato de número e mensagem de entrada não mudam as opções."
+      ]
+    },
+    {
+      "sectionId": "lesson-I07-s9",
+      "title": "9. Valores duplicados: realçar ou remover",
+      "paragraphs": [
+        "Página Inicial > Formatação Condicional > Realçar Regras de Células > Valores Duplicados só pinta as células repetidas; nada é apagado. Dados > Remover Duplicatas (grupo Ferramentas de Dados, também em Design da Tabela) apaga as linhas repetidas e mantém a primeira ocorrência. Valor repetido nem sempre é erro, por isso convém realçar antes de decidir."
+      ],
+      "points": [
+        "Grafias que circulam: Remover Duplicatas ou Remover Duplicadas; Realçar Regras de Células, Realçar Regras das Células ou Regras de Realce das Células. São os mesmos comandos.",
+        "As colunas marcadas formam a chave: linhas são duplicadas quando coincidem em todas elas. A linha inteira é excluída, inclusive colunas não marcadas.",
+        "O Excel informa quantas duplicadas removeu e quantos valores exclusivos restaram. Copie os dados antes; Ctrl+Z só socorre logo em seguida. Filtrar apenas oculta."
+      ]
+    },
+    {
+      "sectionId": "lesson-I07-s10",
+      "title": "10. Consolidar",
+      "paragraphs": [
+        "Dados > Consolidar (grupo Ferramentas de Dados) reúne intervalos de várias planilhas em um único resumo. Escolhe-se a Função (Soma é a padrão), indica-se cada intervalo em Referência e clica-se em Adicionar. Por posição: planilhas com o mesmo layout, caixas de Usar rótulos na desmarcadas, célula com célula. Por categoria: mesmos rótulos em posições diferentes, marcando Linha superior e/ou Coluna esquerda."
+      ],
+      "points": [
+        "Norte (Papel 10, Toner 4) e Sul (Toner 6, Papel 5, Caneta 20) por categoria com Soma: Papel 15, Toner 10, Caneta 20. Por posição, somaria Papel com Toner.",
+        "Os rótulos precisam estar escritos da mesma forma; rótulo sem correspondente vira linha separada.",
+        "Criar vínculos com dados de origem faz o resumo acompanhar as origens. Consolidar sempre resume; para empilhar registros, Acrescentar consultas."
+      ]
+    },
+    {
+      "sectionId": "leitura-I07-14",
+      "title": "Exemplos resolvidos",
+      "paragraphs": ["Os exemplos treinam a escolha do recurso certo para cada pedido."],
+      "points": [
+        "Mostrar só os Pendentes: filtro, sem apagar linhas. Evolução mensal: gráfico de linhas.",
+        "Tempo médio de espera por bairro e mês: Tabela Dinâmica com Bairro em Linhas, Mês em Colunas e Dias de espera em Valores, trocando Soma por Média.",
+        "Inscrição repetida só quando nome e curso coincidem: em Remover Duplicatas, marque Nome e Curso; marcando só Nome, uma inscrição legítima seria apagada.",
+        "Lista única de alunos de várias escolas, um por linha: Acrescentar consultas. Consolidar devolveria somas; Mesclar junta colunas por chave."
+      ]
+    }
+  ]
+}

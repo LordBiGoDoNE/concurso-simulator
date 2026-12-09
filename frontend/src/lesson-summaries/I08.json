@@ -1,0 +1,151 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "I08",
+  "lessonDigest": "b0a4d42d4581f9f35a59d85f96d7e708a3495d583930aca48c7dbce2ac02be36",
+  "sections": [
+    {
+      "sectionId": "lesson-I08-s1",
+      "title": "1. Conceito",
+      "paragraphs": [
+        "Referência da aula: Excel do Microsoft 365 para Windows (área de trabalho) em português do Brasil; as palavras do VBA são sempre em inglês. Macro é uma sequência de comandos que o Excel executa de uma vez, para repetir uma tarefa. É escrita em VBA (Visual Basic for Applications) e fica num módulo de código dentro da pasta de trabalho. Pode ser gravada (o Excel observa as ações e escreve o código) ou programada no editor."
+      ],
+      "points": [
+        "Macro do Excel é VBA, não JavaScript. Os Scripts do Office (Office Scripts) usam JavaScript/TypeScript e foram feitos para a nuvem.",
+        "As macros não foram retiradas do Office: desde o Office 2007 mudou o formato (.xlsx deixou de guardar código; surgiu o .xlsm).",
+        "VBA é comum a Word, Excel e PowerPoint (mesmo editor e linguagem); uma macro pode acionar outros aplicativos do Office, sem dispensar contas e permissões.",
+        "Excel para a Web abre e edita a pasta e preserva as macros, mas não cria, executa nem edita VBA.",
+        "Macro não se desfaz com Ctrl+Z: salve a pasta ou teste em uma cópia antes."
+      ]
+    },
+    {
+      "sectionId": "lesson-I08-s2",
+      "title": "2. Macro x fórmula",
+      "paragraphs": [
+        "Fórmula fica na célula, começa por =, recalcula sozinha e devolve um valor para a própria célula. Macro fica num módulo VBA, só age quando alguém (ou um evento) a executa e realiza ações: formata, copia, cria planilhas, salva, exibe mensagens. Referência absoluta ($), Tabela Dinâmica, Formatação Condicional e funções como SE e E são recursos de planilha; nenhum grava e repete ações."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "lesson-I08-s3",
+      "title": "3. Segurança",
+      "paragraphs": [
+        "Macros executam código e podem representar risco; vêm desabilitadas por padrão nas versões atuais. Vírus de macro é código malicioso na linguagem de macro embutido em documento, que costuma chegar como anexo com aparência de fatura, recibo ou intimação. Só age se executado, por isso o golpe tenta convencer a pessoa a habilitar as macros. Nem toda macro é vírus; antivírus atualizado não torna confiável um arquivo externo; abrir o editor (Alt+F11) não executa nem prova que é segura.",
+        "Caminho: Arquivo > Opções > Central de Confiabilidade > Configurações da Central de Confiabilidade > Configurações de Macro (ou Desenvolvedor > Segurança de Macro). Opções: desabilitar sem notificação (sem aviso), desabilitar com notificação (aviso; decide-se caso a caso), desabilitar exceto as assinadas digitalmente, e habilitar todas (não recomendado).",
+        "A proteção do código é feita no Editor do Visual Basic: Alt+F11, Ferramentas > Propriedades de VBAProject, guia Proteção, bloquear o projeto para exibição e informar a senha duas vezes; salvar e fechar."
+      ],
+      "points": [
+        "Provas podem escrever Desativar no lugar de Desabilitar. A configuração vale só para o aplicativo em que foi alterada; no trabalho, o administrador pode fixá-la.",
+        "Habilitar Conteúdo (Barra de Mensagens) aparece quando as macros estão desabilitadas com notificação e torna o arquivo um documento confiável. Só clique se conhecer a origem e precisar da macro.",
+        "Arquivo da Internet ou de e-mail: faixa Risco de segurança, sem botão para habilitar. Se comprovadamente seguro, desbloqueia-se fora do Excel: Propriedades, guia Geral, Desbloquear.",
+        "Locais Confiáveis (Central de Confiabilidade > Locais Confiáveis) são pastas declaradas seguras: arquivos nelas abrem com macros habilitadas, sem verificação. Só devem receber arquivos de origem conhecida.",
+        "Assinatura digital identifica quem publicou e mostra se o código foi alterado; não esconde o código nem garante que é inofensivo.",
+        "Proteger Planilha, assinatura digital, Marcar como Final e Controlar Alterações não protegem o código. A senha do projeto não é criptografia do arquivo nem impede a execução."
+      ]
+    },
+    {
+      "sectionId": "lesson-I08-s4",
+      "title": "4. Arquivos habilitados",
+      "paragraphs": [
+        "O .xlsx, formato padrão, não armazena código VBA; para guardar macros escolhe-se em Salvar como um formato habilitado, em geral o .xlsm."
+      ],
+      "points": [
+        "Guardam macros: .xlsm, .xlsb (formato da PERSONAL.XLSB), .xltm (modelo habilitado) e .xlam (suplemento). Não guardam: .xlsx e .xltx.",
+        "Salvar pasta com macro como .xlsx não grava o código. Trocar a extensão manualmente não cria, habilita nem corrige macros."
+      ]
+    },
+    {
+      "sectionId": "lesson-I08-s5",
+      "title": "5. Guia Desenvolvedor e gravador de macros",
+      "paragraphs": [
+        "A guia Desenvolvedor vem oculta: Arquivo > Opções > Personalizar Faixa de Opções, marcar Desenvolvedor em Guias Principais. No grupo Código ficam Visual Basic, Macros, Gravar Macro, Usar Referências Relativas e Segurança de Macro.",
+        "O gravador registra as ações na planilha e as converte em código VBA num procedimento Sub. Não abre o editor, não altera macro existente e não cria funções. Passos: Gravar Macro, preencher Nome da macro, Tecla de atalho (opcional), Armazenar macro em e Descrição (opcional), executar as ações e clicar em Parar Gravação. Erros também são gravados; prefira macros curtas, planeje e teste em cópia."
+      ],
+      "points": [
+        "Nome: começa por letra, depois letras, números ou sublinhado, sem espaços, diferente de referência de célula. Etapa2 é válido; 2aEtapa, Limpar Cadastro e B7 não.",
+        "Tecla de atalho: minúscula gera Ctrl+letra; maiúscula gera Ctrl+Shift+letra. Se já for atalho do Excel, o da macro o substitui enquanto a pasta estiver aberta (prefira Ctrl+Shift+letra).",
+        "Esta Pasta de Trabalho: disponível com a pasta aberta. Pasta de Trabalho Pessoal de Macros: arquivo oculto PERSONAL.XLSB, na pasta XLSTART, criado na primeira vez em que a opção é escolhida e aberto de forma oculta sempre que o Excel inicia; suas macros servem a qualquer pasta aberta.",
+        "Gravação absoluta (padrão) guarda endereços exatos: gravou em B2, escreve sempre em B2. Com Usar Referências Relativas ligado antes de gravar, guarda o deslocamento a partir da célula ativa: ir de B2 para a célula de baixo vira ir para a célula de baixo de onde o cursor estiver.",
+        "Alt+F8 lista e executa macros (Editar abre o código); Alt+F11 abre o editor e não executa nada; F12 abre Salvar como.",
+        "Botão na planilha: Desenvolvedor > Controles > Inserir > Controles de Formulário > Botão, que abre Atribuir Macro."
+      ]
+    },
+    {
+      "sectionId": "lesson-I08-s6",
+      "title": "6. Como ler código VBA",
+      "paragraphs": [
+        "A prova pede leitura de trechos curtos. O código roda de cima para baixo, linha a linha; o que vem depois de apóstrofo (') é comentário. Toda macro é um procedimento Sub, de Sub Nome() a End Sub; é o que o gravador produz. Function calcula e devolve um resultado: o retorno é o valor atribuído ao próprio nome da função (Triplo = valor * 3). Fica num módulo, pode ser usada na planilha (=Triplo(4) resulta em 12) e é sempre digitada no editor.",
+        "Dim declara a variável e o tipo, sem dar valor; a atribuição vem depois, com =. Tipos: Integer (de -32.768 a 32.767), Long (inteiro grande), Double (decimais, com ponto no código), String (texto), Boolean (True ou False), Date, Variant (qualquer tipo; é o da variável sem tipo) e objetos como Range, Worksheet e Workbook. Option Explicit, no início do módulo, obriga a declarar tudo; um nome digitado errado vira erro de compilação.",
+        "Objetos exigem Set: a variável passa a apontar para o objeto, sem cópia. Function declarada As Range também retorna com Set; sem ele, ocorre erro."
+      ],
+      "points": [
+        "Sub MarcarConferido(): Range(\"C2\").Value = \"Conferido\" escreve o texto em C2 e Range(\"C2\").Font.Bold = True aplica negrito; End Sub encerra.",
+        "Dim quantidade As Long e Dim setor As String: até a atribuição, quantidade vale 0 e setor está vazia. Texto atribuído vai entre aspas.",
+        "Set cabecalho = Worksheets(\"Dados\").Range(\"A1:D1\") faz a variável apontar para A1:D1; cabecalho.Font.Bold = True aplica negrito ao próprio intervalo, sem copiar células.",
+        "Mod é o resto da divisão inteira: 17 Mod 5 dá 2; n Mod 2 dá 0 para par e 1 para ímpar. Não é valor absoluto (isso é Abs).",
+        "& junta textos (\"Sala \" & 12 dá Sala 12); And, Or e Not são E, ou e negação.",
+        "MsgBox exibe a caixa e retorna o código do botão clicado; não escreve na planilha. Com vbYesNo, é preciso comparar o retorno com vbYes; só exibir não significa concordância.",
+        "Constantes de botões: vbOKOnly (padrão), vbOKCancel, vbYesNo. Retornos: vbOK, vbCancel, vbYes, vbNo.",
+        "InputBox mostra um campo de digitação e retorna o texto digitado."
+      ]
+    },
+    {
+      "sectionId": "lesson-I08-s7",
+      "title": "7. Modelo de objetos: pastas, planilhas e células",
+      "paragraphs": [
+        "Tudo é objeto, um dentro do outro, lido do maior para o menor com ponto: Application (o Excel), Workbook (pasta), Worksheet (planilha), Range (célula ou intervalo). Propriedade é característica, lida ou alterada com = (Range(\"A1\").Value = 5); método é ação (Range(\"A1\").ClearContents); argumento nomeado usa := (Close SaveChanges:=False). Coleção é o plural (Workbooks, Worksheets, Sheets), acessada por nome ou número.",
+        "Range sem planilha é referência não qualificada e atua na planilha ativa; informando Worksheets(\"Dados\"), o valor vai para a planilha certa qualquer que seja a aba aberta. Value altera o conteúdo; não renomeia planilha (isso é Name). ActiveCell é a célula ativa e Selection o que está selecionado."
+      ],
+      "points": [
+        "Workbooks(\"Folha.xlsm\").Worksheets(\"Dados\").Range(\"B2\").Value = 10: na pasta Folha.xlsm, planilha Dados, célula B2, o valor passa a ser 10. Não confunda := (argumento) com = (atribuição ou comparação).",
+        "ThisWorkbook é a pasta onde o código está guardado, ativa ou não; ActiveWorkbook é a pasta da janela ativa. Macro da pasta pessoal ou de suplemento roda com outra pasta ativa, então podem ser diferentes. Workbooks(1) é a primeira pasta aberta ou criada na sessão; o índice segue a ordem de abertura ou criação, não a alfabética, e ativar outra pasta não o muda.",
+        "Save grava; Saved = True só marca como salva, sem gravar. Close SaveChanges:=False fecha descartando alterações.",
+        "Worksheets reúne só planilhas de células; Sheets inclui folhas de gráfico. Visible = False oculta a aba.",
+        "Cells(linha, coluna): Cells(4, 3) é C4, Cells(1, 5) é E1, Cells(5, 1) é A5.",
+        "Offset desloca: Range(\"B5\").Offset(2, 1) é C7; Range(\"D6\").Offset(-2, -1) é C4.",
+        "Resize mantém o início e muda o tamanho: Range(\"A2\").Resize(4, 3) é A2:C5; Range(\"B3\").Resize(1, 4) é B3:E3. Ordem sempre linha, depois coluna."
+      ]
+    },
+    {
+      "sectionId": "lesson-I08-s8",
+      "title": "8. Copiar, colar, limpar e formatar",
+      "paragraphs": [
+        "Copy Destination:=Range(\"F2\") copia direto para a região que começa em F2; sem Destination, vai para a área de transferência, como um Ctrl+C, e falta colar. PasteSpecial cola o que foi copiado escolhendo o que entra: Paste:=xlPasteValues cola só os valores (fórmulas viram resultados). With ... End With evita repetir o objeto: o que começa por ponto pertence ao objeto da linha do With."
+      ],
+      "points": [
+        "Paste: xlPasteAll (padrão), xlPasteValues, xlPasteFormulas, xlPasteFormats. SkipBlanks True não cola vazias por cima; Transpose True troca linhas e colunas. Padrão dos dois: False.",
+        "ClearContents remove valores e fórmulas e mantém a formatação; ClearFormats remove só a formatação; Clear remove tudo; Delete remove as células e desloca as vizinhas.",
+        "Font.Bold = True aplica negrito; NumberFormat = \"0.00\" muda a exibição, não o valor guardado."
+      ]
+    },
+    {
+      "sectionId": "lesson-I08-s9",
+      "title": "9. Decisões, laços e tratamento de erros",
+      "paragraphs": [
+        "If ... Then ... Else ... End If executa só um ramo: com media >= 6, situacao recebe Aprovado; senão, Recuperação. Em uma linha só dispensa End If; ElseIf cria mais saídas. For i = 1 To 4 com soma = soma + i termina com soma valendo 10: monte a tabela de voltas e acompanhe a variável. Next soma o passo e volta ao início.",
+        "For Each percorre cada elemento de uma coleção (planilhas de Worksheets, células de um Range) sem saber quantos são. Do While repete enquanto a condição é verdadeira; Do Until, até ela ficar verdadeira; Exit Do sai antes. Use For quando o número de voltas é conhecido e Do quando depende de condição. With não é laço.",
+        "Sem tratamento, um erro interrompe a macro. On Error Resume Next continua na instrução seguinte sem mensagem; On Error GoTo Rotulo salta para o rótulo; On Error GoTo 0 desabilita o tratador (não há linha zero). Err.Number diferente de zero indica erro."
+      ],
+      "points": [
+        "Sem Step, o passo é 1. For i = 2 To 8 Step 2 dá 2, 4, 6 e 8. Para contar de trás para frente o passo negativo é obrigatório; For i = 10 To 7 sem Step -1 não executa nenhuma vez.",
+        "Exit For sai do laço e segue após o Next; não encerra o procedimento. End If só fecha a condição.",
+        "Busca da primeira linha vazia: For linha = 2 To 200 com If Cells(linha, 1).Value = \"\" Then Exit For; o MsgBox logo após o Next mostra a linha em que a busca parou.",
+        "Do While Cells(linha, 1).Value <> \"\" soma 1 a linha enquanto a célula da coluna A não está vazia (<> significa diferente).",
+        "For Each com In Sheets inclui folhas de gráfico; com variável As Worksheet, gera erro de tipo.",
+        "Fechamentos: If com End If; For e For Each com Next; Do com Loop; With com End With.",
+        "On Error Resume Next não corrige nem desfaz: apenas segue; é preciso verificar se deu certo.",
+        "Application.ScreenUpdating = False deixa de redesenhar a tela (mais rápido), mas a macro continua alterando dados. EnableEvents = False deixa de disparar eventos sem apagar o código deles. Restaurar ambos com True."
+      ]
+    },
+    {
+      "sectionId": "leitura-I08-13",
+      "title": "Exemplos resolvidos",
+      "paragraphs": ["Os exemplos treinam a leitura linha a linha e a decisão segura diante de arquivo com macro."],
+      "points": [
+        "Laço For i = 2 To 4 com notas 8, 5 e 6 e teste >= 6: C2 = OK, C3 = Baixa, C4 = OK (6 >= 6 é verdadeiro), tudo na planilha ativa.",
+        "Range(\"B3\").Offset(1, 2).Resize(2, 2).ClearContents limpa D4:E5 e mantém cores, bordas e formatos.",
+        "For n = 9 To 3 Step -2 contando n Mod 3 = 0: n vale 9, 7, 5 e 3, e conta termina em 2.",
+        "Arquivo .xlsm baixado do e-mail com faixa de risco: não mudar para Habilitar macros VBA. Confirmar a origem e, se confirmada, desbloquear só esse arquivo ou guardá-lo em Local Confiável; na dúvida, usar sem as macros."
+      ]
+    }
+  ]
+}

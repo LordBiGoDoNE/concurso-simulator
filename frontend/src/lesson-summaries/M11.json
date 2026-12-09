@@ -1,0 +1,154 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "M11",
+  "lessonDigest": "0006d7d827544a520158dd57d86cd4b7ddc01121ebd3797c7f71ef07c9c4d580",
+  "sections": [
+    {
+      "sectionId": "lesson-M11-s1",
+      "title": "1. Proposição",
+      "paragraphs": [
+        "Proposição é sentença declarativa à qual se pode atribuir valor verdadeiro ou falso. Perguntas, ordens e exclamações normalmente não são proposições. Simples expressa uma única afirmação; composta junta simples por conectivos, e seu valor depende só dos valores das simples e dos conectivos. Valem o terceiro excluído (toda proposição é V ou F) e a não contradição (nenhuma é V e F ao mesmo tempo).",
+        "Sentença aberta (predicado) tem variável sem referência fixa (x, ele, ela) que percorre um conjunto universo; enquanto a variável não recebe valor, não é V nem F, logo não é proposição. Ela vira proposição substituindo a variável por um elemento (Ana enviou um ofício a Rui) ou quantificando (todo, algum, nenhum, quem no sentido de toda pessoa que)."
+      ],
+      "points": [
+        "Afirmação falsa continua sendo proposição (7 é número par); afirmação de valor ainda desconhecido também.",
+        "Esta frase é falsa não é proposição: é paradoxo.",
+        "x + 3 = 10 é sentença aberta: vira V para x = 7 e F para x = 2.",
+        "Quem recebeu o ofício respondeu no prazo é a forma universal da sentença aberta e pode ser julgada V ou F.",
+        "Em itens de prova, veja o que está variando e se ainda há variável livre."
+      ]
+    },
+    {
+      "sectionId": "lesson-M11-s2",
+      "title": "2. Conectivos",
+      "paragraphs": [
+        "Negação ¬p: valor oposto. Conjunção p ∧ q: V só com as duas V. Disjunção inclusiva p ∨ q: F só com as duas F. Ou exclusivo p ⊻ q (ou p ⊕ q): V quando exatamente uma é V. Condicional p → q: F só com p V e q F; p é o antecedente e q, o consequente. Bicondicional p ↔ q: V quando os valores coincidem.",
+        "Com n proposições simples distintas, a tabela-verdade tem 2ⁿ linhas (1: 2; 2: 4; 3: 8; 4: 16; 5: 32). Para calcular o valor de uma composta, resolva de dentro para fora: parênteses e negações, depois ∧ e ∨, por último → e ↔. Ao traduzir, nomeie as simples na forma afirmativa e ache o conectivo principal."
+      ],
+      "points": [
+        "A negação não cria proposição nova; o número de conectivos muda as colunas, não as linhas.",
+        "Se o requerimento estiver completo e assinado, o protocolo será aberto tem três simples: 2³ = 8 linhas. Erro comum: 3 × 2 = 6.",
+        "p, mas q e p, embora q equivalem a p ∧ q; nem p nem q é ¬p ∧ ¬q.",
+        "Quando p, q; sempre que p, q; caso p, q; q, se p; p só se q: todos são p → q.",
+        "p é suficiente para q e q é necessário para p também são p → q.",
+        "Montagem: primeira coluna com metade V e metade F; a última alternando V, F."
+      ]
+    },
+    {
+      "sectionId": "lesson-M11-s3",
+      "title": "3. Negação",
+      "paragraphs": [
+        "Dupla negação: ¬(¬p) ≡ p. De Morgan: ¬(p ∧ q) ≡ ¬p ∨ ¬q (basta uma parte falhar: Rui não assinou ou não carimbou); ¬(p ∨ q) ≡ ¬p ∧ ¬q (as duas precisam falhar: Rui não assinou nem carimbou).",
+        "A condicional só é falsa quando o antecedente acontece e o consequente não; logo ¬(p → q) ≡ p ∧ ¬q: mantém o antecedente, nega o consequente e troca se… então por e. A negação da bicondicional é V quando os valores diferem: ¬(p ↔ q) ≡ p ⊻ q ≡ p ↔ ¬q.",
+        "Todo A é B nega-se por algum A não é B; algum A é B, por nenhum A é B; nenhum A é B, por algum A é B; algum A não é B, por todo A é B. Para derrubar um universal basta um contraexemplo."
+      ],
+      "points": [
+        "Nem… nem nega uma disjunção, não uma conjunção.",
+        "Não servem como negação da condicional: a inversa nem outra condicional com o consequente negado.",
+        "Com partes compostas, aplique De Morgan no consequente: ¬(A → (¬B ∨ ¬C)) ≡ A ∧ B ∧ C.",
+        "Erro comum: negar todo com nenhum.",
+        "Algum relatório não foi aprovado não nega algum relatório foi aprovado: as duas podem ser V.",
+        "Ordem dos quantificadores importa: para toda sala existe uma chave não equivale a existe uma chave que abre todas (a segunda implica a primeira, não o contrário).",
+        "Negação de quantificadores encadeados: troque cada quantificador e negue a parte final. Todo servidor concluiu algum curso nega-se por existe pelo menos um servidor que não concluiu nenhum curso."
+      ]
+    },
+    {
+      "sectionId": "lesson-M11-s4",
+      "title": "4. Condicional e contrapositiva",
+      "paragraphs": [
+        "A condicional é uma promessa: só é quebrada se o antecedente ocorre e o consequente não. Com antecedente falso ela é verdadeira; das 4 combinações, 3 tornam p → q verdadeira.",
+        "Equivalentes de p → q: contrapositiva ¬q → ¬p (troca a ordem e nega as duas partes); ¬p ∨ q; ¬(p ∧ ¬q). Não equivalem a ela a recíproca q → p nem a inversa ¬p → ¬q, que coincidem entre si e diferem de p → q na 2ª e na 3ª linhas. Se A, então não B equivale a ¬(A ∧ B). Contrapositiva com partes compostas usa De Morgan: R → (V ∧ S) vira (¬V ∨ ¬S) → ¬R.",
+        "Se p → q é verdadeira, p é condição suficiente para q e q é condição necessária para p. Ser múltiplo de 4 é suficiente para ser par; ser par é necessário, mas não suficiente (10 é par e não é múltiplo de 4)."
+      ],
+      "points": [
+        "p só se q e p somente se q significam p → q: q é necessária, mas pode não bastar (posse → atestado).",
+        "p se q significa q → p (atenção à ordem).",
+        "Se p, então q mostra que p é suficiente, não que é necessário.",
+        "Condição necessária e suficiente é a bicondicional p ↔ q.",
+        "p ↔ q ≡ (p → q) ∧ (q → p): V quando os valores coincidem.",
+        "A bicondicional é transitiva: p ↔ q e q ↔ r dão p ↔ r, sem dizer se as três são V ou F."
+      ]
+    },
+    {
+      "sectionId": "lesson-M11-s5",
+      "title": "5. Validade de argumentos",
+      "paragraphs": [
+        "Argumento válido: se as premissas forem verdadeiras, a conclusão não pode ser falsa. A validade depende só da forma; um argumento válido pode ter conclusão falsa (premissa falsa) e um inválido pode ter conclusão verdadeira por acaso. Teste: suponha a conclusão falsa e tente tornar todas as premissas verdadeiras; se conseguir, há contraexemplo e o argumento é inválido. Na tabela-verdade, olhe só as linhas com todas as premissas V.",
+        "Formas válidas: modus ponens (p → q; p; logo q); modus tollens (p → q; ¬q; logo ¬p); silogismo hipotético (p → q; q → r; logo p → r); silogismo disjuntivo (p ∨ q; ¬p; logo q); prova por casos (p ∨ q; p → r; q → r; logo r). Para deduzir, comece pela premissa simples e leve o valor às compostas."
+      ],
+      "points": [
+        "Falácia da afirmação do consequente: p → q; q; logo p (a luz pode piscar por outro motivo).",
+        "Falácia da negação do antecedente: p → q; ¬p; logo ¬q.",
+        "Nas falácias, a conclusão correta é que nada se pode afirmar.",
+        "A cadeia de condicionais não vale no sentido inverso: dela não sai r → p.",
+        "O silogismo disjuntivo usa o ou inclusivo: de p ∨ q e p não se conclui ¬q.",
+        "Premissas inconsistentes (nenhuma valoração torna todas V, como p ∨ q, ¬p e ¬q): o argumento é considerado válido para qualquer conclusão, mas não prova nada sobre a realidade."
+      ]
+    },
+    {
+      "sectionId": "lesson-M11-s6",
+      "title": "6. Tautologia, contradição e equivalências",
+      "paragraphs": [
+        "Tautologia é V em todas as linhas (p ∨ ¬p); contradição é F em todas (p ∧ ¬p); contingência varia (p → ¬p). A negação de uma tautologia é contradição, e vice-versa. Duas proposições são equivalentes (≡) quando têm colunas idênticas, ou seja, quando a bicondicional entre elas é tautologia; um argumento é válido quando premissas juntas → conclusão é tautologia.",
+        "Equivalências notáveis: dupla negação; comutativa; associativa; distributiva p ∧ (q ∨ r) ≡ (p ∧ q) ∨ (p ∧ r) e p ∨ (q ∧ r) ≡ (p ∨ q) ∧ (p ∨ r); De Morgan; absorção p ∨ (p ∧ q) ≡ p e p ∧ (p ∨ q) ≡ p; condicional p → q ≡ ¬p ∨ q ≡ ¬q → ¬p; bicondicional p ↔ q ≡ (p → q) ∧ (q → p); exportação p → (q → r) ≡ (p ∧ q) → r."
+      ],
+      "points": [
+        "Cuidado com parênteses: p ∧ (q ∨ r) não equivale a (p ∧ q) ∨ r (com p F, q F e r V, a primeira é F e a segunda é V).",
+        "Absorção: o arquivo foi salvo, ou foi salvo e enviado equivale a o arquivo foi salvo.",
+        "Exportação: se o contrato for assinado, então, se o depósito for feito, a obra começa equivale a se o contrato for assinado e o depósito for feito, a obra começa; só é F com p e q V e r F.",
+        "A conferência com três proposições simples usa 2³ = 8 linhas."
+      ]
+    },
+    {
+      "sectionId": "lesson-M11-s7",
+      "title": "7. Quantificadores e silogismos categóricos",
+      "paragraphs": [
+        "Todo, nenhum e algum se leem como relações entre conjuntos, com diagramas de Venn: todo A é B, A contido em B; nenhum A é B, interseção vazia; algum A é B, pelo menos um elemento comum; algum A não é B, pelo menos um elemento de A fora de B. Em lógica, algum é pelo menos um, podendo ser todos.",
+        "Desenhe as premissas de todas as maneiras possíveis: a conclusão só é necessária se aparecer em todos os desenhos. Todo gato é mamífero e nenhum mamífero é réptil: nenhum gato é réptil. Algum motorista é mecânico e todo mecânico é sindicalizado: algum motorista é sindicalizado (não todo)."
+      ],
+      "points": [
+        "Algum A é B não garante que algum A não é B.",
+        "Todo A é B com A vazio é verdadeira por vacuidade; sozinha não garante que exista algum A.",
+        "Dois todo para o mesmo conjunto (engenheiros e advogados graduados) não permitem concluir nada entre eles.",
+        "Dois algum não se encadeiam.",
+        "Todo A é B não implica todo B é A.",
+        "Um único contraexemplo derruba um universal: 2 é primo e par."
+      ]
+    },
+    {
+      "sectionId": "lesson-M11-s8",
+      "title": "8. Problemas de verdade e mentira",
+      "paragraphs": [
+        "Escreva cada fala como proposição, anote a condição (por exemplo, exatamente um diz a verdade), suponha uma hipótese, deduza o valor de cada fala, descarte a que gera contradição ou viola a condição e confira todas as falas com a que sobra."
+      ],
+      "points": [
+        "Se A diz B mente, as falas têm valores opostos; se A diz B diz a verdade, têm o mesmo valor.",
+        "Duas falas contraditórias (p e ¬p): exatamente uma é verdadeira; bom ponto de partida.",
+        "Se o culpado é X ou Y é mentira, por De Morgan nem X nem Y é culpado."
+      ]
+    },
+    {
+      "sectionId": "leitura-M11-12",
+      "title": "Exemplos resolvidos",
+      "paragraphs": [
+        "Com quatro proposições simples (C, P, A, D) a tabela tem 2⁴ = 16 linhas; (C ∧ ¬P) → (A ∨ D) com antecedente V e consequente F é falsa. A negação de se o servidor foi convocado, então compareceu e assinou a lista é o servidor foi convocado e não compareceu ou não assinou a lista. Com não foi digitalizado, o modus tollens tira o processo do arquivo e o silogismo disjuntivo o coloca na chefia."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "leitura-M11-13",
+      "title": "Pegadinhas e erros frequentes",
+      "paragraphs": [],
+      "points": [
+        "Tratar ou lógico como necessariamente exclusivo.",
+        "Tratar sentença aberta como proposição.",
+        "Calcular linhas como 2 × n em vez de 2ⁿ, ou contar como nova uma proposição repetida ou negada.",
+        "Negar se p, então q com outra condicional; a negação é p e não q.",
+        "Confundir recíproca (q → p) ou inversa com contrapositiva (¬q → ¬p).",
+        "Ler p só se q como q → p; o correto é p → q.",
+        "Negar algum A é B com algum A não é B; o correto é nenhum A é B.",
+        "Em itens Certo/Errado, julgar pelo sentido comum em vez de testar um contraexemplo."
+      ]
+    }
+  ]
+}

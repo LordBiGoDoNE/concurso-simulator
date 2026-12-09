@@ -205,7 +205,8 @@ presence  = (r + 1) / (E + 1)
 priority  = frequency × missRate × presence
 ```
 
-- A prioridade é comparada por multiplicação cruzada, sem ponto flutuante.
+- A prioridade é comparada por multiplicação cruzada, sem ponto flutuante. `frequency`
+  não é normalizada, então a prioridade pode passar de 1.
 - Desempate, em ordem: `p` desc, `m` desc, `r` desc, assunto com canônico primeiro,
   `disciplineKey` asc, `subjectKey` asc.
 - Um assunto é **FOCO** quando `m > 0`; com `m = 0`, é **MANUTENÇÃO**.
@@ -225,7 +226,11 @@ priority  = frequency × missRate × presence
   - `topicIds` são os canônicos dos até 8 primeiros assuntos de FOCO.
   - `roleId` é o `canonicalRoleId` da prova mais recente que tiver um; se nenhuma
     tiver, a pessoa escolhe o cargo no composer.
-  - O tempo que sobrar no dia vai para `NOTEBOOK`.
+  - O tempo que sobrar no dia vai para `NOTEBOOK` (caderno geral, sem assunto).
+- **`MOCK_REVIEW`:** correção do simulado, até 90 minutos; o resto do dia vai para
+  `NOTEBOOK` geral.
+- **N:** `examDate − today`, em dias. "Faltam 7 dias" contando hoje como o primeiro
+  dia significa prova no 7º dia: N = 6.
 
 **Distribuição**
 
@@ -234,6 +239,9 @@ priority  = frequency × missRate × presence
 - O tempo é proporcional à prioridade, em blocos de 15 minutos, pelo maior resto.
 - Cada assunto tem no mínimo 60 minutos e no máximo 35% de `T`. O teto é dispensado
   quando K = 1. O excedente é redistribuído de forma determinística.
+- Com poucos assuntos, 35% não cobre `T` (ex.: K = 2). Por isso o teto efetivo, em
+  blocos, é `max(⌊35% · B⌋, ⌈B / K⌉)`, com `B = T/15`: todo o tempo de estudo é
+  distribuído.
 - Sem FOCO, os assuntos de MANUTENÇÃO entram em rodízio de prática.
 
 **Sessões** (no máximo 60 minutos cada)

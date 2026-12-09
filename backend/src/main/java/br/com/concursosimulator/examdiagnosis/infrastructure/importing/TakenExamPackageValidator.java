@@ -34,7 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public final class TakenExamPackageValidator implements TakenExamPackageReader {
     public static final String FORMAT = "taken-exam-package/v1";
-    public static final int MAX_BODY_BYTES = 12 * 1024 * 1024;
+    public static final int MAX_BODY_BYTES = TakenExamPackageReader.MAX_BODY_BYTES;
     static final int MAX_DEPTH = 32, MAX_QUESTIONS = 200, MAX_IMAGES = 120;
     static final int MAX_IMAGE_BYTES_TOTAL = 8 * 1024 * 1024, MAX_BASE64 = 1_398_104;
     private static final Pattern DATE = Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}");

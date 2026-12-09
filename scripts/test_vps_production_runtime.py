@@ -54,7 +54,8 @@ class ConfigurationTests(unittest.TestCase):
         nginx = (INFRA / "nginx.conf").read_text(encoding="utf-8")
         self.assertIn("if ($host != concurso-simulator.reemsoftworks.com) { return 421; }", nginx)
         for header in ("Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto"):
-            self.assertEqual(nginx.count(f'proxy_set_header {header} "";'), 2, header)
+            # Locations que encaminham à API: admin, importação de prova (exam-diagnosis) e demais rotas.
+            self.assertEqual(nginx.count(f'proxy_set_header {header} "";'), 3, header)
         self.assertNotIn("sub_filter", nginx)
 
     def test_web_build_refuses_non_canonical_material_origin(self):

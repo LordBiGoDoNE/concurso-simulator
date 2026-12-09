@@ -396,6 +396,90 @@ paths:
         '403': {$ref: '#/components/responses/AttemptForbidden'}
         '500': {$ref: '#/components/responses/ReviewIntegrity'}
         '503': {$ref: '#/components/responses/QuestionUnavailable'}
+  /api/v1/me/taken-exams:
+    post:
+      summary: Importar prova realizada (taken-exam-package/v1) para a própria conta
+      description: >-
+        Somente conta autenticada (visitante, sessão expirada e conta inativa recebem 401 antes do controller; CSRF
+        ausente/inválido 403; ADM com troca de senha pendente 403 PASSWORD_CHANGE_REQUIRED). Corpo JSON UTF-8 sem
+        compressão, até 12 MiB; até 2 importações simultâneas por instância. O pacote inteiro é validado antes de
+        gravar; idempotente pelo digest do pacote canônico por conta. Nenhum parâmetro de consulta é aceito. Provas
+        são privadas do dono e não entram no acervo, nos simulados nem na API pública. no-store em todas as respostas.
+      operationId: importTakenExam
+      security: [{sessionCookie: []}]
+      parameters:
+        - {in: header, name: X-CSRF-TOKEN, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TakenExamPackage'}
+      responses:
+        '201': {description: Prova importada (replayed=false); no-store, content: {application/json: {schema: {$ref: '#/components/schemas/TakenExamImported'}}}}
+        '200': {description: Mesmo pacote já importado pela conta (replayed=true); nada é gravado; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/TakenExamImported'}}}}
+        '400':
+          description: >-
+            INVALID_PACKAGE com motivo genérico (reason), sem trecho do pacote; INVALID_REQUEST para parâmetro de
+            consulta; nada é gravado; no-store
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - {$ref: '#/components/schemas/TakenExamPackageRejection'}
+                  - {type: object, additionalProperties: false, required: [error], properties: {error: {type: string, const: INVALID_REQUEST}}}
+        '401': {$ref: '#/components/responses/AttemptUnauthenticated'}
+        '403': {$ref: '#/components/responses/TakenExamForbidden'}
+        '409': {description: Chave já importada com outro conteúdo, catálogo da conta divergente (com as chaves) ou cota de 30 provas; nada é gravado; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/TakenExamConflict'}}}}
+        '413': {$ref: '#/components/responses/TakenExamLimit'}
+        '415': {$ref: '#/components/responses/TakenExamLimit'}
+        '429': {$ref: '#/components/responses/TakenExamLimit'}
+        '500': {$ref: '#/components/responses/TakenExamInternal'}
+        '503': {$ref: '#/components/responses/QuestionUnavailable'}
+    get:
+      summary: Listar as provas realizadas da própria conta, da importação mais recente para a mais antiga
+      description: Somente conta; nenhum parâmetro de consulta; sem conteúdo das questões; no-store.
+      operationId: listTakenExams
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Provas do dono; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/TakenExamList'}}}}
+        '400': {$ref: '#/components/responses/QuestionInvalid'}
+        '401': {$ref: '#/components/responses/AttemptUnauthenticated'}
+        '403': {$ref: '#/components/responses/TakenExamForbidden'}
+        '500': {$ref: '#/components/responses/TakenExamInternal'}
+        '503': {$ref: '#/components/responses/QuestionUnavailable'}
+  /api/v1/me/taken-exams/{id}:
+    parameters:
+      - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: Consultar resumo e diagnóstico de uma prova própria
+      description: Outro dono e inexistente são indistinguíveis (404). Nenhum parâmetro de consulta; no-store.
+      operationId: getTakenExam
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Prova do dono com totais por resultado, disciplina e assunto e prioridade; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/TakenExamDiagnosis'}}}}
+        '400': {$ref: '#/components/responses/QuestionInvalid'}
+        '401': {$ref: '#/components/responses/AttemptUnauthenticated'}
+        '403': {$ref: '#/components/responses/TakenExamForbidden'}
+        '404': {$ref: '#/components/responses/AttemptNotFound'}
+        '500': {$ref: '#/components/responses/TakenExamInternal'}
+        '503': {$ref: '#/components/responses/QuestionUnavailable'}
+    delete:
+      summary: Excluir definitivamente uma prova própria
+      description: >-
+        Apaga questões, imagens e novas tentativas da prova e o catálogo que nenhuma outra prova usa. Outro dono e
+        inexistente são indistinguíveis (404) e nada muda. CSRF obrigatório; no-store.
+      operationId: deleteTakenExam
+      security: [{sessionCookie: []}]
+      parameters:
+        - {in: header, name: X-CSRF-TOKEN, required: true, schema: {type: string}}
+      responses:
+        '204': {description: Excluída; sem corpo; no-store}
+        '400': {$ref: '#/components/responses/QuestionInvalid'}
+        '401': {$ref: '#/components/responses/AttemptUnauthenticated'}
+        '403': {$ref: '#/components/responses/TakenExamForbidden'}
+        '404': {$ref: '#/components/responses/AttemptNotFound'}
+        '500': {$ref: '#/components/responses/TakenExamInternal'}
+        '503': {$ref: '#/components/responses/QuestionUnavailable'}
   /api/v1/admin/question-imports/preview:
     post:
       summary: Conferir pacote administrativo sem persistir rascunhos ou arquivos
@@ -793,6 +877,38 @@ components:
             additionalProperties: false
             required: [error]
             properties: {error: {type: string, const: CONFLICT}}
+    TakenExamForbidden:
+      description: CSRF ausente/inválido (FORBIDDEN) ou ADM com troca de senha pendente (PASSWORD_CHANGE_REQUIRED); no-store
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [error]
+            properties: {error: {type: string, enum: [FORBIDDEN, PASSWORD_CHANGE_REQUIRED]}}
+    TakenExamLimit:
+      description: >-
+        Limites técnicos da importação, depois da segurança: 413 REQUEST_TOO_LARGE (acima de 12 MiB, com ou sem
+        Content-Length), 415 UNSUPPORTED_MEDIA_TYPE (não é application/json com charset ausente ou UTF-8) ou
+        UNSUPPORTED_CONTENT_ENCODING (corpo comprimido), 429 IMPORT_BUSY com Retry-After; nada é gravado; no-store
+      headers:
+        Retry-After: {description: Somente em 429, schema: {type: integer, minimum: 1}}
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [error]
+            properties: {error: {type: string, enum: [REQUEST_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, UNSUPPORTED_CONTENT_ENCODING, IMPORT_BUSY]}}
+    TakenExamInternal:
+      description: Falha interna; erro genérico, sem conteúdo do pacote, SQL ou mensagem de exceção; no-store
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [error]
+            properties: {error: {type: string, const: INTERNAL_ERROR}}
   schemas:
     AdministrativeLoginRequest:
       type: object
@@ -1591,6 +1707,177 @@ components:
         error: {type: string, enum: [CONFIRMATION_MISMATCH, CONFIRMATION_EXPIRED, BATCH_DIVERGED]}
         questionIds: {type: [array, 'null'], description: Somente em BATCH_DIVERGED, items: {type: string, format: uuid}}
         correlationId: {type: string, format: uuid}
+    TakenExamCounts:
+      type: object
+      additionalProperties: false
+      description: Totais por resultado; assessed exclui as anuladas pela banca (voided); percentage é nulo sem questão avaliada.
+      required: [correct, wrong, blank, annulled, voided, assessed, percentage]
+      properties:
+        correct: {type: integer, minimum: 0}
+        wrong: {type: integer, minimum: 0}
+        blank: {type: integer, minimum: 0}
+        annulled: {type: integer, minimum: 0, description: Dupla marcação (ANNULLED_MULTIPLE_MARK)}
+        voided: {type: integer, minimum: 0, description: Anulada pela banca (VOIDED_BY_BOARD)}
+        assessed: {type: integer, minimum: 0}
+        percentage: {type: [number, 'null'], minimum: 0, maximum: 100, multipleOf: 0.01}
+    TakenExamSummary:
+      type: object
+      additionalProperties: false
+      description: Prova importada, sem conteúdo das questões; pending conta as questões pendentes no caderno de erros.
+      required: [id, key, title, contest, board, year, role, appliedOn, canonicalRoleId, answerKeySource, answerKeyNote, importedAt, questionCount, counts, pending]
+      properties:
+        id: {type: string, format: uuid}
+        key: {type: string, pattern: '^[a-z0-9][a-z0-9-]{0,63}$'}
+        title: {type: string}
+        contest: {type: string}
+        board: {type: string}
+        year: {type: integer, minimum: 1900, maximum: 2100}
+        role: {type: string}
+        appliedOn: {type: [string, 'null'], format: date}
+        canonicalRoleId: {type: [string, 'null'], enum: [assistente-administrativo, secretario-de-escola, null]}
+        answerKeySource: {type: string, enum: [OFFICIAL_FINAL, OFFICIAL_PRELIMINARY, UNOFFICIAL]}
+        answerKeyNote: {type: [string, 'null']}
+        importedAt: {type: string, format: date-time}
+        questionCount: {type: integer, minimum: 1, maximum: 200}
+        counts: {$ref: '#/components/schemas/TakenExamCounts'}
+        pending: {type: integer, minimum: 0}
+    TakenExamImported:
+      type: object
+      additionalProperties: false
+      required: [exam, replayed]
+      properties:
+        exam: {$ref: '#/components/schemas/TakenExamSummary'}
+        replayed: {type: boolean}
+    TakenExamList:
+      type: object
+      additionalProperties: false
+      required: [exams]
+      properties:
+        exams: {type: array, maxItems: 30, items: {$ref: '#/components/schemas/TakenExamSummary'}}
+    ExamDiagnosisDiscipline:
+      type: object
+      additionalProperties: false
+      required: [key, name, canonicalDisciplineId, counts]
+      properties:
+        key: {type: string}
+        name: {type: string}
+        canonicalDisciplineId: {type: [string, 'null'], enum: [portugues, matematica-raciocinio, informatica, conhecimentos-administrativos, conhecimentos-escolares, null]}
+        counts: {$ref: '#/components/schemas/TakenExamCounts'}
+    ExamDiagnosisSubject:
+      type: object
+      additionalProperties: false
+      description: Sem canonicalTopicId o assunto aparece no diagnóstico, mas sem link de aula ou prática.
+      required: [key, disciplineKey, name, canonicalTopicId, counts, pending, examCount]
+      properties:
+        key: {type: string}
+        disciplineKey: {type: string}
+        name: {type: string}
+        canonicalTopicId: {type: [string, 'null']}
+        counts: {$ref: '#/components/schemas/TakenExamCounts'}
+        pending: {type: integer, minimum: 0}
+        examCount: {type: integer, minimum: 0, description: Provas em que o assunto aparece}
+    ExamDiagnosisMetrics:
+      type: object
+      additionalProperties: false
+      description: >-
+        Totais por resultado, disciplina e assunto. prioritySubjectKeys lista só os assuntos com erros, brancos ou
+        duplas marcações, por proporção de erros desc, quantidade desc e chave asc. Não prevê aprovação.
+      required: [totals, examCount, pending, disciplines, subjects, prioritySubjectKeys]
+      properties:
+        totals: {$ref: '#/components/schemas/TakenExamCounts'}
+        examCount: {type: integer, minimum: 0}
+        pending: {type: integer, minimum: 0}
+        disciplines: {type: array, items: {$ref: '#/components/schemas/ExamDiagnosisDiscipline'}}
+        subjects: {type: array, items: {$ref: '#/components/schemas/ExamDiagnosisSubject'}}
+        prioritySubjectKeys: {type: array, uniqueItems: true, items: {type: string}}
+    TakenExamDiagnosis:
+      type: object
+      additionalProperties: false
+      required: [exam, diagnosis]
+      properties:
+        exam: {$ref: '#/components/schemas/TakenExamSummary'}
+        diagnosis: {$ref: '#/components/schemas/ExamDiagnosisMetrics'}
+    TakenExamPackageRejection:
+      type: object
+      additionalProperties: false
+      required: [error, reason]
+      properties:
+        error: {type: string, const: INVALID_PACKAGE}
+        reason: {type: string, enum: [TOO_LARGE, MALFORMED_JSON, UNEXPECTED_STRUCTURE, INVALID_CONTENT, MARKUP, INVALID_IMAGE, OUTCOME_MISMATCH]}
+    TakenExamConflict:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error: {type: string, enum: [EXAM_ALREADY_IMPORTED, CATALOG_CONFLICT, EXAM_QUOTA_EXCEEDED]}
+        conflicts:
+          type: array
+          description: Somente em CATALOG_CONFLICT; até 20 chaves (discipline:chave ou subject:chave)
+          minItems: 1
+          maxItems: 20
+          items: {type: string, pattern: '^(discipline|subject):[a-z0-9][a-z0-9-]{0,63}$'}
+    TakenExamPackage:
+      description: >-
+        Pacote taken-exam-package/v1 (D3), equivalente ao JSON Schema da skill
+        (skills/taken-exam-extraction/references/taken-exam-package.v1.schema.json), conferido por teste de contrato.
+        Regras que o JSON Schema não expressa (chaves usadas, letras, imagens referenciadas, SHA-256, Base64 canônico,
+        bytes, texto sem marcação) ficam em package-format.md e no validador do servidor.
+      type: "object"
+      additionalProperties: false
+      required: ["format", "exam", "disciplines", "subjects", "questions", "images"]
+      properties:
+        format: {"const": "taken-exam-package/v1"}
+        exam: {"type": "object", "additionalProperties": false, "required": ["key", "title", "contest", "board", "year", "role", "answerKeySource"], "properties": {"key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"}, "title": {"type": "string", "minLength": 1, "maxLength": 200}, "contest": {"type": "string", "minLength": 1, "maxLength": 200}, "board": {"type": "string", "minLength": 1, "maxLength": 200}, "year": {"type": "integer", "minimum": 1900, "maximum": 2100}, "role": {"type": "string", "minLength": 1, "maxLength": 200}, "appliedOn": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, "canonicalRoleId": {"enum": ["assistente-administrativo", "secretario-de-escola"]}, "answerKeySource": {"enum": ["OFFICIAL_FINAL", "OFFICIAL_PRELIMINARY", "UNOFFICIAL"]}, "answerKeyNote": {"type": "string", "minLength": 1, "maxLength": 2000}}}
+        disciplines: {"type": "array", "minItems": 1, "maxItems": 20, "items": {"type": "object", "additionalProperties": false, "required": ["key", "name"], "properties": {"key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"}, "name": {"type": "string", "minLength": 1, "maxLength": 200}, "canonicalDisciplineId": {"enum": ["portugues", "matematica-raciocinio", "informatica", "conhecimentos-administrativos", "conhecimentos-escolares"]}}}}
+        subjects: {"type": "array", "minItems": 1, "maxItems": 200, "items": {"type": "object", "additionalProperties": false, "required": ["key", "disciplineKey", "name"], "properties": {"key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"}, "disciplineKey": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"}, "name": {"type": "string", "minLength": 1, "maxLength": 200}, "canonicalTopicId": {"enum": ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10", "M11", "M12", "I01", "I02", "I03", "I04", "I05", "I06", "I07", "I08", "I09", "I10", "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11"]}}}}
+        questions: {"type": "array", "minItems": 1, "maxItems": 200, "items": {"$ref": "#/components/schemas/TakenExamPackageQuestion"}}
+        images: {"type": "array", "maxItems": 120, "items": {"type": "object", "additionalProperties": false, "required": ["sha256", "mediaType", "base64"], "properties": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "mediaType": {"enum": ["image/png", "image/jpeg"]}, "base64": {"type": "string", "minLength": 4, "pattern": "^[A-Za-z0-9+/]*={0,2}$"}}}}
+    TakenExamPackageImageRef:
+      type: "object"
+      additionalProperties: false
+      required: ["sha256", "description"]
+      properties:
+        sha256: {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        description: {"type": "string", "minLength": 1, "maxLength": 2000}
+    TakenExamPackageStatement:
+      type: "object"
+      additionalProperties: false
+      required: ["text", "images"]
+      properties:
+        text: {"type": "string", "maxLength": 20000}
+        images: {"type": "array", "maxItems": 8, "items": {"$ref": "#/components/schemas/TakenExamPackageImageRef"}}
+    TakenExamPackageResolution:
+      type: "object"
+      additionalProperties: false
+      required: ["text", "images"]
+      properties:
+        text: {"type": "string", "maxLength": 20000}
+        images: {"type": "array", "maxItems": 8, "items": {"$ref": "#/components/schemas/TakenExamPackageImageRef"}}
+    TakenExamPackageAlternative:
+      type: "object"
+      additionalProperties: false
+      required: ["letter", "text", "images"]
+      properties:
+        letter: {"type": "string", "pattern": "^[A-Z]$"}
+        text: {"type": "string", "maxLength": 10000}
+        images: {"type": "array", "maxItems": 8, "items": {"$ref": "#/components/schemas/TakenExamPackageImageRef"}}
+    TakenExamPackageAnswer:
+      oneOf: [{"type": "object", "additionalProperties": false, "required": ["letter"], "properties": {"letter": {"type": "string", "pattern": "^[A-Z]$"}}}, {"type": "object", "additionalProperties": false, "required": ["voided"], "properties": {"voided": {"const": true}}}]
+    TakenExamPackageQuestion:
+      type: "object"
+      additionalProperties: false
+      required: ["number", "subjectKey", "statement", "alternatives", "answer", "marked"]
+      properties:
+        number: {"type": "integer", "minimum": 1, "maximum": 999}
+        subjectKey: {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"}
+        theme: {"type": "string", "minLength": 1, "maxLength": 200}
+        page: {"type": "integer", "minimum": 1, "maximum": 9999}
+        statement: {"$ref": "#/components/schemas/TakenExamPackageStatement"}
+        alternatives: {"type": "array", "minItems": 2, "maxItems": 10, "items": {"$ref": "#/components/schemas/TakenExamPackageAlternative"}}
+        answer: {"$ref": "#/components/schemas/TakenExamPackageAnswer"}
+        marked: {"type": "array", "uniqueItems": true, "maxItems": 10, "items": {"type": "string", "pattern": "^[A-Z]$"}}
+        declaredOutcome: {"enum": ["CORRECT", "WRONG", "BLANK", "ANNULLED_MULTIPLE_MARK", "VOIDED_BY_BOARD"]}
+        resolution: {"$ref": "#/components/schemas/TakenExamPackageResolution"}
   securitySchemes:
     sessionCookie:
       type: apiKey

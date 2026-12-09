@@ -1,0 +1,124 @@
+# Formato `taken-exam-package/v1`
+
+Corpo aceito por `POST /api/v1/me/taken-exams` (área **Minhas provas**, conta logada).
+O JSON Schema está em `taken-exam-package.v1.schema.json`; este texto traz também as regras
+que o schema não expressa. O servidor e `scripts/taken_exam_package.py` aplicam as mesmas
+regras.
+
+## Estrutura
+
+```json
+{
+  "format": "taken-exam-package/v1",
+  "exam": {
+    "key": "prefeitura-x-2026-auxiliar",
+    "title": "Prova objetiva",
+    "contest": "Concurso Prefeitura X 01/2026",
+    "board": "Banca Y",
+    "year": 2026,
+    "role": "Auxiliar Administrativo",
+    "appliedOn": "2026-11-29",
+    "canonicalRoleId": "assistente-administrativo",
+    "answerKeySource": "OFFICIAL_PRELIMINARY",
+    "answerKeyNote": "Gabarito preliminar publicado em 30/11."
+  },
+  "disciplines": [
+    { "key": "portugues", "name": "Língua Portuguesa", "canonicalDisciplineId": "portugues" }
+  ],
+  "subjects": [
+    { "key": "crase", "disciplineKey": "portugues", "name": "Crase", "canonicalTopicId": "P10" }
+  ],
+  "questions": [
+    {
+      "number": 1,
+      "subjectKey": "crase",
+      "theme": "Crase antes de palavra feminina",
+      "page": 2,
+      "statement": { "text": "…", "images": [] },
+      "alternatives": [
+        { "letter": "A", "text": "…", "images": [] },
+        { "letter": "B", "text": "…", "images": [] }
+      ],
+      "answer": { "letter": "A" },
+      "marked": ["B"],
+      "declaredOutcome": "WRONG",
+      "resolution": { "text": "Resolução gerada por IA: …", "images": [] }
+    }
+  ],
+  "images": [
+    { "sha256": "<64 hexadecimais>", "mediaType": "image/png", "base64": "<Base64>" }
+  ]
+}
+```
+
+## Campos
+
+| Campo | Obrigatório | Regra |
+| --- | --- | --- |
+| `format` | sim | exatamente `taken-exam-package/v1` |
+| `exam.key` | sim | `^[a-z0-9][a-z0-9-]{0,63}$`; identifica a prova na conta |
+| `exam.title`, `contest`, `board`, `role` | sim | texto de 1 a 200 caracteres |
+| `exam.year` | sim | inteiro de 1900 a 2100 |
+| `exam.appliedOn` | não | data `AAAA-MM-DD` |
+| `exam.canonicalRoleId` | não | cargo de `catalog.md`; usado no simulado de reforço |
+| `exam.answerKeySource` | sim | `OFFICIAL_FINAL`, `OFFICIAL_PRELIMINARY` ou `UNOFFICIAL` |
+| `exam.answerKeyNote` | não | até 2.000 caracteres |
+| `disciplines[]` | sim | 1 a 20; `key` única, `name` 1–200, `canonicalDisciplineId` opcional |
+| `subjects[]` | sim | 1 a 200; `key` única, `disciplineKey` declarada, `name` 1–200, `canonicalTopicId` opcional |
+| `questions[]` | sim | 1 a 200 |
+| `questions[].number` | sim | 1 a 999, sem repetição |
+| `questions[].subjectKey` | sim | assunto declarado |
+| `questions[].theme` | não | 1 a 200 caracteres |
+| `questions[].page` | não | 1 a 9.999 |
+| `questions[].statement` | sim | bloco, texto até 20.000 |
+| `questions[].alternatives[]` | sim | 2 a 10; `letter` `^[A-Z]$` única; texto até 10.000 |
+| `questions[].answer` | sim | `{"letter": "X"}` (letra das alternativas) ou `{"voided": true}` |
+| `questions[].marked` | sim | 0 a n letras das alternativas, sem repetição |
+| `questions[].declaredOutcome` | não | se presente, igual ao resultado calculado |
+| `questions[].resolution` | não | bloco, texto até 20.000 |
+| `images[]` | sim | 0 a 120; cada imagem referenciada ao menos uma vez |
+
+**Bloco** (`statement`, `resolution` e cada alternativa): `text` (pode ser vazio só se
+houver imagem) e `images` (0 a 8 referências `{ "sha256", "description" }`, sem repetição;
+`description` de 1 a 2.000 caracteres).
+
+## Resultado calculado
+
+| Gabarito | Marcação | Resultado |
+| --- | --- | --- |
+| `{"voided": true}` | qualquer | `VOIDED_BY_BOARD` (fora do percentual e do caderno) |
+| letra | nenhuma | `BLANK` |
+| letra | duas ou mais | `ANNULLED_MULTIPLE_MARK` |
+| letra | uma, igual | `CORRECT` |
+| letra | uma, diferente | `WRONG` |
+
+`WRONG`, `BLANK` e `ANNULLED_MULTIPLE_MARK` entram no caderno de erros.
+
+## Regras gerais
+
+- **JSON:** UTF-8 sem BOM; sem campos extras nem duplicados; sem `null` (omita o campo
+  opcional); profundidade até 32; arquivo até 12 MiB.
+- **Textos:** sem HTML ou outra marcação; sem caracteres de controle além de `\n` e `\t`
+  (não use `\r`). Limites contados em unidades UTF-16.
+- **Catálogo:** toda disciplina tem assunto e todo assunto tem questão. Se o assunto tem
+  `canonicalTopicId`, a disciplina dona precisa ter o `canonicalDisciplineId` desse tópico.
+- **Imagens:** só PNG e JPEG (conferidos pelos primeiros bytes); até 1 MiB cada e 8 MiB no
+  total; Base64 canônico (sem quebras de linha, com `=` de preenchimento); `sha256` é o
+  SHA-256 dos bytes; toda referência existe em `images` e toda imagem é referenciada.
+- **Cota:** até 30 provas por conta.
+
+## Importação e respostas do app
+
+- **Mesmo pacote de novo** (mesmo digest): responde 200 com `replayed: true`, sem duplicar.
+- **Mesma `exam.key` com conteúdo diferente:** 409 `EXAM_ALREADY_IMPORTED`. Para corrigir,
+  exclua a prova no app e importe de novo.
+- **Assunto ou disciplina com a mesma chave e outro nome ou vínculo** numa prova anterior:
+  409 `CATALOG_CONFLICT` com as chaves. Use os mesmos valores ou outra chave.
+- **Pacote fora das regras:** 400 `INVALID_PACKAGE` com o motivo.
+
+## Digest
+
+O digest é o SHA-256 do **JSON canônico** do pacote validado: chaves ordenadas por código,
+sem espaços, UTF-8 sem escapar caracteres não ASCII, e cada imagem representada só por
+`mediaType` e `sha256`. Os vetores de referência estão em
+`taken-exam-digest-vectors.json`.

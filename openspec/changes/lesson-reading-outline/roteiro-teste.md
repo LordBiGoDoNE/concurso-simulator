@@ -19,6 +19,7 @@ Teste em pelo menos uma aula longa de Administrativo e uma de Escolar. Sugestõe
 | 1.7 | Use Tab dentro do painel e Enter numa seção. | Leva à seção pelo teclado; o foco fica na seção escolhida. |
 | 1.8 | Troque o tema (Claro/Escuro) no topo. | O painel continua legível nos dois temas. |
 | 1.9 | Vá para outra aula (Próxima aula) e volte à A07. | A aula reabre no início, com a primeira seção destacada. Nada ficou marcado como lido. |
+| 1.10 | Na A07 e na S01, clique na **penúltima** seção do painel. | A página vai até ela. Observe qual entrada fica destacada: se a página já não consegue rolar mais e o destaque cai na última seção, anote (comportamento de fim de página previsto na spec; queremos saber se incomoda). |
 
 ## 2. Celular (ou janela estreita, até 1100 px)
 

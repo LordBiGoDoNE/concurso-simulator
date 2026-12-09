@@ -53,7 +53,7 @@ afetado), CI local via `act` e revisão por grupo antes de abrir o PR.
 
 ## 4. Verificação final
 
-- [ ] 4.1 Teste de ponta a ponta local com a cadeia completa (aulas longas de
+- [x] 4.1 Teste de ponta a ponta local com a cadeia completa (aulas longas de
   Administrativo e Escolar, celular e computador, temas claro e escuro).
 - [ ] 4.2 Revisão final, `review.md` e pacote para aprovação, conforme as regras
   globais de revisão e integração.

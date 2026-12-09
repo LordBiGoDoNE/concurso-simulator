@@ -10,6 +10,7 @@ import {
   parseLessonSummary,
   readingMinutes,
   summaryWords,
+  titleMatchesOutline,
 } from './lesson-summary';
 
 const documents = import.meta.glob<NativeLessonDocument>('./lesson-documents/[A-Z][0-9][0-9].json', {
@@ -104,6 +105,20 @@ describe('parseLessonSummary', () => {
     expect(missingNumericTerms('prazo de 5 dias', 'prazo de 5 dias')).toEqual([]);
     expect(missingNumericTerms('art. 5º e Lei 9.784/1999', 'Lei 9.784/1999, art. 5º.')).toEqual([]);
   });
+
+  it.each([
+    ['igual', '4. Distribuição e registro', '4. Distribuição e registro', true],
+    ['redução', 'Exemplos resolvidos', 'Exemplos resolvidos passo a passo', true],
+    ['redução com dois-pontos', '6. Explorador: navegação', '6. Explorador de Arquivos: navegação e exibição', true],
+    ['palavra nova', '4. Distribuição, carga e registro', '4. Distribuição e registro', false],
+    ['palavra trocada', '10. Forma e intimação', '10. Forma e comunicação dos atos', false],
+    ['ordem trocada', '4. Registro e distribuição', '4. Distribuição e registro', false],
+    ['troca de pontuação', '1. Art. 205: direito', '1. Art. 205 - direito', false],
+    ['perda do "?"', '2. Quanto fica no final', '2. Quanto fica no final?', false],
+    ['título vazio', ' ', '2. Quanto fica no final?', false],
+  ])('título do trecho: %s', (_, title, outlineTitle, expected) => {
+    expect(titleMatchesOutline(title, outlineTitle)).toBe(expected);
+  });
 });
 
 // Verificação do acervo (D2): todo resumo versionado tem de passar aqui.
@@ -135,6 +150,14 @@ describe.each(entries)('visão geral $id', ({ id, value }) => {
     expect(words).toBeLessThanOrEqual(Math.min(MAX_SUMMARY_WORDS, Math.floor(lesson * 0.35)));
     expect(words).toBeGreaterThanOrEqual(Math.round(lesson * 0.15));
     expect(readingMinutes(words)).toBeLessThanOrEqual(15);
+  });
+
+  it('usa o título da seção no sumário ou uma redução dele', () => {
+    const titles = new Map(lessonOutline(document).sections.map((section) => [section.id, section.title]));
+    const wrong = summary()
+      .sections.filter((section) => !titleMatchesOutline(section.title, titles.get(section.sectionId) ?? ''))
+      .map((section) => section.sectionId + ': ' + section.title + ' ≠ ' + titles.get(section.sectionId));
+    expect(wrong).toEqual([]);
   });
 
   it('só cita números, artigos, leis e prazos que estão no texto da aula', () => {

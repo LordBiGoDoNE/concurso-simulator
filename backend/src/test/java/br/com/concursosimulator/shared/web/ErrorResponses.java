@@ -16,7 +16,8 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public final class ErrorResponses {
     private static final Pattern CODE = Pattern.compile("^[A-Z][A-Z0-9_]*$");
-    private static final Set<String> KNOWN_EXTRAS = Set.of("correlationId", "available", "questionIds", "reason");
+    private static final Set<String> KNOWN_EXTRAS =
+            Set.of("correlationId", "available", "questionIds", "reason", "conflicts");
     /** Marcas de eco de exceção, pilha, SQL ou corpo de erro padrão do Spring. */
     private static final List<String> LEAKS = List.of(
             "Exception",

@@ -4,6 +4,9 @@ import br.com.concursosimulator.examdiagnosis.application.TakenExamPackage;
 
 /** Lê e valida o corpo inteiro do pacote antes de qualquer gravação (D3). */
 public interface TakenExamPackageReader {
+    /** Corpo máximo do pacote (D3): o adaptador HTTP e o leitor usam o mesmo limite. */
+    int MAX_BODY_BYTES = 12 * 1024 * 1024;
+
     /** @throws InvalidPackage com um motivo genérico; o detalhe não é exposto. */
     TakenExamPackage read(byte[] body);
 

@@ -33,7 +33,7 @@ Rejeições técnicas de segurança ficam nos mecanismos do Spring Security. Err
 
 ### Contrato de erro
 
-Toda resposta de erro é um objeto JSON com `error` em `UPPER_SNAKE_CASE` e `Cache-Control: no-store`, sem mensagem de exceção, SQL, conteúdo de questão ou dado pessoal. Campos extras existentes (`correlationId`, `available`, `questionIds`, `reason`) continuam onde já estavam. Adaptadores web usam `shared/web/ApiErrors`/`ApiError`; filtros e handlers de segurança, `shared/infrastructure/http/JsonRejection`.
+Toda resposta de erro é um objeto JSON com `error` em `UPPER_SNAKE_CASE` e `Cache-Control: no-store`, sem mensagem de exceção, SQL, conteúdo de questão ou dado pessoal. Campos extras existentes (`correlationId`, `available`, `questionIds`, `reason`, `conflicts`) continuam onde já estavam. Adaptadores web usam `shared/web/ApiErrors`/`ApiError`; filtros e handlers de segurança, `shared/infrastructure/http/JsonRejection`.
 
 | Situação | Status e código |
 | --- | --- |
@@ -53,7 +53,7 @@ Toda resposta de erro é um objeto JSON com `error` em `UPPER_SNAKE_CASE` e `Cac
 
 ## Declaração de rotas
 
-Cada funcionalidade declara suas áreas HTTP (`ApiArea`) na própria `infrastructure` (`IdentityRoutes`, `QuestionBankRoutes`, `MockExamRoutes`, `SubjectReviewRoutes`, `PlatformRoutes`): caminhos possuídos, cadeia (`STATELESS`, `SESSION` ou cadeia própria `OWN`), CORS, se as falhas são JSON e cada rota com método, padrão e acesso técnico (`PUBLIC`, `VISITOR_OR_ACCOUNT`, `ACCOUNT`, `ACCOUNT_PRINCIPAL`, `ADMINISTRATIVE`). O registro `ApiRoutes` (`shared/infrastructure/http`) é a única fonte lida pelas cadeias de segurança, CORS, `ApiAccessFailureHandler`, desvio de sessão, isenção de troca de senha e filtros de indisponibilidade; `platform` só compõe.
+Cada funcionalidade declara suas áreas HTTP (`ApiArea`) na própria `infrastructure` (`IdentityRoutes`, `QuestionBankRoutes`, `MockExamRoutes`, `SubjectReviewRoutes`, `ExamDiagnosisRoutes`, `PlatformRoutes`): caminhos possuídos, cadeia (`STATELESS`, `SESSION` ou cadeia própria `OWN`), CORS, se as falhas são JSON e cada rota com método, padrão e acesso técnico (`PUBLIC`, `VISITOR_OR_ACCOUNT`, `ACCOUNT`, `ACCOUNT_PRINCIPAL`, `ADMINISTRATIVE`). O registro `ApiRoutes` (`shared/infrastructure/http`) é a única fonte lida pelas cadeias de segurança, CORS, `ApiAccessFailureHandler`, desvio de sessão, isenção de troca de senha e filtros de indisponibilidade; `platform` só compõe.
 
 - Rota nova: declarar no mesmo PR, na funcionalidade dona; não editar `platform` nem outra funcionalidade.
 - Rota não declarada continua negada pela cadeia padrão.

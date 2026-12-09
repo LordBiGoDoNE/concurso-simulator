@@ -339,9 +339,9 @@ A migração é aditiva.
 
 | Rota | Sucesso | Erros específicos |
 | --- | --- | --- |
-| `POST /api/v1/me/taken-exams` | 201 `TakenExamSummary`; 200 com `replayed: true` | 400 `INVALID_PACKAGE{reason}`, 409 `EXAM_ALREADY_IMPORTED` / `CATALOG_CONFLICT` / `EXAM_QUOTA_EXCEEDED`, 413 `REQUEST_TOO_LARGE`, 415, 429 `IMPORT_BUSY` |
+| `POST /api/v1/me/taken-exams` | 201 `TakenExamImported{exam: TakenExamSummary, replayed: false}`; 200 com `replayed: true` | 400 `INVALID_PACKAGE{reason}`, 409 `EXAM_ALREADY_IMPORTED` / `CATALOG_CONFLICT{conflicts}` / `EXAM_QUOTA_EXCEEDED`, 413 `REQUEST_TOO_LARGE`, 415 `UNSUPPORTED_MEDIA_TYPE` / `UNSUPPORTED_CONTENT_ENCODING`, 429 `IMPORT_BUSY` |
 | `GET /api/v1/me/taken-exams` | 200 `TakenExamList` | — |
-| `GET /api/v1/me/taken-exams/{id}` | 200 `TakenExamDiagnosis` | 404 |
+| `GET /api/v1/me/taken-exams/{id}` | 200 `TakenExamDiagnosis{exam, diagnosis: ExamDiagnosisMetrics}` | 404 |
 | `DELETE /api/v1/me/taken-exams/{id}` | 204 | 404 |
 | `GET /api/v1/me/exam-questions` | 200 `ExamQuestionPage` (filtros `examId`, `disciplineKey`, `subjectKey`, `topicId`, `outcome`, `notebook`, `page`, `size ≤ 50`) | 400 |
 | `GET /api/v1/me/exam-questions/{qid}` | 200 `ExamQuestionView` | 404 |
@@ -364,6 +364,32 @@ segurança (401/403 vêm antes de 413), responde:
 
 O body advice repete o modelo de `ImportRequestBodyAdvice`. O nginx local e o da VPS
 ganham `client_max_body_size 13m` **só** nessa rota.
+
+- **Onde o filtro roda:** `TakenExamImportLimits` é um filtro de servlet do próprio
+  módulo, registrado logo depois do `springSecurityFilterChain` (a cadeia `SESSION` é
+  compartilhada e a plataforma só compõe). Sem sessão e sem token, o CSRF responde 403
+  antes da autorização; o visitante com sessão e token recebe 401.
+- **Corpo sem `Content-Length`:** o body advice lê no máximo 12 MiB + 1 byte e responde 413.
+  O conteúdo do pacote (UTF-8, campos extras ou duplicados) é do leitor da aplicação.
+
+**DTOs (decisão do grupo 6):** `ExamContracts` em `examdiagnosis.web`, records fechados
+com mapeadores explícitos:
+
+- `TakenExamCounts{correct, wrong, blank, annulled, voided, assessed, percentage}`:
+  `annulled` é dupla marcação e `voided`, anulada pela banca; `percentage` é nulo sem
+  questão avaliada.
+- `TakenExamSummary{id, key, title, contest, board, year, role, appliedOn,
+  canonicalRoleId, answerKeySource, answerKeyNote, importedAt, questionCount, counts,
+  pending}`: os opcionais vêm como `null`.
+- `TakenExamImported{exam, replayed}` e `TakenExamList{exams}`.
+- `ExamDiagnosisMetrics{totals, examCount, pending, disciplines[], subjects[],
+  prioritySubjectKeys[]}`, com `ExamDiagnosisDiscipline{key, name,
+  canonicalDisciplineId, counts}` e `ExamDiagnosisSubject{key, disciplineKey, name,
+  canonicalTopicId, counts, pending, examCount}`. O grupo 7 reaproveita
+  `ExamDiagnosisMetrics` no consolidado.
+- Erros: `INVALID_PACKAGE{reason}`; 409 `{error, conflicts?}`, com `conflicts`
+  (`discipline:chave` ou `subject:chave`, até 20) só em `CATALOG_CONFLICT`.
+- Parâmetro de consulta inesperado e ID fora do formato UUID: 400 `INVALID_REQUEST`.
 
 **Contratos:** `backend/openapi.yaml` com schemas fechados; a fábrica `ApiRoute.delete`;
 `route-matrix.tsv` regenerado com justificativa; `ArchitectureTests`

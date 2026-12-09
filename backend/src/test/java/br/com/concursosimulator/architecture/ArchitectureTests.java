@@ -212,17 +212,30 @@ class ArchitectureTests {
     /** Contrato JSON da administração de questões não expõe tipos do núcleo (backend-http-boundaries, grupo 5). */
     @Test
     void questionBankWebRecordsDoNotExposeCoreTypes() {
+        webRecordsDoNotExposeCoreTypes("br.com.concursosimulator.questionbank.web");
+    }
+
+    /** Contrato JSON das provas realizadas: records web fechados, sem tipos do núcleo (exam-diagnosis, D9). */
+    @Test
+    void examDiagnosisWebRecordsDoNotExposeCoreTypes() {
+        webRecordsDoNotExposeCoreTypes("br.com.concursosimulator.examdiagnosis.web");
+    }
+
+    private static void webRecordsDoNotExposeCoreTypes(String webPackage) {
         var violations = new java.util.ArrayList<String>();
+        int records = 0;
         for (var javaClass : CODE) {
-            if (!javaClass.getPackageName().equals("br.com.concursosimulator.questionbank.web")) continue;
+            if (!javaClass.getPackageName().equals(webPackage)) continue;
             var type = javaClass.reflect();
             if (!type.isRecord() || !java.lang.reflect.Modifier.isPublic(type.getModifiers())) continue;
+            records++;
             for (var component : type.getRecordComponents())
                 for (var used : typesIn(component.getGenericType()))
                     if (used.getName()
                             .matches("br\\.com\\.concursosimulator\\..*\\.(domain|application)(\\..*)?\\.[^.]+"))
                         violations.add(type.getName() + "." + component.getName() + ": " + used.getName());
         }
+        assertThat(records).as("records públicos examinados em %s", webPackage).isPositive();
         assertThat(violations)
                 .as("componentes de records web com tipos de domain/application")
                 .isEmpty();

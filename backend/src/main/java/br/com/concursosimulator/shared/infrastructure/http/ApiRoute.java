@@ -40,6 +40,10 @@ public record ApiRoute(String method, String pattern, Access access, boolean pas
         return new ApiRoute("PUT", pattern, access, false);
     }
 
+    public static ApiRoute delete(String pattern, Access access) {
+        return new ApiRoute("DELETE", pattern, access, false);
+    }
+
     /** O caminho segue acessível durante a troca de senha pendente, qualquer que seja o método. */
     public ApiRoute exemptFromPasswordChange() {
         return new ApiRoute(method, pattern, access, true);

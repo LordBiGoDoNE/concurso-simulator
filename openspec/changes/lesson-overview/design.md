@@ -53,12 +53,14 @@ tempo de execução:
 
 - `lessonDigest` igual ao valor do manifesto para a aula;
 - tamanho entre 15% e 35% das palavras do texto da aula e no máximo 3.000 palavras;
-- **guarda de fidelidade:** todo termo numérico do resumo existe no texto normalizado
-  da aula. Contam números com ou sem separador de milhar ou decimal, ordinais como
-  "5º" e "1ª", e referências como "art. 5º", "Lei 9.784/1999" e "§ 2º".
+- **guarda de fidelidade:** todo termo numérico do resumo existe como termo inteiro no
+  texto normalizado da aula. Contam números com ou sem separador de milhar ou decimal,
+  com barra e ordinais como "5º" e "1ª". Em "art. 5º", "Lei 9.784/1999" e "§ 2º", a
+  guarda confere só o termo numérico ("5º", "9.784/1999", "2º"), isoladamente; o par
+  com a palavra (artigo, lei, parágrafo, prazo) não é verificado automaticamente.
 
-A guarda não prova fidelidade semântica. O complemento é a conferência por um segundo
-agente e pelo revisor (D6).
+A guarda não prova fidelidade semântica nem o par entre referência e número. O
+complemento é a conferência por um segundo agente e pelo revisor (D6).
 
 ## D3. Carregamento
 

@@ -59,7 +59,7 @@ regras.
 | `exam.key` | sim | `^[a-z0-9][a-z0-9-]{0,63}$`; identifica a prova na conta |
 | `exam.title`, `contest`, `board`, `role` | sim | texto de 1 a 200 caracteres |
 | `exam.year` | sim | inteiro de 1900 a 2100 |
-| `exam.appliedOn` | não | data `AAAA-MM-DD` existente no calendário (`2026-02-30` é recusado) |
+| `exam.appliedOn` | não | data `AAAA-MM-DD` existente no calendário, de `0001-01-01` a `9999-12-31` (`2026-02-30` e `0000-01-01` são recusados) |
 | `exam.canonicalRoleId` | não | cargo de `catalog.md`; usado no simulado de reforço |
 | `exam.answerKeySource` | sim | `OFFICIAL_FINAL`, `OFFICIAL_PRELIMINARY` ou `UNOFFICIAL` |
 | `exam.answerKeyNote` | não | 1 a 2.000 caracteres |
@@ -103,6 +103,10 @@ houver imagem) e `images` (0 a 8 referências `{ "sha256", "description" }`, sem
   `\r` é recusado, inclusive em quebras `\r\n` (use só `\n`). Limites contados em unidades
   UTF-16 (um emoji fora do plano básico conta 2). Campo de texto opcional, se presente,
   não pode ser vazio: omita-o.
+- **Texto vazio:** texto só com espaços conta como vazio. Espaço é qualquer caractere de
+  `str.isspace()` do Python, inclusive os sem quebra: U+0009–U+000D, U+001C–U+0020,
+  U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F e U+3000. Esses
+  caracteres continuam permitidos dentro de um texto com outro conteúdo.
 - **Catálogo:** toda disciplina tem assunto e todo assunto tem questão. Se o assunto tem
   `canonicalTopicId`, a disciplina dona precisa ter o `canonicalDisciplineId` desse tópico.
 - **Imagens:** só PNG e JPEG (conferidos pelos primeiros bytes); até 1 MiB cada e 8 MiB no
@@ -124,7 +128,8 @@ houver imagem) e `images` (0 a 8 referências `{ "sha256", "description" }`, sem
 O digest é o SHA-256 do **JSON canônico** do pacote validado: chaves ordenadas por código,
 sem espaços, UTF-8 sem escapar caracteres não ASCII, e cada imagem representada só por
 `mediaType` e `sha256`. Os vetores de referência estão em
-`taken-exam-digest-vectors.json`.
+`taken-exam-digest-vectors.json`. Os casos de borda que o script e o app precisam aceitar
+ou recusar igualmente estão em `taken-exam-parity-cases.json`.
 
 **Escape de strings no JSON canônico.** Como o pacote validado não tem outros caracteres
 de controle, só quatro caracteres são escapados:

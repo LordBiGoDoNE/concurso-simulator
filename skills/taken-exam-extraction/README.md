@@ -17,6 +17,7 @@ taken-exam-extraction/
   references/catalog.md | catalog.json   IDs canônicos de disciplinas, assuntos e cargos
   references/extraction-rules.md         transcrição, marcações, gabarito, imagens
   references/taken-exam-digest-vectors.json
+  references/taken-exam-parity-cases.json  casos de borda aceitos/recusados (script e app)
   scripts/taken_exam_package.py          build e validate (Python 3.10+, só biblioteca padrão)
   examples/                              exemplo sintético (antes e depois do build)
 ```

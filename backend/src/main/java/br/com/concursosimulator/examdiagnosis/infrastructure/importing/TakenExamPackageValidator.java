@@ -142,7 +142,7 @@ public final class TakenExamPackageValidator implements TakenExamPackageReader {
                 text(exam.get("board")),
                 integer(exam.get("year")),
                 text(exam.get("role")),
-                appliedOn == null ? null : LocalDate.parse(appliedOn),
+                appliedOn == null ? null : date(appliedOn),
                 role == null ? null : TargetRole.fromId(role),
                 AnswerKeySource.valueOf(string(exam.get("answerKeySource"))),
                 exam.containsKey("answerKeyNote") ? text(exam.get("answerKeyNote")) : null);
@@ -322,6 +322,13 @@ public final class TakenExamPackageValidator implements TakenExamPackageReader {
 
     private static String optionalString(Map<String, Object> map, String field) {
         return map.containsKey(field) ? string(map.get(field)) : null;
+    }
+
+    /** Como {@code date.fromisoformat} do script: ano 0000 não existe (o calendário começa em 0001). */
+    private static LocalDate date(String value) {
+        var date = LocalDate.parse(value);
+        if (date.getYear() < 1) throw new InvalidPackage(INVALID_CONTENT);
+        return date;
     }
 
     /** Texto livre: também recusa marcação HTML, como o script. */

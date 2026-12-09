@@ -27,6 +27,20 @@ class ExamDomainTests {
         assertThat(Arrays.stream(values()).filter(o -> !o.counted())).containsExactly(VOIDED_BY_BOARD);
     }
 
+    /** Branco segue {@code str.isspace()} do script (D3): espaços Unicode sem quebra também contam. */
+    @Test
+    void unicodeSpacesWithoutBreakAreBlankLikeInThePythonScript() {
+        for (var blank : List.of(" ", " ", " ", "　", " ", "  	")) {
+            assertThatIllegalArgumentException().isThrownBy(() -> new ExamText(blank, List.of()));
+            assertThatIllegalArgumentException().isThrownBy(() -> new ExamDiscipline("d", blank, null));
+        }
+        assertThat(new ExamText(" ", List.of(new ImageRef("b".repeat(64), "Figura"))).images())
+                .hasSize(1);
+        assertThat(new ExamText("a b", List.of()).text()).isEqualTo("a b");
+        assertThat(new ExamDiscipline("d", "Língua Portuguesa", null).name()).contains(" ");
+        assertThat(new ExamText("​", List.of()).text()).isEqualTo("​"); // não é branco no Python
+    }
+
     @Test
     void valueObjectsRejectInvalidInput() {
         assertThatIllegalArgumentException().isThrownBy(() -> Letter.of("a"));

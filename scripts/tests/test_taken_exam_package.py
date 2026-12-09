@@ -19,6 +19,7 @@ SPEC.loader.exec_module(tep)
 EXAMPLE = SKILL / "examples" / "taken-exam-package.json"
 INVALID = SKILL / "examples" / "invalid-taken-exam-package.json"
 VECTORS = SKILL / "references" / "taken-exam-digest-vectors.json"
+PARITY = SKILL / "references" / "taken-exam-parity-cases.json"
 
 
 def load(path):
@@ -252,6 +253,43 @@ class TakenExamPackageTests(unittest.TestCase):
             with redirect_stderr(stderr), redirect_stdout(io.StringIO()):
                 self.assertEqual(tep.main(["validate", str(INVALID)]), 1)
             self.assertIn("declaredOutcome", stderr.getvalue())
+
+    def test_parity_cases_shared_with_the_java_reader(self):
+        corpus = json.loads(PARITY.read_text(encoding="utf-8"))
+        self.assertEqual(corpus["format"], "taken-exam-parity-cases/v1")
+        base = load(SKILL / corpus["base"])
+        self.assertTrue(any(c["accepted"] for c in corpus["cases"]))
+        self.assertTrue(any(not c["accepted"] for c in corpus["cases"]))
+        for case in corpus["cases"]:
+            with self.subTest(case=case["name"]):
+                package = copy.deepcopy(base)
+                for change in case["set"]:
+                    *parents, last = change["path"]
+                    target = package
+                    for step in parents:
+                        target = target[step]
+                    target[last] = change["value"]
+                try:
+                    tep.validate(package)
+                    accepted = True
+                except tep.PackageError:
+                    accepted = False
+                self.assertEqual(accepted, case["accepted"])
+
+    def test_blank_text_set_is_the_one_shared_with_the_java_reader(self):
+        corpus = json.loads(PARITY.read_text(encoding="utf-8"))
+        declared = {int(code[2:], 16) for code in corpus["whitespace"]}
+        self.assertEqual(declared, {c for c in range(0x110000) if chr(c).isspace()})
+        # Mesmo laço do teste Java: um caractere sozinho num bloco sem imagem é aceito sse não é branco
+        # nem controle (surrogates ficam de fora: em JSON válido não aparecem isolados).
+        for code in range(0x10000):
+            if 0xD800 <= code <= 0xDFFF:
+                continue
+            validator = tep.Validator({})
+            validator.block({"text": chr(code), "images": []}, "$", 100, set())
+            expected = code not in declared and not (code < 0x20 or 0x7F <= code <= 0x9F)
+            if expected != (not validator.problems):
+                self.fail(f"U+{code:04X}: {validator.problems}")
 
     def test_markup_detector_matches_server_patterns(self):
         for text in ("<script>", "</p>", "<img src=x>", "<!-- x -->", "<a href='x'>", "<div class=x>"):

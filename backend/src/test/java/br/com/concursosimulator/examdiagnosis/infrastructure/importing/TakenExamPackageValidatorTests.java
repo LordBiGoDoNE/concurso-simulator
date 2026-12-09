@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.*;
 
 import br.com.concursosimulator.examdiagnosis.application.port.TakenExamPackageReader.InvalidPackage;
 import br.com.concursosimulator.examdiagnosis.application.port.TakenExamPackageReader.Reason;
+import br.com.concursosimulator.examdiagnosis.domain.ExamText;
 import br.com.concursosimulator.examdiagnosis.domain.QuestionOutcome;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -166,6 +167,68 @@ class TakenExamPackageValidatorTests {
                     statement.put("images", List.of());
                 }),
                 INVALID_IMAGE); // imagem sem referência
+    }
+
+    /** Corpus compartilhado com {@code scripts/tests/test_taken_exam_package.py}: mesmos casos, mesma decisão. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void parityCasesSharedWithThePythonScript() throws Exception {
+        var corpus = JSON.readValue(file("references/taken-exam-parity-cases.json"), Map.class);
+        assertThat(corpus.get("format")).isEqualTo("taken-exam-parity-cases/v1");
+        var cases = (List<Map<String, Object>>) corpus.get("cases");
+        assertThat(cases).extracting(c -> c.get("accepted")).contains(true, false);
+        var base = (String) corpus.get("base");
+        var divergent = new ArrayList<String>();
+        for (var parityCase : cases) {
+            var pkg = (Map<String, Object>) JSON.readValue(file(base), LinkedHashMap.class);
+            for (var change : (List<Map<String, Object>>) parityCase.get("set")) {
+                var path = (List<Object>) change.get("path");
+                Object target = pkg;
+                for (var step : path.subList(0, path.size() - 1)) target = child(target, step);
+                var last = path.getLast();
+                if (target instanceof Map<?, ?> map)
+                    ((Map<String, Object>) map).put((String) last, change.get("value"));
+                else ((List<Object>) target).set((Integer) last, change.get("value"));
+            }
+            boolean accepted;
+            try {
+                validator.read(bytes(pkg));
+                accepted = true;
+            } catch (InvalidPackage refused) {
+                accepted = false;
+            }
+            if (accepted != (Boolean) parityCase.get("accepted")) divergent.add((String) parityCase.get("name"));
+        }
+        assertThat(divergent).as("casos com decisão diferente da do script").isEmpty();
+    }
+
+    /** Mesmo laço do teste Python: um caractere sozinho num bloco sem imagem é aceito sse não é branco nem controle. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void blankTextSetIsTheOneSharedWithThePythonScript() throws Exception {
+        var corpus = JSON.readValue(file("references/taken-exam-parity-cases.json"), Map.class);
+        var blank = new HashSet<Integer>();
+        for (var code : (List<String>) corpus.get("whitespace")) blank.add(Integer.parseInt(code.substring(2), 16));
+        assertThat(blank).contains(0xA0, 0x2007, 0x202F, 0x3000);
+        var divergent = new ArrayList<String>();
+        for (int code = 0; code <= Character.MAX_VALUE; code++) {
+            var c = (char) code;
+            if (Character.isSurrogate(c)) continue;
+            boolean accepted;
+            try {
+                new ExamText(String.valueOf(c), List.of());
+                accepted = true;
+            } catch (IllegalArgumentException refused) {
+                accepted = false;
+            }
+            if (accepted != (!blank.contains(code) && !Character.isISOControl(c)))
+                divergent.add("U+%04X".formatted(code));
+        }
+        assertThat(divergent).isEmpty();
+    }
+
+    private static Object child(Object container, Object step) {
+        return container instanceof Map<?, ?> map ? map.get(step) : ((List<?>) container).get((Integer) step);
     }
 
     void refused(byte[] body, Reason reason) {

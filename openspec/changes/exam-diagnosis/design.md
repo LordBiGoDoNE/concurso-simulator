@@ -128,6 +128,13 @@ DELETE.
   - `description` obrigatória, com 1 a 2.000 caracteres.
 - **Cota:** até 30 provas por conta (409 `EXAM_QUOTA_EXCEEDED`).
 
+**Motivo da recusa** (`INVALID_PACKAGE{reason}`, genérico, sem trecho do pacote):
+`TOO_LARGE`, `MALFORMED_JSON` (UTF-8, BOM, duplicado, profundidade, sintaxe),
+`UNEXPECTED_STRUCTURE` (campo extra, ausente, nulo ou de tipo errado; `format`),
+`INVALID_CONTENT` (limites, chaves, catálogo, letras, datas, textos), `MARKUP`,
+`INVALID_IMAGE` (Base64, mídia, SHA-256, referências, totais) e `OUTCOME_MISMATCH`.
+A profundidade conta como o script: o escalar mais interno também é um nível.
+
 **Digest:** SHA-256 do JSON canônico do pacote validado.
 
 - Chaves ordenadas, sem espaços, UTF-8.

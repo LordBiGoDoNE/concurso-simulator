@@ -5,6 +5,7 @@ import {
   MAX_SUMMARY_WORDS,
   countWords,
   lessonText,
+  missingNumericTerms,
   numericTerms,
   parseLessonSummary,
   readingMinutes,
@@ -95,6 +96,14 @@ describe('parseLessonSummary', () => {
       '2,5',
     ]);
   });
+
+  it('compara termos numéricos inteiros, não trechos de outros números', () => {
+    expect(missingNumericTerms('prazo de 5 dias', 'prazo de 15 dias em 2025')).toEqual(['5']);
+    expect(missingNumericTerms('art. 5º', 'art. 15º')).toEqual(['5º']);
+    expect(missingNumericTerms('Lei 9.784', 'Lei 9.784/1999')).toEqual(['9.784']);
+    expect(missingNumericTerms('prazo de 5 dias', 'prazo de 5 dias')).toEqual([]);
+    expect(missingNumericTerms('art. 5º e Lei 9.784/1999', 'Lei 9.784/1999, art. 5º.')).toEqual([]);
+  });
 });
 
 // Verificação do acervo (D2): todo resumo versionado tem de passar aqui.
@@ -132,8 +141,7 @@ describe.each(entries)('visão geral $id', ({ id, value }) => {
     const lesson = lessonText(document);
     const missing = summary().sections.flatMap((section) =>
       [section.title, ...section.paragraphs, ...section.points]
-        .flatMap(numericTerms)
-        .filter((term) => !lesson.includes(term))
+        .flatMap((text) => missingNumericTerms(text, lesson))
         .map((term) => section.sectionId + ': ' + term),
     );
     expect(missing).toEqual([]);

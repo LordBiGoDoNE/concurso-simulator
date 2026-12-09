@@ -35,6 +35,12 @@ Um arquivo JSON por aula em `frontend/src/lesson-summaries/<ID>.json`, só texto
   As seções aparecem na ordem do sumário, sem repetir.
 - **Seções puladas:** as de apoio podem ficar de fora (objetivos, mapa do conteúdo,
   referências, checklist).
+- **Pegadinhas, exemplos e resumo de prova:** "Pegadinhas e erros frequentes",
+  "Exemplos resolvidos" e "Resumo de prova" também são seções de apoio. O resumo pode
+  cobri-las num trecho próprio ou incorporar o conteúdo delas aos pontos das seções de
+  conteúdo correspondentes. O que precisa ficar são as pegadinhas citadas pela aula
+  (D6), não necessariamente num trecho separado. Interpretação a confirmar pelo usuário
+  no pacote final.
 - **`title`:** é o título que a visão geral mostra. Pode encurtar o título da seção.
 
 ## D2. Validação (`parseLessonSummary`)

@@ -8,6 +8,7 @@ import {
   type NativeLessonDocument,
 } from './native-lesson';
 import { lessonOutline } from './lesson-outline';
+import LessonOutlineNav, { goToLessonAnchor } from './LessonOutlineNav';
 
 const reactAttributes: Record<string, string> = {
   colspan: 'colSpan',
@@ -81,19 +82,7 @@ function renderNode(node: LessonNode, key: number, anchors: Anchors): ReactNode 
   if (node.tag === 'a' && String(attrs.href).startsWith('#')) {
     const target = String(attrs.href).slice(1);
     return (
-      <button
-        key={key}
-        type="button"
-        className="native-anchor"
-        onClick={() => {
-          const element = document.getElementById(target);
-          if (element) {
-            element.tabIndex = -1;
-            element.focus({ preventScroll: true });
-            element.scrollIntoView({ block: 'start' });
-          }
-        }}
-      >
+      <button key={key} type="button" className="native-anchor" onClick={() => goToLessonAnchor(target)}>
         {children}
       </button>
     );
@@ -161,8 +150,11 @@ export default function NativeLesson({ topicId }: { topicId: string }) {
     );
   if (current.phase !== 'ready') return null;
   return (
-    <article className="native-lesson" aria-label={'Conteúdo da aula: ' + current.document.title}>
-      {current.document.children.map((node, index) => renderNode(node, index, outline?.anchors ?? noAnchors))}
-    </article>
+    <>
+      {outline && <LessonOutlineNav key={current.document.topicId} sections={outline.sections} />}
+      <article className="native-lesson" aria-label={'Conteúdo da aula: ' + current.document.title}>
+        {current.document.children.map((node, index) => renderNode(node, index, outline?.anchors ?? noAnchors))}
+      </article>
+    </>
   );
 }

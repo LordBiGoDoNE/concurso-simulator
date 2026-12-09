@@ -23,19 +23,19 @@ afetado), CI local via `act` e revisão por grupo antes de abrir o PR.
 
 ## 2. Sumário lateral e acompanhamento da rolagem — depende de 1
 
-- [ ] 2.1 Função pura de posição atual (D3): seção e subtítulo a partir das posições
+- [x] 2.1 Função pura de posição atual (D3): seção e subtítulo a partir das posições
   e da linha de leitura, incluindo início e fim da página; testes Vitest.
-- [ ] 2.2 Componente do sumário com `nav` rotulado, `aria-current="location"`,
+- [x] 2.2 Componente do sumário com `nav` rotulado, `aria-current="location"`,
   expansão só da seção atual e ida ao destino com foco, sem mudar a rota (D6).
-- [ ] 2.3 Ouvinte de rolagem passivo com `requestAnimationFrame`, `resize` e
+- [x] 2.3 Ouvinte de rolagem passivo com `requestAnimationFrame`, `resize` e
   recálculo ao carregar; remoção ao desmontar e ao trocar de aula.
-- [ ] 2.4 Layout em duas colunas acima de 1100 px com sumário `sticky` e rolagem
+- [x] 2.4 Layout em duas colunas acima de 1100 px com sumário `sticky` e rolagem
   própria que mantém a entrada atual visível sem mover a página (D4); estilos com os
   tokens dos dois temas em `lessons.css`.
-- [ ] 2.5 Playwright em 1440 px com a A07: rolar para baixo e para cima e conferir a
+- [x] 2.5 Playwright em 1440 px com a A07: rolar para baixo e para cima e conferir a
   seção e o subtítulo marcados, fim da página, ida por clique com foco e rota
   preservada, temas claro e escuro.
-- [ ] 2.6 Ajustar a verificação de geometria de `native-lessons.spec.ts` ao layout com
+- [x] 2.6 Ajustar a verificação de geometria de `native-lessons.spec.ts` ao layout com
   sumário (D7), mantendo a cobertura das 51 aulas sem rolagem horizontal.
 
 ## 3. Sumário em telas estreitas e documentação — depende de 2

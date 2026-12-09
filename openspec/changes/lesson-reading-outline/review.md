@@ -74,7 +74,10 @@ Nenhum bloqueador ou alto, portanto sem rodada de reverificação.
 
 ## Teste do usuário
 
-Pendente. O roteiro está em `roteiro-teste.md`.
+Feito pelo usuário em 2026-12-09 na aplicação local (imagens de 4ae3644; os commits
+seguintes até o head revisado só mudam documentação), seguindo `roteiro-teste.md`,
+inclusive o passo 1.10 (B1). Resultado: "Testei, está ok". Sem achados, portanto sem
+rodada de correção nem reverificação.
 
 ## Head revisado
 

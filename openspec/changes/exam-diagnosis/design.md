@@ -99,8 +99,9 @@ DELETE.
   - o tópico canônico precisa pertencer à disciplina canônica da disciplina dona.
 - **Prova:**
   - `year` inteiro de 1900 a 2100;
-  - `appliedOn`, quando presente, no formato `AAAA-MM-DD` e data existente no calendário
-    (ex.: `2026-02-30` é recusado);
+  - `appliedOn`, quando presente, no formato `AAAA-MM-DD` e data existente no calendário,
+    de `0001-01-01` a `9999-12-31` (ex.: `2026-02-30` e `0000-01-01` são recusados, como em
+    `date.fromisoformat`);
   - `answerKeyNote`, quando presente, de 1 a 2.000 caracteres.
 - **Questões:**
   - de 1 a 200, com `number` entre 1 e 999, sem repetição;
@@ -118,7 +119,10 @@ DELETE.
   - sem caracteres de controle: U+0000–U+001F e U+007F–U+009F (C0, DEL e C1, os mesmos
     de `Character.isISOControl`), exceto `\n` (U+000A) e `\t` (U+0009); logo `\r` é
     recusado, inclusive em `\r\n`;
-  - cada bloco precisa ter texto não vazio ou pelo menos uma imagem.
+  - cada bloco precisa ter texto não vazio ou pelo menos uma imagem;
+  - texto "vazio" inclui texto só de espaços, no conjunto de `str.isspace()` do Python
+    (U+0009–U+000D, U+001C–U+0020, U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029,
+    U+202F, U+205F, U+3000), mais amplo que `String.isBlank()`.
 - **Imagens:**
   - até 120 por pacote, 1 MiB cada e 8 MiB no total; até 8 por bloco;
   - somente PNG/JPEG, conferidos por magic bytes;
@@ -141,6 +145,8 @@ A profundidade conta como o script: o escalar mais interno também é um nível.
 - Cada imagem é representada só pelo `sha256` e pelo `mediaType`.
 - Vetores compartilhados entre Java e Python ficam em
   `skills/taken-exam-extraction/references/taken-exam-digest-vectors.json` (D11).
+- Casos de borda de aceitação/recusa compartilhados entre Java e Python ficam em
+  `skills/taken-exam-extraction/references/taken-exam-parity-cases.json`.
 
 ## D4. Catálogo próprio das provas
 

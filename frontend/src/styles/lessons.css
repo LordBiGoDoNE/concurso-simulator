@@ -42,7 +42,11 @@
    botão com a seção atual e painel sobreposto em telas estreitas (D5). */
 .lesson-outline { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 14px 10px; font-size: .9rem; overflow-y: auto; overscroll-behavior: contain; }
 @media (min-width: 1101px) {
-  .reader-layout { grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 24px; }
+  /* Tela larga: o leitor usa a área útil inteira (sem o teto de 1120 px das outras páginas)
+     e o sumário cresce com ela. 16.25rem é o mínimo anterior (260 px): até ~1450 px nada muda.
+     A linha de texto continua limitada em rem (legibilidade, não resolução). */
+  main.lesson-reading { max-width: none; }
+  .reader-layout { grid-template-columns: clamp(16.25rem, 22%, 24rem) minmax(0, 1fr); align-items: start; gap: 24px; }
   .reader-layout > :only-child { grid-column: 1 / -1; }
   .lesson-outline-shell { display: contents; }
   .lesson-outline-toggle { display: none; }

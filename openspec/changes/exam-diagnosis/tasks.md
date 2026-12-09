@@ -3,9 +3,10 @@
 Issue: [#308](https://github.com/LordBiGoDoNE/concurso-simulator/issues/308).
 Épica: `epic/exam-diagnosis`. Spec formalizada em 2026-12-09.
 
-- **Autorização:** implementação **não autorizada**. Aguarda a confirmação explícita
-  de início da spec.
-- **Teste local pelo usuário:** a definir na confirmação de início.
+- **Autorização:** implementação autorizada pelo usuário em 2026-12-09 (confirmação
+  única de início, execução contínua dos 11 grupos).
+- **Teste local pelo usuário:** sim (resposta de 2026-12-09). O pacote final traz o
+  sistema rodando e o roteiro de teste.
 - **Merges:** dependem da aprovação do pacote final.
 - **Deploy na VPS:** confirmação própria do usuário no momento da release. O uso real
   também depende do login Google na VPS (#221).

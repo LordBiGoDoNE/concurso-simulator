@@ -2,7 +2,8 @@
 
 Issue: [#292](https://github.com/LordBiGoDoNE/concurso-simulator/issues/292).
 Épica: `epic/lesson-reading-outline`. Spec formalizada em 2026-12-09.
-Implementação ainda não autorizada; merges dependem da aprovação do pacote final.
+Implementação autorizada em 2026-12-09 (grupos 1–4); teste local pelo usuário:
+sim. Merges dependem da aprovação do pacote final.
 
 Cada grupo é um PR em rascunho, encadeado sobre o anterior: o grupo 2 usa o sumário
 e as âncoras do grupo 1, e o grupo 3 reaproveita o componente e a posição atual do

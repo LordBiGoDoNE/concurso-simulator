@@ -126,7 +126,6 @@ const assets = import.meta.glob<string>('./lesson-summaries/[A-Z][0-9][0-9].json
   query: '?url',
   import: 'default',
 });
-export const hasLessonSummary = (topicId: string): boolean => './lesson-summaries/' + topicId + '.json' in assets;
 
 /** Carrega a visão geral; `null` quando a aula não tem uma. Falhas viram exceção (D3). */
 export async function loadLessonSummary(

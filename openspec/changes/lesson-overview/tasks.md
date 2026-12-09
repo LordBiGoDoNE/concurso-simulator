@@ -64,7 +64,7 @@ Nos grupos de conteúdo, há também a conferência de fidelidade (D6).
 
 ## 5. Verificação final
 
-- [ ] 5.1 Teste de ponta a ponta na aplicação empacotada local, com:
+- [x] 5.1 Teste de ponta a ponta na aplicação empacotada local, com:
   - aulas A07, A03, P04, I05, M03 e S01;
   - 1440 px e 360 px, nos dois temas;
   - verificação de que todas as 51 aulas têm visão geral.

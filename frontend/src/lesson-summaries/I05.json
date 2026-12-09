@@ -1,0 +1,164 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "I05",
+  "lessonDigest": "2d9060267f9a50554d0b9019c4ebc3df3af8ac12863fd4fc24fd3febc9075ce4",
+  "sections": [
+    {
+      "sectionId": "lesson-I05-s1",
+      "title": "1. Estrutura",
+      "paragraphs": [
+        "Pasta de trabalho é o arquivo (Controle.xlsx); planilha é cada folha dentro dele, com sua guia na parte de baixo; célula é o cruzamento de coluna e linha, onde ficam dados e fórmulas. Colunas usam letras (A a Z, depois AA, AB, até XFD) e linhas usam números. O endereço traz primeiro a coluna e depois a linha (C7, AA15): é o estilo de referência A1. A Caixa de Nome, à esquerda da barra de fórmulas, mostra o endereço da célula ativa."
+      ],
+      "points": [
+        "Limites: 1.048.576 linhas e 16.384 colunas (a última é XFD). O formato antigo .xls (Excel 97-2003) tinha 65.536 linhas e 256 colunas.",
+        "Renomear a planilha: dois cliques na guia ou botão direito > Renomear.",
+        "Nome da planilha: não pode ficar em branco nem passar de 31 caracteres, não aceita / \\ ? * : [ ] e não começa nem termina com apóstrofo. Folha-2026 vale; Folha/2026 não.",
+        "Nome da guia não é nome do arquivo: renomear Planilha1 para Janeiro não muda Controle.xlsx."
+      ]
+    },
+    {
+      "sectionId": "lesson-I05-s2",
+      "title": "2. Tipos de referência",
+      "paragraphs": [
+        "Relativa (A1) é o padrão: o Excel guarda a posição em relação à célula da fórmula, e a referência anda junto na cópia. Absoluta ($A$1): o cifrão antes da letra trava a coluna e antes do número trava a linha; a referência não muda. Mista ($A1 ou A$1) trava só a parte logo depois do cifrão. Para prever a cópia, conte quantas linhas e colunas a fórmula andou e some isso só às partes sem cifrão.",
+        "Exemplo da aula: de C3 para E5 (duas colunas e duas linhas), =A1 vira =C3, =$A$1 fica igual, =$A1 vira =$A3 e =A$1 vira =C$1. Use absoluta para um valor único que serve a todas as linhas, como uma taxa: =B4*$G$2 copiado para baixo vira =B5*$G$2; sem o cifrão, viraria =B5*G3 e, com G3 vazia, resultaria 0."
+      ],
+      "points": [
+        "Copiar só para baixo muda apenas números de linha; só para o lado, apenas letras de coluna.",
+        "O cifrão fixa a parte da referência, não o valor: o conteúdo da célula ainda pode ser alterado.",
+        "F4, durante a edição da fórmula, alterna entre relativa, absoluta e mistas.",
+        "Alça de preenchimento (quadrado no canto inferior direito): com fórmula, equivale a copiar; com dois números (5 e 10), continua a série; depois aparece Opções de Preenchimento Automático.",
+        "Ctrl+D copia a célula de cima para as de baixo, ajustando as referências.",
+        "Copiar ajusta as relativas; mover (Ctrl+X e colar, ou arrastar a borda) mantém todas as referências como estavam: =B2+C2 copiada de D2 para F6 vira =D6+E6, recortada continua =B2+C2."
+      ]
+    },
+    {
+      "sectionId": "lesson-I05-s3",
+      "title": "3. Fórmula e conteúdo",
+      "paragraphs": [
+        "Fórmulas começam normalmente com =. Com A1=10 e B1=20, =A1+B1 resulta 30; copiada para a linha seguinte, vira A2+B2."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "lesson-I05-s4",
+      "title": "4. Intervalos e operadores",
+      "paragraphs": [
+        "Dois-pontos define intervalo contínuo, um retângulo que inclui as duas células e tudo entre elas; o total é colunas vezes linhas (A1:C3 tem 9 células; B5:B9 tem 5). No Excel em português, o ponto e vírgula separa argumentos e reúne áreas não vizinhas: =SOMA(A1:A3;C1:C3) soma seis células e deixa a coluna B de fora. =SOMA(A1:C1) soma três células; =SOMA(A1;C1) só duas.",
+        "Para achar as células comuns a vários intervalos, pegue nas linhas o maior início e o menor fim, e nas colunas a letra inicial mais avançada e a final menos avançada; se o início passar do fim, não há célula comum. Exemplo: C2:H6, A4:F9 e D3:G5 têm em comum D4:F5, 6 células."
+      ],
+      "points": [
+        "5:5 é a linha 5 inteira; 5:10, as linhas de 5 a 10; B:B, a coluna B inteira; H:J, as colunas de H a J.",
+        "=SOMA(C:C) soma a coluna C; a fórmula não pode estar na própria linha ou coluna somada, senão cria referência circular.",
+        "O espaço entre referências é o operador de interseção: =SOMA(B7:D7 C6:C8) soma só C7."
+      ]
+    },
+    {
+      "sectionId": "lesson-I05-s5",
+      "title": "5. Erros comuns",
+      "paragraphs": [
+        "Referência circular ocorre quando a fórmula depende dela mesma, direta ou indiretamente. #DIV/0! indica divisão por zero; #N/D pode significar valor não disponível em funções de busca."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "lesson-I05-s6",
+      "title": "6. Outras planilhas, pastas e nomes definidos",
+      "paragraphs": [
+        "Para outra planilha da mesma pasta, escreva o nome da planilha, ponto de exclamação e o endereço: =Estoque!B4 ou =SOMA(Vendas!D2:D10). O nome vem antes do ponto de exclamação; com espaço ou caractere que não seja letra, vai entre apóstrofos: ='Notas 2026'!C2. Sem o nome, a fórmula lê a própria planilha. Clicando na outra guia, o Excel escreve tudo sozinho.",
+        "Referência 3D aponta para a mesma célula em várias planilhas seguidas: =SOMA(Jan:Mar!B2). Referência externa (link de pasta de trabalho) busca em outro arquivo, com o nome entre colchetes: =SOMA([Orcamento.xlsx]Anual!C10:C25); com a origem fechada, aparecem o caminho e apóstrofos envolvendo caminho, arquivo e planilha."
+      ],
+      "points": [
+        "Aspas duplas, vírgula ou ponto e vírgula entre nome e endereço não formam referência.",
+        "Na 3D entram todas as planilhas entre as extremas, pela ordem das guias: inserir uma no meio a inclui; excluir ou arrastar para fora a tira do cálculo.",
+        "Nome definido é um apelido para célula, intervalo, valor ou fórmula: selecione, digite o nome na Caixa de Nome e Enter. =B4*Aliquota; =SOMA(Despesas) equivale a =SOMA(D2:D13).",
+        "Nomes se gerenciam em Fórmulas > Gerenciador de Nomes. Nome não protege dados, não é macro e não dispensa salvar."
+      ]
+    },
+    {
+      "sectionId": "lesson-I05-s7",
+      "title": "7. Selecionar, digitar e formatar a entrada",
+      "paragraphs": [
+        "O Excel trata como número o que parece número e descarta zeros à esquerda (00457 vira 457). Para matrícula, CEP ou código, aplique antes o formato Texto (Ctrl+1, guia Número) ou digite um apóstrofo antes ('00457); aplicar Texto depois não traz os zeros de volta.",
+        "Formato de número muda a aparência, não o valor: os cálculos usam o valor armazenado. 7,256 exibido com duas casas aparece 7,26 e continua 7,256. Porcentagem exibe o valor vezes 100: 0,4 aparece 40% e continua 0,4 (40 apareceria 4000%); =500*H1, com H1 exibindo 40%, resulta 200."
+      ],
+      "points": [
+        "Ctrl+Barra de espaços seleciona a coluna; Shift+Barra de espaços, a linha; Ctrl+Shift+Barra de espaços, a planilha (dentro de um bloco de dados, primeiro só o bloco).",
+        "Ctrl+Shift+setas estende a seleção até a última célula preenchida; segurar Ctrl acrescenta à seleção células, linhas ou colunas não vizinhas.",
+        "Alt+Enter quebra linha dentro da célula; Ctrl+Enter grava a entrada em todas as células selecionadas; Esc cancela; F2 edita.",
+        "Delete apaga o conteúdo e mantém a formatação.",
+        "Planilhas agrupadas (Ctrl ou Shift nas guias; aparece Grupo no título) recebem o que for digitado ou formatado na mesma célula de todas. Desagrupe pelo botão direito > Desagrupar Planilhas ou clicando em guia fora do grupo."
+      ]
+    },
+    {
+      "sectionId": "lesson-I05-s8",
+      "title": "8. Inserir, excluir, limpar, ocultar e ajustar",
+      "paragraphs": [
+        "Linha nova entra acima da selecionada e coluna nova à esquerda; para inserir várias, selecione a mesma quantidade (inserindo nas linhas 4, 5 e 6, a antiga linha 4 vira a 7). Inserir só células (Ctrl+Shift+sinal de adição) pergunta se as existentes vão para a direita ou para baixo. Limpar não é excluir: Limpar Conteúdo (ou Delete) esvazia a célula e mantém a formatação, Limpar Formatos tira só a aparência, Limpar Tudo remove conteúdo, formatos e comentários, e nenhum desloca vizinhas. Excluir (Ctrl+sinal de subtração) remove a célula, linha ou coluna e desloca as vizinhas para a esquerda ou para cima.",
+        "Mesclar e Centralizar junta células vizinhas, mas só mantém o conteúdo da célula superior esquerda; os demais são excluídos. Para unir textos, use antes =A1&\" \"&B1. Célula comum não se divide; Dados > Texto para Colunas (Delimitado, escolher o delimitador) distribui o conteúdo pelas células à direita, substituindo o que houver nelas."
+      ],
+      "points": [
+        "Depois de inserir, o botão Opções de Inserção permite escolher de qual lado copiar a formatação ou não copiar nenhuma.",
+        "Com A1=10, A2=20 e A3=30: limpar A2 deixa A3 com 30; excluir A2 com deslocamento para cima faz o 30 subir para A2.",
+        "Apagar todos os dados não remove a guia; para isso, excluir a planilha (botão direito na guia > Excluir).",
+        "Ocultar (Ctrl+9 linhas, Ctrl+0 colunas) não exclui: dados ficam, sem aparecer na tela nem na impressão. Sinal: salto nos cabeçalhos e linha dupla.",
+        "Reexibir: selecione os dois lados da parte oculta e use o botão direito.",
+        "Texto cortado com a vizinha ocupada está inteiro; ajuste com dois cliques na divisa, AutoAjuste ou Largura da Coluna.",
+        "Largura em caracteres (0 a 255); altura em pontos (0 a 409). Valor 0 deixa oculta.",
+        "Texto para Colunas: A2 com Caneta,Azul,12 e delimitador vírgula fica Caneta em A2, Azul em B2 e 12 em C2. Confira antes se há colunas vazias suficientes."
+      ]
+    },
+    {
+      "sectionId": "lesson-I05-s9",
+      "title": "9. Copiar, colar e Colar Especial",
+      "paragraphs": [
+        "Ctrl+V cola tudo (conteúdo, fórmulas e formatação) e substitui o destino. Para colar só uma parte, use a seta do botão Colar ou Colar Especial (Ctrl+Alt+V). Exemplo: C2 com =A2*B2 mostrando 150; colada em F2 com Valores, vira o número 150 e não depende mais de A2 e B2; com Fórmulas, vira =D2*E2."
+      ],
+      "points": [
+        "Valores: só resultados fixos, sem fórmula. Fórmulas: só as fórmulas, sem formatação nem comentários.",
+        "Formatação: só a aparência; o conteúdo do destino não muda. Valores e formatação de origem: resultados e aparência, sem fórmulas.",
+        "Larguras de coluna (Manter larguras da coluna original) leva a largura das colunas de origem.",
+        "Colar vínculo: o destino acompanha a origem. Imagem é figura estática; Imagem vinculada se atualiza.",
+        "Transpor troca linhas por colunas, com a mesma quantidade de células (4 linhas por 2 colunas vira 2 por 4).",
+        "Como escolher: números já calculados sem as contas, Valores; repetir o cálculo sem cores e bordas, Fórmulas; aparência de outra célula sem trocar o conteúdo, Formatação; destino que acompanha a origem, Colar vínculo ou Imagem vinculada."
+      ]
+    },
+    {
+      "sectionId": "lesson-I05-s10",
+      "title": "10. Congelar, dividir e proteger",
+      "paragraphs": [
+        "Congelar Painéis (Exibir) mantém visíveis as linhas acima e as colunas à esquerda da célula selecionada; a célula selecionada não congela, é a primeira da parte que rola. B2 fixa a linha 1 e a coluna A; D4 fixa as linhas 1 a 3 e as colunas A a C. Descongelar Painéis desfaz sem alterar dados. Dividir (Exibir) reparte a janela em painéis da mesma planilha com rolagem própria; clicar de novo remove.",
+        "Proteger Planilha (Revisão) impede alterar as células bloqueadas, com senha opcional. Congelar e Dividir só mudam a visualização e não impedem edição."
+      ],
+      "points": [
+        "A3 fixa as linhas 1 e 2; selecionando a coluna C inteira, ficam fixas as colunas A e B. Há opções prontas para fixar só a linha superior ou só a primeira coluna.",
+        "Toda célula já vem bloqueada, mas isso só vale depois de proteger a planilha.",
+        "Para deixar células livres, desbloqueie antes: Ctrl+1, guia Proteção.",
+        "Na planilha protegida, por padrão, a célula bloqueada pode ser selecionada, mas não editada.",
+        "Desproteger Planilha (com a senha, se houver) libera a edição."
+      ]
+    },
+    {
+      "sectionId": "lesson-I05-s11",
+      "title": "11. Salvar como CSV",
+      "paragraphs": [
+        "CSV é texto simples: cada linha vira uma linha de texto e as colunas são separadas por um delimitador. Guarda textos e números como aparecem; perde fórmulas (fica só o resultado), formatação, mesclagem, gráficos e objetos, e grava só a planilha ativa. Reabrir no Excel não recupera o que não foi gravado. Para manter tudo, salve como .xlsx; o CSV serve para levar dados a outros sistemas."
+      ],
+      "points": [
+        "Em Arquivo > Salvar como, o tipo é CSV (separado por vírgulas) (*.csv).",
+        "Exemplo: C2 com =A2+B2, mostrando 90 e fundo amarelo, grava só 90; reaberta, C2 traz o número 90, sem fórmula e sem cor."
+      ]
+    },
+    {
+      "sectionId": "leitura-I05-16",
+      "title": "Pegadinhas e erros frequentes",
+      "paragraphs": ["Confusões que a aula aponta como frequentes."],
+      "points": [
+        "Confundir planilha com pasta de trabalho ou achar que $ representa moeda na referência.",
+        "Aplicar a regra da cópia a fórmula recortada.",
+        "Achar que congelar painéis protege células ou que a célula selecionada também fica fixa.",
+        "Esquecer planilhas agrupadas e digitar em todas ao mesmo tempo."
+      ]
+    }
+  ]
+}

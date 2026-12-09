@@ -1,0 +1,167 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "M01",
+  "lessonDigest": "04dd58306ea1eecdd3e3ca91c1b45fe16b0d5bad4150138a51c3d32ab5f2c8dd",
+  "sections": [
+    {
+      "sectionId": "lesson-M01-s1",
+      "title": "1. Números e sinais",
+      "paragraphs": [
+        "Na soma, pense no saldo; na multiplicação, separe sinal e tamanho. Saldo −8 com recebimento de 3: −8 + 3 = −5. Saldo −8 com despesa de 3: −8 − 3 = −11.",
+        "Naturais contam (0, 1, 2… nesta convenção); inteiros incluem os negativos; racionais podem ser escritos como fração de inteiros com denominador não nulo (1/4 = 0,25); irracionais não podem (√2). Racionais e irracionais formam os reais. Decimal periódico também é racional: 0,333… = 1/3."
+      ],
+      "points": [
+        "Multiplicação e divisão: sinais iguais dão positivo, (−4) × (−2) = +8; sinais diferentes dão negativo, (−4) × 2 = −8.",
+        "A regra de sinais da multiplicação não serve para a soma: −4 − 2 é −6."
+      ]
+    },
+    {
+      "sectionId": "lesson-M01-s2",
+      "title": "2. Frações e decimais",
+      "paragraphs": [
+        "Em 2/3, o inteiro é dividido em três partes iguais e pegamos duas. Antes de somar frações, as partes precisam ter o mesmo tamanho: 2/3 = 4/6, então 4/6 + 1/6 = 5/6."
+      ],
+      "points": [
+        "Multiplicação: (2/3) × (1/4) = 2/12 = 1/6.",
+        "Divisão: inverta só a segunda fração, (2/3) ÷ (1/4) = (2/3) × (4/1) = 8/3.",
+        "Decimal finito = número sem vírgula ÷ potência de 10 correspondente às casas: 0,25 = 25/100 = 1/4.",
+        "Para simplificar, divida cima e baixo pelo mesmo número não nulo; não some os denominadores."
+      ]
+    },
+    {
+      "sectionId": "lesson-M01-s3",
+      "title": "3. A ordem das contas e a conferência",
+      "paragraphs": [
+        "Ordem: agrupamentos, depois potências e raízes, depois multiplicações e divisões, por fim adições e subtrações. No mesmo nível, siga da esquerda para a direita. Exemplo: 20 − (6 + 4) ÷ 2 = 20 − 10 ÷ 2 = 20 − 5 = 15."
+      ],
+      "points": [
+        "Potência é multiplicação repetida: 2³ = 2 × 2 × 2 = 8.",
+        "Raiz quadrada é o número não negativo cujo quadrado é o valor indicado: √81 = 9, pois 9 × 9 = 81.",
+        "Estime para conferir: 49,8 × 2,1 deve ficar perto de 50 × 2 = 100, não de 1.000."
+      ]
+    },
+    {
+      "sectionId": "lesson-M01-a1",
+      "title": "Aprofundamento 1 — Conjuntos numéricos",
+      "paragraphs": [
+        "Os conjuntos se encaixam: N ⊂ Z ⊂ Q ⊂ R. Todo natural é inteiro, todo inteiro é racional (5 = 5/1) e todo racional é real. Racional é o que pode ser escrito como p/q, com p e q inteiros e q ≠ 0. Irracionais (√3, π) também são reais, mas ficam fora de Q. Nesta aula o 0 é natural; alguns livros começam em 1.",
+        "Pela forma decimal: decimal finito (0,375) e dízima periódica (0,4111…) são racionais; decimal infinito e não periódico (√3 = 1,7320508…) é irracional. Ser infinito não basta: 0,333… vale 1/3. Raiz de natural que é potência perfeita é inteira (√49 = 7; ∛64 = 4); se não é, a raiz é irracional (√10)."
+      ],
+      "points": [
+        "Racional + irracional é sempre irracional (2 + √5).",
+        "Racional não nulo vezes irracional é irracional (3√2); com o zero, 0 × √2 = 0.",
+        "Soma ou produto de dois irracionais pode ser racional ou irracional: √3 × √12 = √36 = 6; √2 × √3 = √6; (1 + √5) + (1 − √5) = 2.",
+        "Densidade: entre dois racionais distintos sempre há outro, por exemplo a média (a + b)/2. Entre 3/7 e 4/7 está 1/2. Se o pedido for “estritamente entre”, os extremos não servem.",
+        "Oposto: somado ao número dá 0, existe para todo real e só muda o sinal. Inverso: multiplicado dá 1, troca numerador e denominador e mantém o sinal; o zero não tem inverso. Para −7/2: oposto 7/2, inverso −2/7."
+      ]
+    },
+    {
+      "sectionId": "lesson-M01-a2",
+      "title": "Aprofundamento 2 — Números naturais: valor posicional, paridade, primos e problemas",
+      "paragraphs": [
+        "Cada posição vale 10 vezes a posição à sua direita. Valor posicional (relativo) = algarismo × potência de 10 da posição; valor absoluto é o próprio algarismo. Em 58.316, o 5 é dezena de milhar e vale 50.000; o 3 é centena e vale 300.",
+        "Par é múltiplo de 2 (2k, com k inteiro); ímpar deixa resto 1 na divisão por 2 (2k + 1). Basta olhar o algarismo das unidades: 0, 2, 4, 6 ou 8 é par. O 0 é par.",
+        "Em problemas, escolha a operação pelo que o texto descreve: juntar ou acrescentar é adição; retirar, comparar, “quanto falta” ou “quanto sobrou” é subtração; grupos iguais e “cada” pedem multiplicação; repartir igualmente ou “quantos grupos cabem” é divisão. Em várias etapas, faça uma operação por vez: 3 notas de R$ 20,00, 2 de R$ 5,00 e 6 moedas de R$ 0,50 somam 60 + 10 + 3 = 73 reais; gastando R$ 48,50, sobram 24,50 reais."
+      ],
+      "points": [
+        "Primo (natural maior que 1): exatamente dois divisores, o 1 e ele mesmo. O 2 é o único primo par.",
+        "Composto: mais de dois divisores, como 91 = 7 × 13.",
+        "0 e 1 não são primos nem compostos; número com vírgula (7,5) também não, pois a classificação vale só para naturais.",
+        "Teste de primo: divida pelos primos 2, 3, 5, 7… até o quadrado do primo passar do número. 29 é primo, pois 7 × 7 = 49 já passa de 29.",
+        "Use a convenção do enunciado (“cada mês tem 4 semanas”) mesmo que o calendário real seja diferente.",
+        "Ao contar itens de uma lista, conte só os que atendem ao pedido."
+      ]
+    },
+    {
+      "sectionId": "lesson-M01-a3",
+      "title": "Aprofundamento 3 — Frações, decimais e dízimas periódicas",
+      "paragraphs": [
+        "Para somar ou subtrair, calcule o mmc dos denominadores, reescreva as frações, opere os numeradores e simplifique: 5/6 − 3/8 = 20/24 − 9/24 = 11/24. Para dividir, multiplique pelo inverso: (a/b) ÷ (c/d) = (a/b) × (d/c). Em fração de frações, resolva numerador e denominador separadamente e depois divida. Se aparecer dízima, troque pela fração antes de operar: 1,666… = 5/3.",
+        "Para comparar, reduza ao mesmo denominador e compare os numeradores. Entre dois negativos, o de maior módulo é o menor: −2/3 < −5/8. Para duas frações positivas, use produtos cruzados: em 5/8 e 7/12, 5 × 12 = 60 e 7 × 8 = 56, logo 5/8 > 7/12.",
+        "Na dízima periódica, o período se repete; o anteperíodo vem antes dele, depois da vírgula, e não se repete. Simples não tem anteperíodo (0,8181…); composta tem (0,4777…). Toda dízima periódica é racional. Para achar a fração geratriz, chame a dízima de x, multiplique por potências de 10 que alinhem o período e subtraia."
+      ],
+      "points": [
+        "Decimal finito: na fração irredutível, o denominador só tem os fatores primos 2 e 5 (9/80 = 0,1125). Outro primo gera dízima (7/12 = 0,58333…). Simplifique antes: 21/30 = 7/10 = 0,7.",
+        "Dízima simples: numerador é o período; denominador tem um 9 para cada algarismo do período. 0,8181… = 81/99 = 9/11.",
+        "Dízima composta: numerador = anteperíodo e período juntos menos o anteperíodo; denominador com um 9 por algarismo do período seguido de um 0 por algarismo do anteperíodo. 0,4777… = (47 − 4)/90 = 43/90.",
+        "Com parte inteira, separe: 3,1222… = 3 + 11/90 = 281/90.",
+        "0,999… = 1 e 1,4999… = 1,5 (não é aproximação). Já 0,999 finito é menor que 1.",
+        "Identifique o período: em 5,2888… só o 8 se repete."
+      ]
+    },
+    {
+      "sectionId": "lesson-M01-a4",
+      "title": "Aprofundamento 4 — Potências e notação científica",
+      "paragraphs": [
+        "Base negativa com expoente par dá positivo e com expoente ímpar dá negativo: (−3)⁴ = 81; (−2)⁵ = −32. Num produto, conte os fatores negativos: quantidade par dá positivo, ímpar dá negativo; se algum fator for zero, o produto é zero. Parênteses mudam a base: (−3)⁴ = 81, mas −3⁴ = −(3⁴) = −81, porque a potência é calculada antes do sinal.",
+        "Notação científica: b × 10 elevado a n, com 1 ≤ b < 10 e n inteiro. Desloque a vírgula até restar um algarismo não nulo à esquerda dela: número grande dá expoente positivo; número menor que 1 dá expoente negativo. 52.000.000 = 5,2 × 10⁷; 0,000047 = 4,7 × 10⁻⁵. A forma 47 × 10⁻⁶ tem o mesmo valor, mas não está em notação científica."
+      ],
+      "points": [
+        "Mesma base não nula: no produto, some os expoentes (2⁵ × 2³ = 2⁸ = 256); no quociente, subtraia (7⁶ ÷ 7⁴ = 7² = 49); potência de potência multiplica ((5²)³ = 5⁶ = 15.625).",
+        "Potência de produto e de quociente: (2 × 5)³ = 8 × 125 = 1.000; (2/3)³ = 8/27.",
+        "(2³)² = 2⁶ = 64, mas 2 elevado a 3² é 2⁹ = 512. Soma de potências não tem regra: 2³ + 2² = 12, não 2⁵ = 32.",
+        "Expoente zero: a⁰ = 1 para a ≠ 0; (−4)⁰ = 1, mas −4⁰ = −1.",
+        "Expoente negativo inverte a base, não torna o resultado negativo: 2⁻³ = 1/8; (3/4)⁻² = 16/9; (−5)⁻¹ = −1/5.",
+        "Expoente fracionário (a > 0): o denominador é o índice da raiz e o numerador é o expoente. 25 elevado a 1/2 = 5; 8 elevado a 2/3 = 4; 16 elevado a 3/4 = 8.",
+        "Em notação científica, no produto multiplique os coeficientes e some os expoentes; no quociente, divida e subtraia; depois reajuste: (4 × 10⁶) × (5 × 10⁻²) = 20 × 10⁴ = 2 × 10⁵."
+      ]
+    },
+    {
+      "sectionId": "lesson-M01-a5",
+      "title": "Aprofundamento 5 — Radicais, produtos notáveis e racionalização",
+      "paragraphs": [
+        "Para a ≥ 0, √a é o número não negativo cujo quadrado é a: √49 = 7, e não −7. Por isso √(x²) = |x| para qualquer x real. Raiz de índice par de número negativo não existe nos reais (√(−9)); com índice ímpar, a raiz tem o sinal do radicando: ∛(−125) = −5.",
+        "Para simplificar, separe o maior fator quadrado perfeito: √50 = 5√2; √18 = 3√2. Só se somam radicais semelhantes (mesmo índice e mesmo radicando): √50 + √18 = 8√2; √2 + √3 fica como está. Com o mesmo índice, √a × √b = √(a × b) e √a ÷ √b = √(a ÷ b), com a ≥ 0 e, na divisão, b > 0: √12 × √3 = √36 = 6.",
+        "Racionalizar é tirar a raiz do denominador multiplicando numerador e denominador pelo mesmo número. Denominador √a: multiplique por √a (6/√3 = 2√3). Denominador a + √b ou a − √b: multiplique pelo conjugado, trocando o sinal do meio: 4/(√5 + 1) = √5 − 1."
+      ],
+      "points": [
+        "A raiz não se distribui na soma: √(36 + 64) = √100 = 10, mas √36 + √64 = 14.",
+        "Diferença de quadrados: (a + b)(a − b) = a² − b². Exemplos: 63² − 37² = 100 × 26 = 2.600; 31 × 29 = 900 − 1 = 899.",
+        "a² − b² não é (a − b)², e (a + b)² = a² + 2ab + b², não a² + b².",
+        "Localizar raiz: 81 < 90 < 100, logo 9 < √90 < 10. Fração: 72 < 73 < 80, logo 9 < 73/8 < 10."
+      ]
+    },
+    {
+      "sectionId": "lesson-M01-a6",
+      "title": "Aprofundamento 6 — Expressões, módulo, desigualdades e simplificações",
+      "paragraphs": [
+        "A ordem das operações vale com potências: 30 − 4² ÷ 2 + 3 × 5 = 30 − 8 + 15 = 37. Da esquerda para a direita faz diferença: 36 ÷ 4 × 3 = 27, e não 3. A distributiva, lida ao contrário, põe o fator comum em evidência: 7,5 × 13 − 7,5 × 3 = 7,5 × 10 = 75.",
+        "Módulo é a distância até o 0 na reta, nunca negativo: |−12| = 12. A distância entre a e b é |a − b|. Calcule primeiro dentro de cada módulo: |3 − 11| − |−5| = 8 − 5 = 3; o módulo torna positivo só o seu conteúdo."
+      ],
+      "points": [
+        "Multiplicar uma desigualdade por número negativo inverte o sentido: 3 < 7, mas −3 > −7.",
+        "Para x entre 0 e 1, x² < x (0,3² = 0,09); para x > 1, x² > x.",
+        "Entre positivos, tomar o inverso troca o sentido: 2 < 5, mas 1/2 > 1/5.",
+        "Produto nulo: o produto é zero só quando algum fator é zero. (x + 3)(x − 7) = 0 dá x = −3 ou x = 7.",
+        "0 ÷ 7 = 0, mas 7 ÷ 0 e 0 ÷ 0 não estão definidos; 5/(x + 1) só existe para x ≠ −1.",
+        "Só se cancelam fatores, nunca parcelas: (3x + 6)/3 = x + 2 está certo; (x + 5)/5 = x está errado. Na dúvida, substitua um número."
+      ]
+    },
+    {
+      "sectionId": "lesson-M01-a7",
+      "title": "Aprofundamento 7 — Mais exemplos resolvidos",
+      "paragraphs": [
+        "Os exemplos combinam as regras anteriores: potências e raízes antes das demais operações, fração geratriz, conjugado e escolha da operação pelo enunciado."
+      ],
+      "points": [
+        "2⁻¹ + (1/2)² × 4 − 8 elevado a 1/3 = 1/2 + 1 − 2 = −1/2.",
+        "2,0454545… (período 45): 990x = 2045 − 20 = 2025, x = 2025/990 = 45/22.",
+        "6/(√7 − 1): multiplique pelo conjugado √7 + 1; o denominador vira 7 − 1 = 6 e o resultado é √7 + 1.",
+        "15 pacotes de 36 folhas = 540 folhas; usadas 287, restam 253, ímpar pelo algarismo das unidades."
+      ]
+    },
+    {
+      "sectionId": "leitura-M01-16",
+      "title": "Pegadinhas e erros frequentes",
+      "paragraphs": [],
+      "points": [
+        "Somar numeradores e denominadores diretamente.",
+        "Ignorar a prioridade da multiplicação ou errar a posição da vírgula em decimais.",
+        "Achar que todo decimal infinito é irracional: dízimas periódicas são racionais.",
+        "Trocar o sinal ao calcular o inverso: o inverso de um número negativo continua negativo.",
+        "Aplicar o critério dos fatores 2 e 5 sem antes simplificar a fração.",
+        "Chamar de composto um número com vírgula."
+      ]
+    }
+  ]
+}

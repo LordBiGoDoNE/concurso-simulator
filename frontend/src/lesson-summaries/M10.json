@@ -1,0 +1,179 @@
+{
+  "format": "lesson-summary/v1",
+  "topicId": "M10",
+  "lessonDigest": "04e9db8cad8ca55d260be83862110033c3eb15dffba622485cc89799327947fa",
+  "sections": [
+    {
+      "sectionId": "lesson-M10-s1",
+      "title": "1. Transforme texto em estrutura",
+      "paragraphs": [
+        "Questões de relações ficam mais simples com tabela, fila, desenho ou símbolos. Separe fato dado de conclusão deduzida e não acrescente suposições. Ordem (antes/depois, maior/menor) vira cadeia com setas numa só direção; lugares com restrições viram casas numeradas; associação entre dois grupos vira tabela de dupla entrada com ✓ e ✗; família vira árvore de parentesco; direções usam rosa dos ventos.",
+        "Relações como é mais alto que e chegou antes de são transitivas: se A vem antes de B e B antes de C, A vem antes de C. Reescreva todas as comparações no mesmo sentido, encaixe-as numa cadeia e leia a posição pedida. Na árvore, pais ficam em cima, filhos embaixo e irmãos lado a lado."
+      ],
+      "points": [
+        "Se dois elementos não estão ligados por nenhuma cadeia, a ordem entre eles não é determinada: Lia mais velha que Mara e que Nina não diz quem é mais velha entre Mara e Nina.",
+        "Condição que fixa uma posição: coloque o elemento e encaixe a cadeia nas posições que sobram.",
+        "Tio é irmão do pai ou da mãe; sobrinho é filho de um irmão; primos são filhos de irmãos; avô é pai do pai ou da mãe."
+      ]
+    },
+    {
+      "sectionId": "lesson-M10-s2",
+      "title": "2. Condições e restrições",
+      "paragraphs": [
+        "Expressões como à esquerda, antes, não pode, exatamente um e pelo menos devem ser preservadas literalmente. Uma dedução é válida quando ocorre em todas as configurações que respeitam as condições.",
+        "Posicionamento: desenhe as posições numeradas, coloque primeiro o que uma condição fixa, elimine posições impossíveis com as restrições de vizinhança e ordem, teste cada caso restante e responda só o que vale em todos. No exemplo das cadeiras, Gil só pode estar na 2 ou na 3; o caso da cadeira 2 é eliminado, e a única arrumação é Ivo, Hana, Gil, Júlia.",
+        "Tabela de dupla entrada: marque ✗ no que a pista proíbe e ✓ no que garante; cada linha e coluna têm exatamente um ✓, e ao marcar ✓ o restante da linha e da coluna recebe ✗. Na hipótese e contradição, suponha uma possibilidade e siga as consequências; se gerar duas exigências incompatíveis, elimine-a. Em verdade e mentira, a negação de uma frase falsa é verdadeira; liste as hipóteses, marque V ou F em cada afirmação e fique com a que respeita a condição dada."
+      ],
+      "points": [
+        "Se dois casos válidos divergem na pergunta, a resposta é não se pode determinar.",
+        "Imediatamente à esquerda exige cadeiras vizinhas; à esquerda, sozinho, admite cadeiras afastadas.",
+        "Sem indicação de ponto de vista, use a numeração da esquerda para a direita do desenho.",
+        "Pistas com quantidades (X teve 15 a mais que Y): liste antes os pares que diferem exatamente 15.",
+        "Frase sobre outra frase (Fulano diz a verdade) é falsa exatamente quando a frase de Fulano é falsa.",
+        "No exemplo do vaso, só a hipótese Tito quebrou deixa exatamente uma verdade (a de Sara)."
+      ]
+    },
+    {
+      "sectionId": "lesson-M10-s3",
+      "title": "3. Sequências numéricas",
+      "paragraphs": [
+        "Teste primeiro padrões simples: diferenças, segundas diferenças, razões, multiplicar e somar, soma dos dois anteriores, posições pares e ímpares, quadrados, cubos e primos. Não escolha regra complexa se uma simples explica todos os termos. Em 7, 8, 11, 16, 23, as diferenças 1, 3, 5, 7 crescem de 2 em 2; o próximo é 23 + 9 = 32. Em 2, 7, 22, 67, a regra × 3 + 1 vale em todos os passos; o próximo é 202.",
+        "Recorrência dá o 1º termo e uma regra que calcula cada termo a partir do anterior; calcule passo a passo, sem pular. Ex.: a 1 = 2 e a n+1 = 3a n − 1 dão 5, 14, 41. No tipo Fibonacci, cada termo a partir do terceiro é a soma dos dois anteriores: começando com 1 e 4, vêm 5, 9, 14, 23, 37; o 6º termo é 23. Com termo geral dado, substitua n: a n = 3n − 1 dá a 20 = 59, e o valor 89 está na posição 30."
+      ],
+      "points": [
+        "Confira a regra em todos os termos dados, não só nos dois últimos (dobro mais 3 falha em 2, 7, 22).",
+        "Se n não sair inteiro e positivo, o valor não pertence à sequência.",
+        "Calcule cada termo completo antes de subtrair (a 8 − a 7 = 56 − 42 = 14).",
+        "Intercaladas: posições ímpares seguem uma regra e pares outra. Em 5, 100, 8, 90, 11, 80, o 10º termo é 60 e o 9º é 17.",
+        "Operações alternadas: do 1º ao n-ésimo termo são n − 1 operações; anote a operação ao lado de cada termo.",
+        "Processo repetido também é recorrência: somar os algarismos de 879 até restar um dá 6."
+      ]
+    },
+    {
+      "sectionId": "lesson-M10-s4",
+      "title": "4. Sequências figurais",
+      "paragraphs": [
+        "Conte elementos adicionados ou removidos e observe rotação, simetria e alternância de posição ou cor; descreva o padrão em palavras. Em sequência cíclica de c elementos começando na posição 1, a posição N é dada pelo resto de N por c: resto r indica o r-ésimo elemento; resto 0 indica o último. No ciclo de 6 letras, a posição 100 (resto 4) é D e a 96 (resto 0) é F.",
+        "Figura que acrescenta sempre a mesma quantidade gera uma PA: quadradinhos de palitos usam 3n + 1 palitos (10 quadrados, 31 palitos)."
+      ],
+      "points": [
+        "Avançar N passos num ciclo de c equivale a avançar só o resto de N por c.",
+        "Ciclo de dois símbolos depende só da paridade da posição.",
+        "Se a repetição começa depois de alguns termos iniciais, descarte-os antes de dividir.",
+        "Figura que gira 90° a cada passo é ciclo de 4."
+      ]
+    },
+    {
+      "sectionId": "lesson-M10-s5",
+      "title": "5. Progressão aritmética (PA)",
+      "paragraphs": [
+        "Na PA, cada termo a partir do segundo é o anterior mais a razão r = a 2 − a 1 (r > 0 crescente; r < 0 decrescente; r = 0 constante). Termo geral: a n = a 1 + (n − 1) × r, pois entre n termos há n − 1 intervalos. Ex.: a 1 = 7 e r = 5 dão a 12 = 62. De outro termo: a n = a k + (n − k) × r.",
+        "Soma: S n = (a 1 + a n ) × n ÷ 2, porque primeiro mais último dá o mesmo que segundo mais penúltimo. Calcule antes o último termo: a 1 = 4, r = 6 e 12 termos dão a 12 = 70 e soma 444. 1 + 2 + 3 + … + 100 = 5050."
+      ],
+      "points": [
+        "Termo médio: em a, x, b, x = (a + b) ÷ 2 (14, x, 30 dá 22).",
+        "Número de termos: n = (último − primeiro) ÷ r + 1; de 13 a 97, de 4 em 4, são 22 termos. Esquecer o + 1 é erro comum.",
+        "Primeiro termo negativo de 120, 113, 106: o 19º termo (−6).",
+        "n-ésimo par positivo é 2n; ímpar, 2n − 1; múltiplo de k, k × n (o número 450 está na posição 450 ÷ 9 = 50 entre os múltiplos de 9).",
+        "Soma dos n primeiros ímpares = n²; em 1 + 3 + … + 15 são 8 parcelas, soma 64. n é a quantidade de ímpares, não o último."
+      ]
+    },
+    {
+      "sectionId": "lesson-M10-s6",
+      "title": "6. Progressão geométrica (PG)",
+      "paragraphs": [
+        "Na PG, cada termo a partir do segundo é o anterior multiplicado pela razão q = a 2 ÷ a 1 : na PA soma-se sempre o mesmo número; na PG multiplica-se. Termo geral: a n = a 1 × q elevado a (n − 1). Com a 1 positivo, q > 1 cresce, 0 < q < 1 diminui e q negativa alterna sinais.",
+        "Em processos em que cada unidade gera k novas: se as antigas permanecem, o fator por etapa é 1 + k; se são descartadas, o fator é k. Começando com 5 e dobrando por 4 etapas, há 80 unidades: após t etapas há t multiplicações."
+      ],
+      "points": [
+        "Razão negativa: expoente n − 1 par mantém o sinal de a 1 ; ímpar inverte. a 6 = 2 × (−3) elevado a 5 = −486.",
+        "Na fórmula a n , o 1º termo é a 1 e há n − 1 multiplicações."
+      ]
+    },
+    {
+      "sectionId": "lesson-M10-s7",
+      "title": "7. Calendário e dias da semana",
+      "paragraphs": [
+        "Transforme expressões em deslocamento: anteontem = hoje − 2; ontem = hoje − 1; amanhã = hoje + 1; depois de amanhã = hoje + 2; compostas somam os deslocamentos. Anteontem foi sábado: hoje é segunda.",
+        "Dias da semana formam ciclo de 7: divida N por 7 e ande só o resto, para frente (futuro) ou para trás (passado). Sábado + 75 dias: resto 5, quinta-feira. Entre datas, some os dias que faltam no mês inicial, os meses inteiros do meio e os dias do mês final: de 1º de março (sexta) a 15 de junho são 106 dias, resto 1, sábado."
+      ],
+      "points": [
+        "Meses de 31 dias: janeiro, março, maio, julho, agosto, outubro e dezembro; de 30: abril, junho, setembro e novembro; fevereiro, 28 ou 29.",
+        "Bissexto: divisível por 4, exceto terminados em 00 não divisíveis por 400 (2000 foi; 1900 não).",
+        "Ano comum = 52 semanas + 1 dia: a mesma data cai um dia da semana adiante no ano seguinte (dois, se incluir 29 de fevereiro).",
+        "Leia se o dia inicial entra: dura 16 dias a partir de quinta termina no sábado; 16 dias de trabalho contando o primeiro terminam na sexta."
+      ]
+    },
+    {
+      "sectionId": "lesson-M10-s8",
+      "title": "8. Filas, orientação e percursos",
+      "paragraphs": [
+        "Na fila, quem é p-ésimo da frente e q-ésimo do fim é contado duas vezes: total = frente + fim − 1 (7ª e 15ª dão 21 pessoas). Posição do fim = total − posição da frente + 1. Pessoas entre as posições a e b: b − a − 1. Em mudanças, atualize separadamente a posição e o total; só quem entra ou sai à frente muda a posição contada da frente.",
+        "Sentido horário: norte, leste, sul, oeste. Virar à direita é horário; à esquerda, anti-horário. Cada 90° muda um ponto; 180° é meia-volta; 360° volta ao início. Some os giros com sinal (direita positivo, esquerda negativo), tire voltas completas e aplique o giro líquido: do sul, −90 + 270 − 90 = +90° leva ao oeste."
+      ],
+      "points": [
+        "Giro líquido negativo vira horário somando 360° (−90° equivale a +270°).",
+        "Percurso em malha: trate norte–sul e leste–oeste separadamente; opostos se anulam.",
+        "Percurso total caminhado não é a distância até o ponto de partida (19 quadras andadas, 3 a leste do início).",
+        "Caminho mais curto pelas ruas soma os dois eixos; distância em linha reta usa Pitágoras."
+      ]
+    },
+    {
+      "sectionId": "lesson-M10-s9",
+      "title": "9. Consecutivos, paridade e invariantes",
+      "paragraphs": [
+        "Sucessor de n é n + 1; antecessor, n − 1. Consecutivos diferem de 1; pares ou ímpares consecutivos, de 2. Chame o do meio de n: três consecutivos somam 3n (soma 132 dá 43, 44 e 45); três pares consecutivos também (soma 78 dá 24, 26 e 28).",
+        "Invariante é uma quantidade que não muda em nenhum passo permitido; mostra valores impossíveis. Transferir bolinhas entre potes mantém o total (30), então três potes com 11 cada é impossível. Se as operações somam ou subtraem números pares, a paridade não muda: começando em 11 e somando 4 ou subtraindo 10, nunca se chega a 20 nem a 0."
+      ],
+      "points": [
+        "k-ésimo antecessor par de p é p − 2k (o próprio p não conta): terceiro antecessor par de 650 é 644.",
+        "Par ± par = par; ímpar ± ímpar = par; par ± ímpar = ímpar; produto é ímpar só se todos os fatores forem ímpares.",
+        "Regra que depende da paridade: verifique a paridade do valor atual a cada aplicação.",
+        "Valor que viola o invariante é impossível; valor que o respeita é só candidato."
+      ]
+    },
+    {
+      "sectionId": "lesson-M10-s10",
+      "title": "10. Máquinas de operações e códigos",
+      "paragraphs": [
+        "Uma máquina aplica operações em sequência, e a ordem importa: × 4, − 6, ÷ 2 com entrada 9 dá 15. Para achar a entrada a partir da saída, percorra de trás para frente com as inversas (soma ↔ subtração, multiplicação ↔ divisão): saída 21 vem da entrada 12. Também dá para montar a equação (4x − 6) ÷ 2 = 21.",
+        "Em códigos de substituição, aplique a regra a um símbolo de cada vez e mantenha a ordem, salvo se a regra mandar inverter. Letra seguinte: CASA vira DBTB. Algarismo das unidades de d + 3: 2859 vira 5182. Para decodificar, aplique a regra inversa."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "lesson-M10-s11",
+      "title": "11. Contagem de pares: todos contra todos",
+      "paragraphs": [
+        "Quando cada elemento de um grupo de n se relaciona uma vez com cada outro (turno único, apertos de mão), número de pares = n(n − 1) ÷ 2, pois cada par é contado duas vezes em n × (n − 1). 8 pessoas dão 28 apertos de mão."
+      ],
+      "points": [
+        "Turno e returno: não divida por 2 (10 times, 90 jogos).",
+        "Inverso: 45 jogos em turno único dão n(n − 1) = 90, logo 10 times."
+      ]
+    },
+    {
+      "sectionId": "leitura-M10-15",
+      "title": "Exemplos resolvidos",
+      "paragraphs": [
+        "Escala de plantão de 4 nomes começando por Ana: dia 50 (resto 2) é Beto; dia 48 (resto 0) é Duda, o último. Auditório com 15 filas, a primeira com 12 cadeiras e 2 a mais por fila: última fila 40, total 390. Ano não bissexto, 10 de fevereiro numa terça: até 10 de maio são 89 dias, resto 5, domingo. Gincana de 7 equipes: cada uma disputa 6 provas, total 21."
+      ],
+      "points": []
+    },
+    {
+      "sectionId": "leitura-M10-16",
+      "title": "Pegadinhas e erros frequentes",
+      "paragraphs": [],
+      "points": [
+        "Criar regra que funciona só nos dois últimos termos.",
+        "Confundir pelo menos com exatamente; deduzir possibilidade como certeza.",
+        "Achar que resto 0 é o primeiro elemento do ciclo, e não o último.",
+        "Contar o dia de hoje como o primeiro dos N dias ou usar 30 dias para todos os meses.",
+        "Usar n em vez de n − 1 no termo geral da PA e da PG.",
+        "Somar posições da frente e do fim sem subtrair 1.",
+        "Desfazer a máquina na ordem original, em vez de começar pela última operação.",
+        "Contar o próprio número como seu primeiro antecessor."
+      ]
+    }
+  ]
+}

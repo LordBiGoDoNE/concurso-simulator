@@ -71,7 +71,7 @@ localizados ficam marcados como tal.
 | `build-and-test-quality` | #257 | #282 | #284 | 2026-11-23 | |
 | `repository-hygiene-guards` | #285 | #290 | #291 | 2026-11-23 | Job `openspec`, registro de entregas e relatório semanal; baixos na #289 |
 | `lesson-reading-outline` | #292 | #296 | #297 | 2026-12-09 | Sumário da aula que acompanha a rolagem; baixos B1, B2 e B4 no `review.md` |
-| `lesson-overview` | #298 | #305 | @ARCH@ | 2026-12-09 | Visão geral de até 15 min no início das 51 aulas; M1/M2 nas issues #304 e #303; B1 no `review.md` |
+| `lesson-overview` | #298 | #305 | #306 | 2026-12-09 | Visão geral de até 15 min no início das 51 aulas; M1/M2 nas issues #304 e #303; B1 no `review.md` |
 
 ## Registro histórico da entrega
 

@@ -46,6 +46,9 @@
      e o sumário cresce com ela. 16.25rem é o mínimo anterior (260 px): até ~1450 px nada muda.
      A linha de texto continua limitada em rem (legibilidade, não resolução). */
   main.lesson-reading { max-width: none; }
+  /* Fora do leitor (prática da aula), o texto mantém a mesma medida de leitura do artigo;
+     :where não sobrepõe limites próprios, como os 42rem do enunciado. */
+  :where(main.lesson-reading) .lesson-practice-panel-body :where(p, li, label, legend, dd) { max-width: 44rem; }
   .reader-layout { grid-template-columns: clamp(16.25rem, 22%, 24rem) minmax(0, 1fr); align-items: start; gap: 24px; }
   .reader-layout > :only-child { grid-column: 1 / -1; }
   .lesson-outline-shell { display: contents; }

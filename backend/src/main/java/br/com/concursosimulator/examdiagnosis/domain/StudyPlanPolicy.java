@@ -113,11 +113,9 @@ public final class StudyPlanPolicy {
         Objects.requireNonNull(diagnosis);
         Objects.requireNonNull(today);
         Objects.requireNonNull(examDate);
+        if (!acceptsExamDate(today, examDate)) throw new IllegalArgumentException("Data da prova fora do prazo");
+        if (!acceptsMinutesPerDay(minutesPerDay)) throw new IllegalArgumentException("Minutos por dia inválidos");
         long horizon = ChronoUnit.DAYS.between(today, examDate);
-        if (horizon < 1 || horizon > MAX_HORIZON_DAYS)
-            throw new IllegalArgumentException("Data da prova fora do prazo");
-        if (minutesPerDay < MIN_MINUTES || minutesPerDay > MAX_MINUTES || minutesPerDay % BLOCK != 0)
-            throw new IllegalArgumentException("Minutos por dia inválidos");
         if (diagnosis.examCount() < 1) throw new IllegalArgumentException("Sem provas");
         int n = (int) horizon;
         var ranked = rank(diagnosis);
@@ -173,6 +171,17 @@ public final class StudyPlanPolicy {
             days.add(new Day(date, kind, items.stream().mapToInt(Item::minutes).sum(), items));
         }
         return new Plan(POLICY, today, examDate, minutesPerDay, n, subjects, days);
+    }
+
+    /** Prova de amanhã até {@link #MAX_HORIZON_DAYS} dias depois de {@code today}. */
+    public static boolean acceptsExamDate(LocalDate today, LocalDate examDate) {
+        long horizon = ChronoUnit.DAYS.between(today, examDate);
+        return horizon >= 1 && horizon <= MAX_HORIZON_DAYS;
+    }
+
+    /** De {@link #MIN_MINUTES} a {@link #MAX_MINUTES}, em blocos de {@link #BLOCK} minutos. */
+    public static boolean acceptsMinutesPerDay(int minutesPerDay) {
+        return minutesPerDay >= MIN_MINUTES && minutesPerDay <= MAX_MINUTES && minutesPerDay % BLOCK == 0;
     }
 
     // --- prioridade e ranking ---------------------------------------------------------------

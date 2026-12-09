@@ -30,4 +30,12 @@ public record QuestionRecord(
     public NotebookStatus status() {
         return NotebookStatus.of(question.outcome(), retries);
     }
+
+    /** A mesma questão com mais uma tentativa, recém-registrada. */
+    public QuestionRecord withRetry(Retry retry) {
+        if (!retry.questionId().equals(question.id())) throw new IllegalArgumentException("Tentativa de outra questão");
+        var all = new java.util.ArrayList<>(retries);
+        all.add(retry);
+        return new QuestionRecord(examId, examTitle, answerKeySource, discipline, subject, question, all);
+    }
 }

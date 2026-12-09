@@ -85,14 +85,18 @@ def catalog_markdown(catalog) -> bytes:
 
 
 def skill_files(skill: Path = SKILL):
-    """Arquivos da skill em ordem fixa, ignorando caches."""
+    """Arquivos da skill ignorando caches, ordenados pelo caminho relativo POSIX (ordem por código).
+
+    Não ordenar objetos ``Path``: no Windows a comparação ignora maiúsculas e no Linux não, e o
+    zip gerado em um sistema divergiria do reconstruído no outro.
+    """
     files = []
-    for path in sorted(skill.rglob("*")):
+    for path in skill.rglob("*"):
         relative = path.relative_to(skill).as_posix()
         if path.is_dir() or "__pycache__" in relative.split("/") or relative.endswith(".pyc"):
             continue
         files.append((relative, path.read_bytes()))
-    return files
+    return sorted(files, key=lambda item: item[0])
 
 
 def build_zip(files) -> bytes:

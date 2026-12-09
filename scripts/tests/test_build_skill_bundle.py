@@ -51,6 +51,19 @@ class BuildSkillBundleTests(unittest.TestCase):
         self.assertIn("taken-exam-extraction/SKILL.md", entries)
         self.assertEqual(bundle.build_zip(bundle.skill_files()), data)
 
+    def test_zip_entries_follow_code_point_order_on_any_os(self):
+        with zipfile.ZipFile(bundle.BUNDLE) as archive:
+            names = archive.namelist()
+        self.assertEqual(names, sorted(names), "entradas do zip fora da ordem por código")
+        self.assertLess(names.index(f"{bundle.ZIP_ROOT}/SKILL.md"), names.index(f"{bundle.ZIP_ROOT}/examples/exam.json"))
+        with tempfile.TemporaryDirectory() as temporary:
+            skill = Path(temporary)
+            for name in ("b.md", "A.md", "a/z.md", "Z.md", "B/c.md"):
+                (skill / name).parent.mkdir(parents=True, exist_ok=True)
+                (skill / name).write_bytes(name.encode())
+            self.assertEqual([name for name, _ in bundle.skill_files(skill)],
+                             ["A.md", "B/c.md", "Z.md", "a/z.md", "b.md"])
+
     def test_check_detects_divergence_and_rebuild_fixes_it(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -59,17 +59,17 @@ regras.
 | `exam.key` | sim | `^[a-z0-9][a-z0-9-]{0,63}$`; identifica a prova na conta |
 | `exam.title`, `contest`, `board`, `role` | sim | texto de 1 a 200 caracteres |
 | `exam.year` | sim | inteiro de 1900 a 2100 |
-| `exam.appliedOn` | não | data `AAAA-MM-DD` |
+| `exam.appliedOn` | não | data `AAAA-MM-DD` existente no calendário (`2026-02-30` é recusado) |
 | `exam.canonicalRoleId` | não | cargo de `catalog.md`; usado no simulado de reforço |
 | `exam.answerKeySource` | sim | `OFFICIAL_FINAL`, `OFFICIAL_PRELIMINARY` ou `UNOFFICIAL` |
-| `exam.answerKeyNote` | não | até 2.000 caracteres |
+| `exam.answerKeyNote` | não | 1 a 2.000 caracteres |
 | `disciplines[]` | sim | 1 a 20; `key` única, `name` 1–200, `canonicalDisciplineId` opcional |
 | `subjects[]` | sim | 1 a 200; `key` única, `disciplineKey` declarada, `name` 1–200, `canonicalTopicId` opcional |
 | `questions[]` | sim | 1 a 200 |
 | `questions[].number` | sim | 1 a 999, sem repetição |
 | `questions[].subjectKey` | sim | assunto declarado |
 | `questions[].theme` | não | 1 a 200 caracteres |
-| `questions[].page` | não | 1 a 9.999 |
+| `questions[].page` | não | inteiro de 1 a 9.999 |
 | `questions[].statement` | sim | bloco, texto até 20.000 |
 | `questions[].alternatives[]` | sim | 2 a 10; `letter` `^[A-Z]$` única; texto até 10.000 |
 | `questions[].answer` | sim | `{"letter": "X"}` (letra das alternativas) ou `{"voided": true}` |
@@ -98,8 +98,11 @@ houver imagem) e `images` (0 a 8 referências `{ "sha256", "description" }`, sem
 
 - **JSON:** UTF-8 sem BOM; sem campos extras nem duplicados; sem `null` (omita o campo
   opcional); profundidade até 32; arquivo até 12 MiB.
-- **Textos:** sem HTML ou outra marcação; sem caracteres de controle além de `\n` e `\t`
-  (não use `\r`). Limites contados em unidades UTF-16.
+- **Textos:** sem HTML ou outra marcação. Sem caracteres de controle: U+0000–U+001F e
+  U+007F–U+009F (C0, DEL e C1) são recusados, exceto `\n` (U+000A) e `\t` (U+0009); logo
+  `\r` é recusado, inclusive em quebras `\r\n` (use só `\n`). Limites contados em unidades
+  UTF-16 (um emoji fora do plano básico conta 2). Campo de texto opcional, se presente,
+  não pode ser vazio: omita-o.
 - **Catálogo:** toda disciplina tem assunto e todo assunto tem questão. Se o assunto tem
   `canonicalTopicId`, a disciplina dona precisa ter o `canonicalDisciplineId` desse tópico.
 - **Imagens:** só PNG e JPEG (conferidos pelos primeiros bytes); até 1 MiB cada e 8 MiB no
@@ -122,3 +125,17 @@ O digest é o SHA-256 do **JSON canônico** do pacote validado: chaves ordenadas
 sem espaços, UTF-8 sem escapar caracteres não ASCII, e cada imagem representada só por
 `mediaType` e `sha256`. Os vetores de referência estão em
 `taken-exam-digest-vectors.json`.
+
+**Escape de strings no JSON canônico.** Como o pacote validado não tem outros caracteres
+de controle, só quatro caracteres são escapados:
+
+| Caractere | Escrito como |
+| --- | --- |
+| `"` | `\"` |
+| `\` | `\\` |
+| quebra de linha (U+000A) | `\n` |
+| tabulação (U+0009) | `\t` |
+
+Todo o resto sai literal, em UTF-8: acentos, emoji (sem pares `\uXXXX`), U+2028 e U+2029,
+e `/` (nunca `\/`). Inteiros saem sem zeros à esquerda nem expoente. O vetor
+`minimo-com-escapes` cobre aspas, barra invertida, `\n`, `\t`, acentos, emoji, U+2028 e `/`.

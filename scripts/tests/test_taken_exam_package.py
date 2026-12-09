@@ -69,6 +69,16 @@ class TakenExamPackageTests(unittest.TestCase):
         example = next(v for v in vectors["vectors"] if v["name"] == "exemplo-da-skill")
         self.assertEqual(example["package"], load(EXAMPLE))
 
+    def test_escape_vector_covers_every_canonical_string_rule(self):
+        vectors = json.loads(VECTORS.read_text(encoding="utf-8"))
+        canonical = next(v for v in vectors["vectors"] if v["name"] == "minimo-com-escapes")["canonical"]
+        for escaped in ('\\"', "\\\\", "\\n", "\\t"):
+            self.assertIn(escaped, canonical)
+        for literal in ("ç", "ã", "\U0001F4D8", "\u2028", "taken-exam-package/v1"):
+            self.assertIn(literal, canonical)
+        self.assertNotIn("\\u", canonical)
+        self.assertNotIn("\\/", canonical)
+
     def test_digest_ignores_formatting_and_image_bytes_encoding_but_not_content(self):
         package = load(EXAMPLE)
         reordered = json.loads(json.dumps(package, sort_keys=True))
@@ -122,6 +132,31 @@ class TakenExamPackageTests(unittest.TestCase):
         self.assertIn("bloco sem texto", mutate(lambda p: p["questions"][0]["statement"].update(text=" ")))
         self.assertIn("quantidade fora", mutate(lambda p: p["questions"][0].update(
             alternatives=p["questions"][0]["alternatives"][:1])))
+
+    def test_count_limits(self):
+        base = load(EXAMPLE)
+        template = next(q for q in base["questions"] if q["subjectKey"] == "crase")
+
+        def with_questions(total):
+            package = copy.deepcopy(base)
+            extra = []
+            for number in range(len(package["questions"]) + 1, total + 1):
+                question = copy.deepcopy(template)
+                question["number"] = 100 + number
+                extra.append(question)
+            package["questions"] += extra
+            return package
+
+        tep.validate(with_questions(tep.MAX_QUESTIONS))
+        self.assertIn("$.questions: quantidade fora de 1–200", self.problems(with_questions(tep.MAX_QUESTIONS + 1)))
+
+        package = copy.deepcopy(base)
+        for seed in range(tep.MAX_IMAGES + 1 - len(package["images"])):
+            data = png(seed + 1) + seed.to_bytes(2, "big")
+            package["images"].append({"sha256": hashlib.sha256(data).hexdigest(), "mediaType": "image/png",
+                                      "base64": base64.b64encode(data).decode()})
+        self.assertEqual(len(package["images"]), 121)
+        self.assertIn("$.images: quantidade fora de 0–120", self.problems(package))
 
     def test_catalog_rules(self):
         base = load(EXAMPLE)

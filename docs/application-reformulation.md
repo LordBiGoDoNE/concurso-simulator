@@ -70,7 +70,7 @@ localizados ficam marcados como tal.
 | `backend-http-boundaries` | #261 | #281 | #283 | 2026-11-23 | |
 | `build-and-test-quality` | #257 | #282 | #284 | 2026-11-23 | |
 | `repository-hygiene-guards` | #285 | #290 | #291 | 2026-11-23 | Job `openspec`, registro de entregas e relatório semanal; baixos na #289 |
-| `lesson-reading-outline` | #292 | #296 | ARCHIVE_PR | 2026-12-09 | Sumário da aula que acompanha a rolagem; baixos B1, B2 e B4 no `review.md` |
+| `lesson-reading-outline` | #292 | #296 | #297 | 2026-12-09 | Sumário da aula que acompanha a rolagem; baixos B1, B2 e B4 no `review.md` |
 
 ## Registro histórico da entrega
 

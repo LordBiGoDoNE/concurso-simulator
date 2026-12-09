@@ -268,7 +268,12 @@ const assets = import.meta.glob<string>('./lesson-documents/[A-Z][0-9][0-9].json
 export async function loadNativeLesson(topicId: string, signal: AbortSignal): Promise<NativeLessonDocument> {
   const url = assets['./lesson-documents/' + topicId + '.json'];
   if (!url) throw new Error('Aula desconhecida');
+  return parseNativeLesson(await fetchLessonAsset(url, signal), topicId);
+}
+
+/** Lê um JSON estático do próprio bundle das aulas (sem credenciais nem referrer). */
+export async function fetchLessonAsset(url: string, signal: AbortSignal): Promise<unknown> {
   const response = await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (!response.ok) throw new Error('Aula indisponível');
-  return parseNativeLesson(await response.json(), topicId);
+  return (await response.json()) as unknown;
 }

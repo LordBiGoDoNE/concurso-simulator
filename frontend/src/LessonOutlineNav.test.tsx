@@ -51,9 +51,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// Serve as aulas pelo endereço; a visão geral (lesson-overview) fica indisponível aqui.
 function serve(...ids: string[]) {
-  const fetchMock = vi.fn();
-  for (const id of ids) fetchMock.mockResolvedValueOnce({ ok: true, json: async () => documentFor(id) });
+  const fetchMock = vi.fn((url: string) => {
+    const id = ids.find((item) => url.includes('lesson-documents/' + item));
+    if (!id || url.includes('lesson-summaries')) return Promise.resolve({ ok: false, json: async () => null });
+    return Promise.resolve({ ok: true, json: async () => documentFor(id) });
+  });
   vi.stubGlobal('fetch', fetchMock);
 }
 
@@ -120,7 +124,10 @@ it('trocar de aula recomeça na primeira seção e nada de leitura é gravado', 
   await screen.findByRole('article', { name: 'Conteúdo da aula: Pontuação' });
   expect(marked()).toEqual([lessonOutline(documentFor('P04')).sections[0].title]);
   expect(setItem).not.toHaveBeenCalled();
-  expect(fetch).toHaveBeenCalledTimes(2);
+  // Só os arquivos estáticos das aulas (e da visão geral); nenhuma chamada à API.
+  const urls = vi.mocked(fetch).mock.calls.map(([url]) => String(url));
+  expect(urls.filter((url) => url.includes('lesson-documents/'))).toHaveLength(2);
+  expect(urls.every((url) => /lesson-(documents|summaries)\//.test(url))).toBe(true);
 });
 
 it('botão das telas estreitas mostra a seção atual e controla o painel', async () => {

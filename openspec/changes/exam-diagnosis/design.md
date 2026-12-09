@@ -1,0 +1,448 @@
+# Design
+
+## Contexto
+
+O que o app já tem e que esta change usa:
+
+- **Catálogo:** fixo no código e no banco. Os enums `Discipline`, `Topic` (51 assuntos)
+  e `TargetRole` ficam em `questionbank.domain`, e as tabelas `qb_discipline`,
+  `qb_topic` e `qb_role` vêm da V4. Tudo está preso a `limeira-01-2026`
+  (`docs/question-bank-catalog.md`).
+- **Importação administrativa (`AdministrativePackageReader`,
+  `ImportRequestBodyAdvice`):** é o modelo para JSON estrito, Base64 canônico, SHA-256
+  e limites. Os blobs dela (`qb_import_blob`) são globais e imutáveis, por isso **não**
+  servem para dados privados que podem ser excluídos.
+- **Desempenho por assunto (`subjectreview/domain/ReviewSummary`):** define a
+  ordenação de prioridade (proporção de erros desc, quantidade desc, ID asc).
+- **Identidade:** `UserPrincipal(UUID)`. As rotas são declaradas por funcionalidade
+  em `*Routes` (`ApiRoute.Access`). O visitante não tem `app_user`.
+- **Imagens:** o app não exibe imagens de questão hoje; `AttemptText.tsx` mostra só a
+  descrição.
+- **Limites de corpo:** o nginx local e o da VPS aceitam 1 MiB em `/api`.
+
+## D1. Privacidade e direito autoral
+
+As provas reais da banca são guardadas **apenas** para o dono, que as importou para
+estudo próprio.
+
+- O texto da questão nunca vai para o acervo (`qb_*`), para outra conta, para a API
+  pública, para o Pages nem para logs.
+- **Proteção estrutural:** a regra ArchUnit `noModuleDependsOnExamDiagnosis` impede
+  que outro módulo leia o novo módulo. O núcleo do módulo só pode depender de
+  `java..`, do próprio módulo e de `questionbank.domain` (os enums do catálogo, só
+  leitura).
+- **Respostas HTTP:** `no-store` em todas. Recurso de outro dono responde 404,
+  indistinguível de inexistente.
+- **Dados reais fora do Git:** o repositório só versiona exemplos sintéticos. A pasta
+  local `provas-privadas/` fica no `.gitignore`.
+- **Retenção:** a exclusão apaga do banco. Backups locais e da VPS mantêm cópias até
+  a rotação, e isso fica documentado em `docs/exam-diagnosis.md`.
+
+## D2. Identidade: somente conta
+
+Todas as rotas usam `ACCOUNT_PRINCIPAL` na cadeia `SESSION`, com CSRF em POST e
+DELETE.
+
+- **Visitante e sessão expirada:** recebem 401 antes do controller. Conta inativa
+  também recebe 401, pelo `ActiveAccountFilter`. ADM com troca de senha pendente
+  recebe 403 `PASSWORD_CHANGE_REQUIRED`.
+- **Conta inativa na transação:** um trigger próprio, `ed_active_account_guard()`,
+  recusa gravação por conta inativa durante a transação. A função da V13 não muda.
+- **Vínculo Google do ADM:** `JpaAdministrativeAccounts.hasHistory` passa a
+  considerar `ed_exam`. Assim, o vínculo Google do ADM com provas importadas retorna
+  `LOCAL_ACCOUNT_HAS_HISTORY`, em vez de deixar as provas num UUID inativo.
+- **Na VPS:** o uso real depende do login Google funcionando (smoke da #221), que fica
+  fora desta change. Localmente, o teste usa o login do ADM.
+
+## D3. Formato `taken-exam-package/v1`
+
+```json
+{ "format": "taken-exam-package/v1",
+  "exam": { "key": "limeira-01-2026-secretario-de-escola", "title": "…", "contest": "…",
+            "board": "…", "year": 2026, "role": "Secretário de Escola",
+            "appliedOn": "2026-11-29", "canonicalRoleId": "secretario-de-escola",
+            "answerKeySource": "UNOFFICIAL", "answerKeyNote": "…" },
+  "disciplines": [{ "key": "portugues", "name": "Língua Portuguesa",
+                    "canonicalDisciplineId": "portugues" }],
+  "subjects": [{ "key": "concordancia", "disciplineKey": "portugues",
+                 "name": "Concordância", "canonicalTopicId": "P07" }],
+  "questions": [{ "number": 1, "subjectKey": "concordancia", "theme": "…", "page": 2,
+     "statement": { "text": "…", "images": [{ "sha256": "…", "description": "…" }] },
+     "alternatives": [{ "letter": "A", "text": "…", "images": [] }],
+     "answer": { "letter": "C" },
+     "marked": ["B"], "declaredOutcome": "WRONG",
+     "resolution": { "text": "…", "images": [] } }],
+  "images": [{ "sha256": "…", "mediaType": "image/jpeg", "base64": "…" }] }
+```
+
+**Campos**
+
+- **`answer`:** `{ "letter": "X" }` ou `{ "voided": true }`, para questão anulada
+  pela banca.
+- **`marked`:** lista de 0 a n letras. Dupla marcação são duas letras.
+- **`declaredOutcome`:** opcional. Se presente, precisa coincidir com o resultado
+  calculado (D5). Serve como conferência da extração.
+- **Opcionais:** `canonicalRoleId`, `canonicalDisciplineId`, `canonicalTopicId`,
+  `appliedOn`, `answerKeyNote`, `theme`, `page` e `resolution`.
+
+**Validações** (servidor; o script espelha as mesmas)
+
+- **JSON:**
+  - UTF-8 estrito, sem campos extras ou duplicados;
+  - profundidade até 32;
+  - corpo até 12 MiB;
+  - `format` exato.
+- **Catálogo:**
+  - de 1 a 20 disciplinas e de 1 a 200 assuntos;
+  - chaves `^[a-z0-9][a-z0-9-]{0,63}$`, únicas, todas usadas;
+  - os canônicos precisam existir (`Discipline`, `Topic`, `TargetRole`);
+  - o tópico canônico precisa pertencer à disciplina canônica da disciplina dona.
+- **Questões:**
+  - de 1 a 200, com `number` entre 1 e 999, sem repetição;
+  - de 2 a 10 alternativas, com letras `^[A-Z]$` únicas;
+  - gabarito e marcações entre as letras das alternativas.
+- **Textos:**
+  - enunciado e resolução até 20.000 caracteres;
+  - alternativa até 10.000 caracteres;
+  - nomes e títulos até 200 caracteres;
+  - sem marcação (`QuestionTextSafety.looksLikeMarkup`);
+  - sem caracteres de controle, exceto `\n` e `\t`;
+  - cada bloco precisa ter texto não vazio ou pelo menos uma imagem.
+- **Imagens:**
+  - até 120 por pacote, 1 MiB cada e 8 MiB no total; até 8 por bloco;
+  - somente PNG/JPEG, conferidos por magic bytes;
+  - Base64 canônico, ou seja, decodificar e recodificar dá o mesmo texto;
+  - o SHA-256 confere;
+  - toda imagem é referenciada e toda referência existe;
+  - `description` obrigatória, com 1 a 2.000 caracteres.
+- **Cota:** até 30 provas por conta (409 `EXAM_QUOTA_EXCEEDED`).
+
+**Digest:** SHA-256 do JSON canônico do pacote validado.
+
+- Chaves ordenadas, sem espaços, UTF-8.
+- Cada imagem é representada só pelo `sha256` e pelo `mediaType`.
+- Vetores compartilhados entre Java e Python ficam em
+  `docs/examples/taken-exam-digest-vectors.json`.
+
+## D4. Catálogo próprio das provas
+
+O catálogo fica em `ed_discipline` e `ed_subject`, por conta.
+
+- **`CatalogMerge`** (Domain Service) compara o catálogo atual do dono com o
+  declarado:
+  - chave existente com nome, disciplina e canônicos idênticos é reaproveitada;
+  - qualquer diferença gera 409 `CATALOG_CONFLICT` com até 20 chaves;
+  - as chaves novas são criadas.
+- **Integridade no banco:** FKs garantem que o tópico canônico existe em `qb_topic`
+  com a disciplina canônica da disciplina dona. Os enums e as tabelas `qb_*` não
+  mudam.
+- **Exclusão:** ao excluir uma prova, as entradas do catálogo que nenhuma outra prova
+  usa também são removidas.
+
+## D5. Resultado da questão e caderno de erros
+
+`QuestionOutcome.of(answerKey, marked)` é calculado no domínio:
+
+| Gabarito | Marcação | Resultado |
+| --- | --- | --- |
+| anulada | qualquer | `VOIDED_BY_BOARD` |
+| letra | nenhuma | `BLANK` |
+| letra | duas ou mais | `ANNULLED_MULTIPLE_MARK` (`markedIncludesKey` informado) |
+| letra | uma, igual | `CORRECT` |
+| letra | uma, diferente | `WRONG` |
+
+- **Banco:** um CHECK em `ed_question` repete essa tabela.
+- **Caderno:** entram `WRONG`, `BLANK` e `ANNULLED_MULTIPLE_MARK`. `VOIDED_BY_BOARD`
+  fica fora do caderno e do denominador da porcentagem.
+- **`Retry`:** só inserção, criado por `ExamQuestion.retry(letter, …)`.
+  - Recusa questão anulada pela banca e letra fora das alternativas.
+  - É idempotente por `(dono, operationId)`. O mesmo `operationId` com outra letra
+    retorna 409.
+  - Novas tentativas também são aceitas em questões fora do caderno, mas não mudam o
+    resultado da prova.
+- **`NotebookStatus`:** `PENDING` enquanto não houver retry correto; `RESOLVED`
+  depois do primeiro acerto; `NOT_IN_NOTEBOOK` para as demais.
+- **Gabarito e resolução:** omitidos no JSON enquanto a questão está `PENDING`. Só
+  vêm na resposta do retry ou depois de resolvida. As questões fora do caderno os
+  mostram desde o início.
+
+## D6. Diagnóstico
+
+`ExamDiagnosis.calculate` calcula:
+
+- totais por resultado, por disciplina e por assunto, numa prova ou consolidado;
+- percentual sobre as questões não anuladas pela banca.
+
+**Prioridade:** a ordenação de `ReviewSummary` (proporção de erros desc, quantidade
+desc, chave asc), aplicada a erros + brancos + duplas marcações. A UI não afirma
+domínio nem previsão de aprovação.
+
+**Selos:** a origem do gabarito aparece sempre. `UNOFFICIAL` mostra "gabarito não
+oficial: confira com o gabarito da banca".
+
+## D7. Política `exam-study-plan/v1`
+
+Política pura, com aritmética inteira e racional, e determinística.
+
+**Entradas**
+
+- `today`: `clock.instant()` no fuso `America/Sao_Paulo`.
+- `examDate`: de 1 a 180 dias depois de `today`.
+- `minutesPerDay`: de 30 a 720, múltiplo de 15.
+- Evidência por assunto, somando todas as provas da conta:
+  - `q`: questões não anuladas pela banca;
+  - `m`: erros + brancos + duplas marcações;
+  - `p`: pendentes no caderno;
+  - `r`: número de provas em que o assunto aparece;
+  - `E`: total de provas.
+
+**Prioridade**
+
+```
+missRate  = (2p + (m − p) + 1) / (2(q + 2))
+frequency = q / E
+presence  = (r + 1) / (E + 1)
+priority  = frequency × missRate × presence
+```
+
+- A prioridade é comparada por multiplicação cruzada, sem ponto flutuante.
+- Desempate, em ordem: `p` desc, `m` desc, `r` desc, assunto com canônico primeiro,
+  `disciplineKey` asc, `subjectKey` asc.
+- Um assunto é **FOCO** quando `m > 0`; com `m = 0`, é **MANUTENÇÃO**.
+
+**Calendário** (N = dias de estudo de `today` até a véspera; o dia da prova fica fora)
+
+| N | Dias finais |
+| --- | --- |
+| 1 | `LIGHT_REVIEW` |
+| 2 | `MOCK_EXAM`, `LIGHT_REVIEW` |
+| 3–13 | `MOCK_EXAM` (N−1), `LIGHT_REVIEW` (N) |
+| ≥ 14 | `MOCK_EXAM` (N−2), `MOCK_REVIEW` (N−1), `LIGHT_REVIEW` (N); também `MOCK_EXAM` a cada 7º dia da fase principal |
+
+- **`LIGHT_REVIEW`:** até 60 minutos, só os 5 primeiros assuntos, sem questão nova.
+- **`MOCK_EXAM`:** até 180 minutos.
+  - `questionCount = clamp(⌊minutos/3⌋, 10, 40)`.
+  - `topicIds` são os canônicos dos até 8 primeiros assuntos de FOCO.
+  - `roleId` é o `canonicalRoleId` da prova mais recente que tiver um; se nenhuma
+    tiver, a pessoa escolhe o cargo no composer.
+  - O tempo que sobrar no dia vai para `NOTEBOOK`.
+
+**Distribuição**
+
+- `T` é o total de minutos dos dias da fase principal.
+- `K = min(|FOCO|, max(1, ⌊T/60⌋))` assuntos recebem tempo.
+- O tempo é proporcional à prioridade, em blocos de 15 minutos, pelo maior resto.
+- Cada assunto tem no mínimo 60 minutos e no máximo 35% de `T`. O teto é dispensado
+  quando K = 1. O excedente é redistribuído de forma determinística.
+- Sem FOCO, os assuntos de MANUTENÇÃO entram em rodízio de prática.
+
+**Sessões** (no máximo 60 minutos cada)
+
+- **Prazo ≥ 14 dias:** começa com `LESSON` de 45 minutos quando há canônico. Depois
+  vem `NOTEBOOK` enquanto houver pendentes (6 min por pendente, arredondado para 15).
+  O resto é `PRACTICE`.
+- **Prazo menor:** `NOTEBOOK` primeiro, depois `PRACTICE`. `LESSON` só entra se
+  `missRate ≥ 0,6`.
+- **Assunto sem canônico:** recebe `NOTEBOOK` e `STUDY` (sem link). Nunca recebe
+  `LESSON`, `PRACTICE` nem entra no simulado.
+
+**Preenchimento dos dias**
+
+- Round-robin ponderado suave, com peso igual aos minutos alocados e desempate pelo
+  ranking.
+- Cada assunto aparece no máximo 2 vezes por dia, a menos que só reste ele.
+- Uma sessão que não cabe no dia é dividida em blocos de 15 minutos.
+- Nenhum dia passa de `minutesPerDay`.
+
+**Saída**
+
+```
+{ policy, today, examDate, minutesPerDay, horizon,
+  subjects[{ rank, key, name, disciplineKey, canonicalTopicId?, q, m, p, r, priority, class, minutes }],
+  days[{ date, kind, minutes, items[{ activity, subjectKey?, canonicalTopicId?, minutes,
+                                      mock?{ roleId?, topicIds[], questionCount } }] }] }
+```
+
+- `priority` é exibido como decimal com 3 casas.
+- Sem nenhuma prova importada, a resposta é 409 `NO_EXAM_DATA`.
+- Nada é gravado.
+
+## D8. Persistência (`V18__exam_diagnosis.sql`)
+
+A migração é aditiva.
+
+**Tabelas**
+
+- **`ed_discipline` e `ed_subject`:** chave `(owner_id, key)`, com FK para `app_user`
+  e para `qb_discipline` e `qb_topic`. FK composta garante que o canônico do assunto
+  pertence à disciplina dona.
+- **`ed_exam`:** metadados, digest, `exam_key` e `question_count`. Constraints
+  `ed_exam_owner_digest_key` e `ed_exam_owner_key_key`.
+- **`ed_question`:**
+  - colunas `number`, `subject_key`, `answer_key`, `marked`, `outcome`;
+  - `in_notebook` é uma coluna gerada;
+  - `payload` JSONB com enunciado, alternativas, tema, página, resolução e
+    referências de imagem;
+  - CHECK de D5;
+  - FK `(exam_id, owner_id)` com `ON DELETE CASCADE`.
+- **`ed_image`:** `(exam_id, sha256)`, mídia PNG/JPEG, `bytea` de até 1 MiB,
+  `ON DELETE CASCADE`. A deduplicação vale só dentro da prova.
+- **`ed_question_image`:** liga a questão às imagens.
+- **`ed_retry`:** `owner_id`, `question_id`, `operation_id`, `chosen`, `correct`,
+  `answered_at`, com unicidade de `(owner_id, operation_id)` e
+  `ON DELETE CASCADE`.
+
+**Triggers**
+
+- Imutabilidade em UPDATE nas tabelas `ed_*`. DELETE só ocorre por cascata a partir
+  de `ed_exam`, mais a limpeza do catálogo órfão.
+- `ed_retry_consistent`: `correct = (chosen = answer_key)`; a questão não está
+  anulada pela banca; `chosen` está entre as alternativas.
+- `ed_active_account_guard()`: em BEFORE INSERT de `ed_exam`, `ed_discipline`,
+  `ed_subject` e `ed_retry`.
+
+**Acesso e concorrência**
+
+- O acesso fica em `JpaTakenExamStore` e `JpaExamQuestionStore`, com `EntityManager`
+  e SQL nativo para `bytea`/`jsonb`, como em `JpaQuestionStore`.
+- Corrida na importação: são traduzidas **apenas** as violações de
+  `ed_exam_owner_digest_key` e `ed_exam_owner_key_key`. O UseCase relê numa nova
+  transação depois do rollback (ADR 0001). As demais falhas de integridade são 500.
+- Os scripts `local_app_data.py` e `vps_production_data.py` passam a conhecer o
+  schema 18.
+
+## D9. HTTP
+
+Área `examdiagnosis.private`:
+
+- cadeia `SESSION`, `jsonFailures=true`, CORS com credenciais em GET/POST/DELETE;
+- acesso `ACCOUNT_PRINCIPAL`;
+- `no-store` em todas as respostas.
+
+| Rota | Sucesso | Erros específicos |
+| --- | --- | --- |
+| `POST /api/v1/me/taken-exams` | 201 `TakenExamSummary`; 200 com `replayed: true` | 400 `INVALID_PACKAGE{reason}`, 409 `EXAM_ALREADY_IMPORTED` / `CATALOG_CONFLICT` / `EXAM_QUOTA_EXCEEDED`, 413 `REQUEST_TOO_LARGE`, 415, 429 `IMPORT_BUSY` |
+| `GET /api/v1/me/taken-exams` | 200 `TakenExamList` | — |
+| `GET /api/v1/me/taken-exams/{id}` | 200 `TakenExamDiagnosis` | 404 |
+| `DELETE /api/v1/me/taken-exams/{id}` | 204 | 404 |
+| `GET /api/v1/me/exam-questions` | 200 `ExamQuestionPage` (filtros `examId`, `disciplineKey`, `subjectKey`, `topicId`, `outcome`, `notebook`, `page`, `size ≤ 50`) | 400 |
+| `GET /api/v1/me/exam-questions/{qid}` | 200 `ExamQuestionView` | 404 |
+| `GET /api/v1/me/exam-questions/{qid}/images/{sha256}` | 200 `ImageContent{mediaType, sha256, description, base64}` | 404 |
+| `POST /api/v1/me/exam-questions/{qid}/retries` | 201 `RetryOutcome`; 200 em replay | 400, 404, 409 `CONFLICT` |
+| `GET /api/v1/me/exam-diagnosis` | 200 `ExamDiagnosisOverview` | — |
+| `GET /api/v1/me/exam-study-plan?examDate&minutesPerDay` | 200 `StudyPlan` | 400, 409 `NO_EXAM_DATA` |
+
+**Imagens:** a rota devolve JSON com Base64, não bytes. Isso preserva a regra
+ArchUnit de DTO record e o contrato de erro JSON, e evita content sniffing. O
+frontend cria um `Blob` e revoga a URL ao desmontar.
+
+**Limites da importação:** um filtro restrito à rota de importação, depois da
+segurança (401/403 vêm antes de 413), responde:
+
+- 415 quando o tipo não é `application/json; charset=utf-8` ou há `Content-Encoding`
+  comprimido;
+- 413 acima de 12 MiB, inclusive sem `Content-Length`;
+- 429 acima de 2 importações simultâneas por instância.
+
+O body advice repete o modelo de `ImportRequestBodyAdvice`. O nginx local e o da VPS
+ganham `client_max_body_size 13m` **só** nessa rota.
+
+**Contratos:** `backend/openapi.yaml` com schemas fechados; a fábrica `ApiRoute.delete`;
+`route-matrix.tsv` regenerado com justificativa; `ArchitectureTests`
+(`examDiagnosisCoreConsumesOnlyQuestionCatalog`, `noModuleDependsOnExamDiagnosis` e
+records web sem tipos do núcleo).
+
+## D10. Frontend: área "Minhas provas" (`#/provas`)
+
+- **Navegação:** `study-navigation.ts` ganha a área `exams: 'provas'`, com os
+  parâmetros validados `secao` (`questoes`, `refazer` ou `plano`) e `prova` (UUID).
+  `App.tsx` acrescenta o item "Minhas provas".
+- **Visitante:** vê a explicação e o botão de entrar.
+- **Identidade:** a área é montada com `key` igual à identidade e não grava nada em
+  storage. Diante de 401, 403 ou 404, limpa os dados privados da tela.
+- **Componentes:**
+  - `exam-diagnosis-api.ts`: validadores com `contract.ts`; transporte só por
+    `http-client.ts`; CSRF como em `attempt-api.ts`.
+  - `ExamWorkspace`: abas Provas, Questões de provas, Refazer erradas e Plano.
+  - `ExamImport`:
+    - `<input type="file" accept="application/json">` com `FileReader`;
+    - recusa no cliente acima de 12 MiB;
+    - resumo local (concurso, cargo, questões, imagens) e confirmação antes do envio.
+  - `TakenExamList` e `ExamDiagnosisView`: visual de `SubjectReviewSummary.tsx`, com
+    selo da origem do gabarito e exclusão com confirmação.
+  - `ExamQuestionList`, `ExamQuestionCard` e `ExamImage`: Blob URL com
+    `alt = description`.
+  - `ExamRetry`:
+    - percorre as pendentes;
+    - usa a marcação de alternativas de `AttemptPractice.tsx`;
+    - `operationId` vem de `crypto.randomUUID()` e é reaproveitado ao repetir;
+    - o gabarito só aparece depois da resposta.
+  - `StudyPlanView`: data da prova e horas por dia; lista por dia.
+- **Links do plano:**
+  - aula: `updateRoute({ area: 'lessons', topicId })`, só se a aula existir;
+  - prática: `shortcuts.practice(topicId)`, que já existe;
+  - simulado de reforço: preenchimento com vários assuntos em `AttemptComposer.tsx` e
+    `AttemptWorkspace.tsx`. Hoje `directed-practice.ts` aceita um só.
+
+## D11. Ferramentas de extração
+
+- **`scripts/taken_exam_package.py`:** só biblioteca padrão, executado com `python -I`.
+  - `build <pasta> --out <arquivo>`: lê `exam.json` com caminhos relativos de imagem,
+    embute em Base64, troca o caminho pelo sha256 e valida.
+  - `validate <arquivo>`: mostra um resumo (questões, acertos por disciplina,
+    imagens, tamanho, digest).
+- **Testes:** em `scripts/tests/test_taken_exam_package.py`, com fixture sintética. O
+  job `scripts-tests` já os executa.
+- **`docs/taken-exam-extraction.md`:** roteiro e prompt para o Claude Code extrair de
+  PDF ou fotos:
+  - transcrição fiel;
+  - mapa para P01–S11;
+  - recorte das imagens com descrição acessível;
+  - leitura das marcações (dupla marcação = duas letras);
+  - origem do gabarito;
+  - checklist de conferência humana antes de importar.
+- **Exemplos:** só sintéticos (`docs/examples/taken-exam-package.json` e os vetores
+  de digest).
+
+## D12. Testes
+
+- **Domínio puro:**
+  - todas as combinações de resultado;
+  - `CatalogMerge`;
+  - invariantes de `TakenExam`;
+  - `Retry`;
+  - `ExamDiagnosis`.
+- **`StudyPlanPolicy`:**
+  - saídas de referência (golden);
+  - determinismo;
+  - soma de minutos por dia ≤ limite;
+  - dias finais para N = 1, 2, 3, 13, 14 e 180;
+  - nenhuma `LESSON` ou `PRACTICE` sem canônico;
+  - desempates, mínimo e teto.
+- **PostgreSQL isolado:**
+  - constraints e CHECK de resultado;
+  - FK de canônico divergente;
+  - triggers (imutabilidade, retry, conta inativa);
+  - cascata e limpeza do catálogo;
+  - compatibilidade com dados da V17;
+  - corrida no mesmo digest.
+- **HTTP real:**
+  - visitante 401; sessão expirada 401; conta inativa 401;
+  - CSRF ausente ou inválido 403; troca de senha pendente 403;
+  - outro dono 404, sem efeito;
+  - 413, 415, 429; campo extra ou duplicado 400;
+  - schemas conforme o `openapi.yaml`; `no-store`;
+  - gabarito ausente em pendente;
+  - replay e conflito de `operationId`;
+  - acervo público e pool de simulado inalterados.
+- **Vitest:**
+  - validadores da API;
+  - importação (arquivo grande, inválido e sucesso);
+  - rota `#/provas`;
+  - limpeza ao trocar de identidade;
+  - gabarito oculto até responder;
+  - Blob URL revogada;
+  - links condicionais do plano.
+- **Playwright real (`e2e/exam-diagnosis.real.spec.ts`):** importar → diagnóstico →
+  refazer → resolver → plano → prática; segunda conta não vê a prova; 360 px. Um
+  passo no CI roda esse teste.

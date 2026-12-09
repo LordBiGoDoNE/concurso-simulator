@@ -4,7 +4,7 @@ const catalog: { topics: { id: string; title: string }[] } = JSON.parse(
   readFileSync('src/lesson-catalog.json', 'utf8'),
 );
 
-for (const width of [390, 1440])
+for (const width of [360, 390, 1440])
   test(`51 aulas nativas completas e responsivas sem API em ${width}px`, async ({ page }, info) => {
     test.setTimeout(90000);
     const errors: string[] = [],
@@ -30,13 +30,21 @@ for (const width of [390, 1440])
       await expect(page.locator('details.lesson-practice-panel')).not.toHaveAttribute('open');
       const geometry = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth > innerWidth,
-        reader: document.querySelector('.reader-layout')!.getBoundingClientRect().width,
-        content: document.querySelector('.native-lesson')!.getBoundingClientRect().width,
+        reader: document.querySelector('.reader-layout')!.getBoundingClientRect().toJSON() as DOMRect,
+        content: document.querySelector('.native-lesson')!.getBoundingClientRect().toJSON() as DOMRect,
+        outline: document.querySelector('.lesson-outline')!.getBoundingClientRect().toJSON() as DOMRect,
         index: document.querySelector('.reader-index')!.getBoundingClientRect().bottom,
         heading: document.querySelector('#lesson-reader-title')!.getBoundingClientRect().top,
       }));
       expect(geometry.overflow, topic.id).toBe(false);
-      expect(Math.abs(geometry.reader - geometry.content), topic.id).toBeLessThan(1);
+      // lesson-reading-outline (D7): em tela larga a aula ocupa a coluna ao lado do sumário;
+      // em tela estreita, a largura toda do leitor.
+      expect(Math.abs(geometry.reader.right - geometry.content.right), topic.id).toBeLessThan(1);
+      if (width > 1100) {
+        expect(Math.abs(geometry.reader.left - geometry.outline.left), topic.id).toBeLessThan(1);
+        expect(geometry.outline.right, topic.id).toBeLessThan(geometry.content.left);
+        expect(geometry.content.width, topic.id).toBeGreaterThan(600);
+      } else expect(Math.abs(geometry.reader.width - geometry.content.width), topic.id).toBeLessThan(1);
       expect(geometry.index, topic.id).toBeLessThan(geometry.heading);
       if (topic.id === 'I05' && width === 390) {
         const diagram = article.getByRole('region', { name: 'Esquema da aula' });

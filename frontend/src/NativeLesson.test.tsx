@@ -4,6 +4,7 @@ import NativeLesson from './NativeLesson';
 import { parseNativeLesson, type NativeLessonDocument, type LessonNode } from './native-lesson';
 import catalog from './lesson-catalog.json';
 import manifest from './lesson-documents/manifest.json';
+import { lessonOutline } from './lesson-outline';
 
 const documents = import.meta.glob<NativeLessonDocument>('./lesson-documents/[A-Z][0-9][0-9].json', {
   eager: true,
@@ -82,6 +83,29 @@ it('renderiza teoria, exemplo, esquema e fontes na mesma página; índice local 
       .every((link) => link.getAttribute('rel') === 'noopener noreferrer'),
   ).toBe(true);
   expect(fetch).toHaveBeenCalledWith(expect.stringContaining('P01'), expect.objectContaining({ credentials: 'omit' }));
+});
+
+it('aplica na página as âncoras do sumário sem repetir IDs do conteúdo', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: true, json: async () => documentFor('A07') })),
+  );
+  render(<NativeLesson topicId="A07" />);
+  const article = await screen.findByRole('article', { name: 'Conteúdo da aula: Ética e Sigilo Profissional' });
+  const { sections } = lessonOutline(documentFor('A07'));
+  for (const section of sections) {
+    const block = document.getElementById(section.id);
+    expect(block?.parentElement, section.id).toBe(article);
+    expect(within(block!).getByRole('heading', { level: 2 })).toHaveTextContent(section.title);
+    for (const item of section.subsections) {
+      const heading = document.getElementById(item.id);
+      expect(heading?.tagName, item.id).toBe('H3');
+      expect(block!.contains(heading)).toBe(true);
+    }
+  }
+  const all = [...article.querySelectorAll('[id]')].map((node) => node.id);
+  expect(new Set(all).size).toBe(all.length);
+  expect(all.filter((id) => id.startsWith('leitura-A07-')).length).toBeGreaterThan(0);
 });
 
 it('falha explícita permite repetir a leitura sem criar prática', async () => {

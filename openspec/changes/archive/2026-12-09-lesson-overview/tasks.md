@@ -68,4 +68,4 @@ Nos grupos de conteúdo, há também a conferência de fidelidade (D6).
   - aulas A07, A03, P04, I05, M03 e S01;
   - 1440 px e 360 px, nos dois temas;
   - verificação de que todas as 51 aulas têm visão geral.
-- [ ] 5.2 Fazer a revisão final, o `review.md`, o roteiro de teste do usuário e o pacote para aprovação, conforme as regras globais.
+- [x] 5.2 Fazer a revisão final, o `review.md`, o roteiro de teste do usuário e o pacote para aprovação, conforme as regras globais.

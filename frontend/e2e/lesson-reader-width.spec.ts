@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { view as practiceView } from '../test/practice-fixtures';
 
 // Leitor de aula em tela larga (achado do teste do usuário em lesson-overview): a página da
 // aula usa a área útil inteira e o sumário cresce em proporção a ela; a linha de texto fica
@@ -7,38 +8,43 @@ import { test, expect, type Page } from '@playwright/test';
 
 const article = (page: Page) => page.getByRole('article', { name: 'Conteúdo da aula: Ética e Sigilo Profissional' });
 
-async function openReader(page: Page, width: number) {
-  await page.route('**/api/v1/**', (route) => route.abort());
+async function openReader(page: Page, width: number, api = true) {
+  if (api) await page.route('**/api/v1/**', (route) => route.abort());
   await page.setViewportSize({ width, height: 911 });
   await page.goto('/#/aulas/A07');
   await expect(article(page)).toBeVisible();
   await expect(page.locator('.lesson-overview-section p').first()).toBeVisible();
+  // A contagem de caracteres por linha depende da fonte carregada.
+  await page.evaluate(() => document.fonts.ready);
 }
 
-// Maior número de caracteres numa linha renderizada, nos primeiros parágrafos longos.
-function longestLine(page: Page, selector: string) {
-  return page.evaluate((selector) => {
-    let longest = 0;
-    const paragraphs = [...document.querySelectorAll(selector)].filter(
-      (p) => (p as HTMLElement).offsetParent && p.textContent.length > 300,
-    );
-    for (const p of paragraphs.slice(0, 4)) {
-      const lines = new Map<number, number>();
-      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode())
-        for (let i = 0; i < node.textContent!.length; i++) {
-          const range = document.createRange();
-          range.setStart(node, i);
-          range.setEnd(node, i + 1);
-          const rect = range.getClientRects()[0];
-          if (!rect || !rect.width) continue;
-          const line = Math.round(rect.top / 5);
-          lines.set(line, (lines.get(line) ?? 0) + 1);
-        }
-      longest = Math.max(longest, ...lines.values());
-    }
-    return longest;
-  }, selector);
+// Maior número de caracteres numa linha renderizada, nos primeiros blocos longos.
+function longestLine(page: Page, selector: string, minLength = 300) {
+  return page.evaluate(
+    ({ selector, minLength }) => {
+      let longest = 0;
+      const paragraphs = [...document.querySelectorAll(selector)].filter(
+        (p) => (p as HTMLElement).offsetParent && p.textContent.length > minLength,
+      );
+      for (const p of paragraphs.slice(0, 4)) {
+        const lines = new Map<number, number>();
+        const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode())
+          for (let i = 0; i < node.textContent!.length; i++) {
+            const range = document.createRange();
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const rect = range.getClientRects()[0];
+            if (!rect || !rect.width) continue;
+            const line = Math.round(rect.top / 5);
+            lines.set(line, (lines.get(line) ?? 0) + 1);
+          }
+        longest = Math.max(longest, ...lines.values());
+      }
+      return longest;
+    },
+    { selector, minLength },
+  );
 }
 
 for (const width of [1366, 1667, 2560])
@@ -83,6 +89,69 @@ for (const width of [1366, 1667, 2560])
       expect(g.main).toBeGreaterThan(1120);
       expect(g.outline.width / g.reader).toBeGreaterThanOrEqual(0.2);
     }
+  });
+
+// Prática da aula aberta no leitor largo (achado N1 da revisão final): fica fora do
+// .reader-layout, mas as linhas de texto mantêm a medida de leitura do artigo (44rem).
+const long =
+  'Alternativa longa sobre o dever de sigilo profissional do servidor público, que só pode ser afastado por ordem ' +
+  'judicial, por consentimento expresso do titular ou nas hipóteses previstas em lei, com registro da justificativa.';
+
+async function openInlinePractice(page: Page, width: number) {
+  await page.route('**/api/v1/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/status')) return route.fulfill({ json: { status: 'UP' } });
+    if (path.endsWith('/auth/config')) return route.fulfill({ json: { googleEnabled: false } });
+    if (path.endsWith('/me')) return route.fulfill({ status: 401, json: { error: 'UNAUTHENTICATED' } });
+    if (path.endsWith('/csrf')) return route.fulfill({ json: { token: 'test', headerName: 'X-CSRF-TOKEN' } });
+    if (path.endsWith('/lesson-practices/availability'))
+      return route.fulfill({ json: { topicId: 'A07', available: 5, maximum: 5 } });
+    if (path.includes('/lesson-practices')) {
+      const item = practiceView.items[0];
+      const practice = {
+        ...practiceView,
+        topicId: 'A07',
+        items: [
+          {
+            ...item,
+            classification: { ...item.classification, topicId: 'A07', disciplineId: 'conhecimentos-administrativos' },
+            statement: { text: `${long} ${long}`, resources: [] },
+            alternatives: item.alternatives.map((a) => ({ ...a, content: { text: long, resources: [] } })),
+          },
+        ],
+      };
+      return route.fulfill({ status: route.request().method() === 'POST' ? 201 : 200, json: practice });
+    }
+    return route.fulfill({ status: 503, json: { error: 'UNAVAILABLE' } });
+  });
+  await openReader(page, width, false);
+  await page.locator('details.lesson-practice-panel > summary').click();
+  await page.getByRole('button', { name: 'Começar prática', exact: true }).click();
+  await expect(page.locator('.attempt-options label').first()).toBeVisible();
+}
+
+for (const width of [1100, 1667, 2560])
+  test(`prática da aula mantém a medida de leitura em ${width}px`, async ({ page }) => {
+    await openInlinePractice(page, width);
+    const g = await page.evaluate(() => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const widest = (selector: string) =>
+        Math.max(...[...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect().width));
+      return {
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        rem,
+        option: widest('.attempt-options label'),
+        text: widest('.lesson-practice-panel-body p'),
+      };
+    });
+    expect(g.overflow).toBe(false);
+    if (width > 1100) {
+      // Leitor largo: o bloco de texto não passa da medida do artigo, por maior que seja a tela.
+      expect(g.option).toBeLessThanOrEqual(44 * g.rem + 0.5);
+      expect(g.text).toBeLessThanOrEqual(44 * g.rem + 0.5);
+    }
+    expect(await longestLine(page, '.attempt-options label', 150)).toBeLessThanOrEqual(90);
+    expect(await longestLine(page, '.lesson-practice-panel-body p', 80)).toBeLessThanOrEqual(90);
   });
 
 test('outras páginas mantêm o teto de 1120 px em tela larga', async ({ page }) => {

@@ -28,13 +28,20 @@ O usuário pediu em 2026-12-09 uma funcionalidade para:
 ## What Changes
 
 - **Importação de provas realizadas (`taken-exam-package/v1`).**
-  - A extração das páginas é feita **fora do app**, pelo Claude Code com o roteiro
-    `docs/taken-exam-extraction.md` e o script `scripts/taken_exam_package.py`. O
-    resultado é um pacote JSON com metadados, catálogo, questões, gabarito, marcações
-    e imagens em Base64.
+  - A extração das páginas é feita **fora do app**. O resultado é um pacote JSON
+    com metadados, catálogo, questões, gabarito, marcações e imagens em Base64.
   - A pessoa escolhe o arquivo na nova área **Minhas provas**, confere um resumo e
     confirma. O frontend envia JSON; não há upload multipart.
   - A importação é idempotente pelo digest do pacote.
+- **Skill portátil de extração (`skills/taken-exam-extraction/`).**
+  - Lê a prova em PDF ou fotos e gera o JSON da nossa API (`POST
+    /api/v1/me/taken-exams`).
+  - Segue o padrão aberto de Agent Skills (`SKILL.md`), que Claude, OpenCode e Codex
+    leem. Inclui instruções para usar como GPT personalizado.
+  - Traz o JSON Schema do pacote, o catálogo canônico, regras de extração, o script
+    `build`/`validate` (só biblioteca padrão) e exemplos sintéticos.
+  - Testes mantêm schema, catálogo e exemplos em sincronia com a API.
+  - Fica disponível no GitHub e como zip para baixar na tela de importação do app.
 - **Questões privadas por conta.**
   - As questões e imagens da banca só são visíveis ao dono.
   - Nunca entram no acervo, nos simulados de outras pessoas nem no Pages.
@@ -116,13 +123,15 @@ Nenhuma.
     com vários assuntos;
   - testes Vitest e Playwright.
 - **Scripts e infraestrutura:**
-  - `scripts/taken_exam_package.py` e testes;
+  - skill `skills/taken-exam-extraction/` (com o script `taken_exam_package.py`),
+    testes em `scripts/tests/`, `scripts/build_skill_bundle.py` e o zip em
+    `frontend/public/downloads/`;
   - `scripts/local_app_data.py` e `scripts/vps_production_data.py` (schema 18);
   - `nginx.conf` local e da VPS (limite de corpo só na rota de importação);
   - `.gitignore` (`/provas-privadas/`).
 - **Documentação:**
-  - `docs/taken-exam-extraction.md`, `docs/exam-diagnosis.md`;
-  - exemplos sintéticos e vetores de digest em `docs/examples/`;
+  - `docs/exam-diagnosis.md`;
+  - exemplos sintéticos e vetores de digest dentro da skill;
   - README e registro de entregas no arquivamento.
 - **Dados reais:** provas reais nunca entram no Git. O teste local usa
   `provas-privadas/`, que fica ignorado.

@@ -122,7 +122,7 @@ DELETE.
 - Chaves ordenadas, sem espaços, UTF-8.
 - Cada imagem é representada só pelo `sha256` e pelo `mediaType`.
 - Vetores compartilhados entre Java e Python ficam em
-  `docs/examples/taken-exam-digest-vectors.json`.
+  `skills/taken-exam-extraction/references/taken-exam-digest-vectors.json` (D11).
 
 ## D4. Catálogo próprio das provas
 
@@ -367,7 +367,8 @@ records web sem tipos do núcleo).
   - `ExamImport`:
     - `<input type="file" accept="application/json">` com `FileReader`;
     - recusa no cliente acima de 12 MiB;
-    - resumo local (concurso, cargo, questões, imagens) e confirmação antes do envio.
+    - resumo local (concurso, cargo, questões, imagens) e confirmação antes do envio;
+    - link "Baixar a skill de extração" e um resumo de como usar (D11).
   - `TakenExamList` e `ExamDiagnosisView`: visual de `SubjectReviewSummary.tsx`, com
     selo da origem do gabarito e exclusão com confirmação.
   - `ExamQuestionList`, `ExamQuestionCard` e `ExamImage`: Blob URL com
@@ -384,25 +385,102 @@ records web sem tipos do núcleo).
   - simulado de reforço: preenchimento com vários assuntos em `AttemptComposer.tsx` e
     `AttemptWorkspace.tsx`. Hoje `directed-practice.ts` aceita um só.
 
-## D11. Ferramentas de extração
+## D11. Skill portátil de extração (`taken-exam-extraction`)
 
-- **`scripts/taken_exam_package.py`:** só biblioteca padrão, executado com `python -I`.
-  - `build <pasta> --out <arquivo>`: lê `exam.json` com caminhos relativos de imagem,
-    embute em Base64, troca o caminho pelo sha256 e valida.
-  - `validate <arquivo>`: mostra um resumo (questões, acertos por disciplina,
-    imagens, tamanho, digest).
-- **Testes:** em `scripts/tests/test_taken_exam_package.py`, com fixture sintética. O
-  job `scripts-tests` já os executa.
-- **`docs/taken-exam-extraction.md`:** roteiro e prompt para o Claude Code extrair de
-  PDF ou fotos:
-  - transcrição fiel;
-  - mapa para P01–S11;
-  - recorte das imagens com descrição acessível;
-  - leitura das marcações (dupla marcação = duas letras);
-  - origem do gabarito;
-  - checklist de conferência humana antes de importar.
-- **Exemplos:** só sintéticos (`docs/examples/taken-exam-package.json` e os vetores
-  de digest).
+Pedido do usuário em 2026-12-09: escrever e disponibilizar uma skill que leia a prova
+(PDF ou fotos) e gere o JSON da nossa API. Ela deve funcionar com o Claude e também
+com assistentes de terceiros, como OpenCode e GPT.
+
+### Formato e local
+
+- **Formato:** segue o padrão aberto de Agent Skills, uma pasta com `SKILL.md` e
+  frontmatter YAML (`name`, `description`). Claude Code, Claude.ai, OpenCode e Codex
+  leem esse formato diretamente.
+- **GPT sem suporte a skills:** o `SKILL.md` funciona como instrução de um GPT
+  personalizado ou de um projeto, com os arquivos de `references/` anexados. O
+  `README.md` da pasta explica isso para cada ferramenta.
+- **Local:** `skills/taken-exam-extraction/`. O repositório é público, então a pasta
+  fica acessível no GitHub.
+
+```
+skills/taken-exam-extraction/
+  SKILL.md                      # fluxo, regras e checklist (agnóstico de fornecedor)
+  README.md                     # instalação: Claude Code/Claude.ai, OpenCode, Codex, GPT
+  references/
+    package-format.md           # contrato do POST /api/v1/me/taken-exams, em prosa
+    taken-exam-package.v1.schema.json   # JSON Schema 2020-12 do pacote
+    catalog.md                  # disciplinas e assuntos canônicos (P01–S11) e cargos
+    extraction-rules.md         # transcrição, marcações, gabarito, imagens, privacidade
+  scripts/
+    taken_exam_package.py       # build/validate, só biblioteca padrão (fonte única)
+  examples/
+    exam.json                   # exemplo sintético antes do build (imagens por caminho)
+    taken-exam-package.json     # o mesmo exemplo pronto para importar
+```
+
+### Fluxo do `SKILL.md`
+
+1. **Entradas:** PDF, fotos e, se houver, o gabarito oficial e a folha de respostas.
+2. **Leitura das páginas:**
+   - Se for PDF, converter as páginas em imagens quando a ferramenta tiver como
+     (pdftoppm, PyMuPDF). Se não tiver, ler o PDF diretamente.
+   - Transcrever fielmente enunciado e alternativas, sem corrigir o texto da banca.
+3. **Marcações:**
+   - Ler as marcações da pessoa: dupla marcação são duas letras; em branco, lista
+     vazia.
+   - Registrar a dúvida quando a marcação for ambígua (rasura, seta, círculo) e
+     perguntar à pessoa.
+4. **Gabarito:**
+   - Usar o gabarito oficial quando fornecido (`OFFICIAL_FINAL` ou
+     `OFFICIAL_PRELIMINARY`).
+   - Sem gabarito oficial, resolver a questão e marcar `UNOFFICIAL`, com
+     `answerKeyNote`.
+5. **Classificação:** mapear disciplinas e assuntos para o catálogo canônico de
+   `references/catalog.md` quando houver correspondência. Quando não houver, criar um
+   assunto próprio sem canônico.
+6. **Imagens:**
+   - Recortar figuras, tirinhas e gráficos quando a ferramenta conseguir. Se não
+     conseguir, usar a página inteira.
+   - Cada imagem precisa de uma descrição acessível.
+   - Respeitar os limites de 1 MiB por imagem e 8 MiB no total, reduzindo a imagem se
+     for preciso.
+7. **Resolução:** opcional, passo a passo, marcada como gerada por IA.
+8. **Pacote:** gerar o `exam.json`, com imagens por caminho relativo, e rodar
+   `python -I scripts/taken_exam_package.py build <pasta> --out pacote.json`. Em
+   seguida, rodar `validate`.
+   - Assistente sem execução de código: entrega só o `exam.json` e o comando para a
+     pessoa rodar.
+   - Prova sem imagens: o pacote pode ser gerado diretamente.
+9. **Conferência humana:** a checklist confere número de questões, marcações, gabarito
+   e assuntos. Depois disso, importar em **Minhas provas**.
+10. **Privacidade:** não publicar a prova nem o pacote; guardá-los em pasta privada.
+    A skill não chama a API sozinha nem pede credenciais.
+
+### Fonte única e sincronia com a API
+
+- **Script:** o `scripts/taken_exam_package.py` da skill é a fonte única. Não há
+  cópia em `scripts/`. Os testes em `scripts/tests/` importam a skill pelo caminho, e
+  o job `scripts-tests` os executa.
+- **Schema:** o `taken-exam-package.v1.schema.json` precisa ser equivalente ao
+  componente `TakenExamPackage` do `backend/openapi.yaml`. Um teste de contrato no
+  backend compara os dois.
+- **Exemplos:**
+  - o exemplo pronto precisa ser aceito pelo validador Java e pelo script;
+  - um pacote inválido de referência precisa ser recusado pelos dois;
+  - os vetores de digest ficam em `references/` e são usados pelos dois lados.
+- **Catálogo:** o `catalog.md` é gerado a partir dos enums `Discipline`, `Topic` e
+  `TargetRole`. Um teste falha se ele divergir.
+
+### Distribuição
+
+- **No GitHub:** a pasta `skills/taken-exam-extraction/`.
+- **No app:** um zip determinístico (`taken-exam-extraction.zip`), gerado por
+  `scripts/build_skill_bundle.py` e versionado em `frontend/public/downloads/`.
+  - Um teste confere que o zip corresponde à pasta.
+  - A tela de importação de **Minhas provas** tem o link "Baixar a skill de
+    extração" e um resumo de como usar.
+  - O download é público: a skill não contém dados privados.
+- **Exemplos:** só sintéticos. Nenhuma prova real entra na skill nem no repositório.
 
 ## D12. Testes
 

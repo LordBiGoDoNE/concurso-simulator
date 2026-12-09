@@ -73,19 +73,28 @@ Issue: [#308](https://github.com/LordBiGoDoNE/concurso-simulator/issues/308).
 
 ## 4. Pacote `taken-exam-package/v1` e roteiro de extração
 
-- [ ] 4.1 `scripts/taken_exam_package.py` (`build`, `validate`) e testes com fixture
-  sintética (D11).
-- [ ] 4.2 `docs/examples/taken-exam-package.json` (sintético) e
-  `docs/examples/taken-exam-digest-vectors.json`.
-- [ ] 4.3 `docs/taken-exam-extraction.md`: roteiro e prompt para o Claude Code,
-  checklist de conferência.
-- [ ] 4.4 `.gitignore` com `/provas-privadas/`.
+- [ ] 4.1 Skill `skills/taken-exam-extraction/` (D11), no padrão Agent Skills:
+  - `SKILL.md`: fluxo de extração, marcações, gabarito, classificação, imagens,
+    privacidade e checklist de conferência;
+  - `README.md`: uso no Claude Code/Claude.ai, OpenCode, Codex e como GPT
+    personalizado;
+  - `references/`: formato do pacote, JSON Schema, catálogo canônico, regras de
+    extração e vetores de digest.
+- [ ] 4.2 `scripts/taken_exam_package.py` da skill (`build`, `validate`, só biblioteca
+  padrão) e testes em `scripts/tests/` com fixture sintética.
+- [ ] 4.3 Exemplos sintéticos da skill: `exam.json`, o pacote pronto e um pacote
+  inválido de referência.
+- [ ] 4.4 Teste que gera o `catalog.md` a partir dos enums e falha se divergir.
+- [ ] 4.5 `scripts/build_skill_bundle.py` (zip determinístico) e o zip em
+  `frontend/public/downloads/`, com teste de que o zip corresponde à pasta.
+- [ ] 4.6 `.gitignore` com `/provas-privadas/`.
 
 ## 5. Leitor do pacote e importação, depende de 3 e 4
 
 - [ ] 5.1 `TakenExamPackageValidator`, que implementa a porta: JSON estrito, limites,
   Base64 canônico, sha256, magic bytes, recusa de marcação.
-- [ ] 5.2 Digest canônico conferido contra os vetores do grupo 4.
+- [ ] 5.2 Digest canônico conferido contra os vetores do grupo 4; o exemplo da skill
+  é aceito e o pacote inválido de referência é recusado pelo validador Java.
 - [ ] 5.3 `TakenExamUseCases.importExam`:
   - replay;
   - `EXAM_ALREADY_IMPORTED`;
@@ -104,7 +113,8 @@ Issue: [#308](https://github.com/LordBiGoDoNE/concurso-simulator/issues/308).
   - filtro de limites (413/415/429);
   - `ExamFailureAdvice`.
 - [ ] 6.4 Contratos e regressões estruturais:
-  - `backend/openapi.yaml`;
+  - `backend/openapi.yaml`, com teste de equivalência entre o componente
+    `TakenExamPackage` e o JSON Schema da skill;
   - `route-matrix.tsv`, com justificativa;
   - ArchUnit dos records web.
 - [ ] 6.5 `nginx.conf` local e da VPS: `client_max_body_size 13m` só na rota, com
@@ -142,6 +152,7 @@ Issue: [#308](https://github.com/LordBiGoDoNE/concurso-simulator/issues/308).
   visitante e limpeza ao trocar de identidade.
 - [ ] 8.3 `ExamWorkspace`, `ExamImport` (FileReader, limite, resumo, confirmação),
   `TakenExamList` e `ExamDiagnosisView` (selo do gabarito, exclusão com confirmação).
+  A tela de importação traz o link para baixar a skill e um resumo de uso.
 - [ ] 8.4 Testes Vitest.
 
 ## 9. Frontend: Questões de provas e Refazer erradas, depende de 8 e 7

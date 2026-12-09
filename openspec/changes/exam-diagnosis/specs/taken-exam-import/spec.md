@@ -156,3 +156,41 @@ interface.
 - **WHEN** o dono exclui a prova e reimporta um pacote com o gabarito oficial
 - **THEN** a prova antiga e suas novas tentativas deixam de existir
 - **AND** a nova importação é aceita com a mesma chave
+
+### Requirement: Skill portátil de extração disponível
+
+O projeto SHALL disponibilizar a skill `taken-exam-extraction`, que lê uma prova em PDF
+ou fotos e gera um pacote `taken-exam-package/v1` aceito por `POST
+/api/v1/me/taken-exams`.
+
+- **Formato:** padrão aberto de Agent Skills (`SKILL.md` com `name` e `description`),
+  utilizável no Claude, no OpenCode e no Codex.
+- **GPT:** a pasta SHALL incluir instruções para uso como GPT personalizado.
+- **Distribuição:** a skill SHALL ficar disponível no repositório público e como zip
+  para baixar na tela de importação do app.
+
+#### Scenario: Pessoa usa o próprio assistente
+- **WHEN** uma pessoa instala a skill no OpenCode e entrega as fotos da prova
+- **THEN** obtém um pacote que o validador da skill aprova
+- **AND** a importação em Minhas provas aceita o pacote
+
+#### Scenario: Assistente sem execução de código
+- **WHEN** o assistente não consegue rodar o script da skill
+- **THEN** entrega o `exam.json` e o comando `build` para a pessoa rodar
+
+### Requirement: Skill em sincronia com a API
+
+A skill MUST conter somente exemplos sintéticos e MUST NOT conter provas reais,
+credenciais ou chamadas automáticas à API.
+
+Testes automatizados SHALL falhar quando a skill divergir da API em qualquer destes
+pontos:
+
+- o JSON Schema da skill e o contrato do `backend/openapi.yaml`;
+- o catálogo da skill e os enums canônicos;
+- o resultado do exemplo válido e do inválido no validador da skill e no do servidor;
+- o zip disponibilizado e a pasta da skill.
+
+#### Scenario: Contrato muda sem atualizar a skill
+- **WHEN** um campo do pacote muda no `openapi.yaml` sem mudar o schema da skill
+- **THEN** o teste de equivalência falha no CI

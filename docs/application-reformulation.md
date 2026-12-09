@@ -25,7 +25,8 @@ As novas specs partem da `main` atualizada. O layout `study-experience-redesign`
   `focus-visual-refresh` (#204), `question-bank-expansion-curation` (épica
   combinada #173 + #177), `administrative-question-curation`,
   `administrative-question-import`, `study-experience-redesign`,
-  `lesson-depth-alignment` e `lesson-animations` (#254).
+  `lesson-depth-alignment`, `lesson-animations` (#254) e `lesson-reading-outline`
+  (#296).
 - **Registro OpenSpec:** as specs vigentes ficam em `openspec/specs/`, e as changes
   entregues em `openspec/changes/archive/`, cada uma com uma linha no
   [Registro de entregas](#registro-de-entregas).
@@ -69,6 +70,7 @@ localizados ficam marcados como tal.
 | `backend-http-boundaries` | #261 | #281 | #283 | 2026-11-23 | |
 | `build-and-test-quality` | #257 | #282 | #284 | 2026-11-23 | |
 | `repository-hygiene-guards` | #285 | #290 | #291 | 2026-11-23 | Job `openspec`, registro de entregas e relatório semanal; baixos na #289 |
+| `lesson-reading-outline` | #292 | #296 | #297 | 2026-12-09 | Sumário da aula que acompanha a rolagem; baixos B1, B2 e B4 no `review.md` |
 
 ## Registro histórico da entrega
 

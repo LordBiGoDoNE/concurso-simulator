@@ -53,7 +53,7 @@ class QuestionSchemaTests {
                         .load()
                         .migrate()
                         .migrationsExecuted)
-                .isEqualTo(14);
+                .isEqualTo(15);
         assertThat(jdbc.queryForList("SELECT id,created_at FROM app_user")).isEqualTo(users);
         assertThat(jdbc.queryForObject("select active from app_user where id=?", Boolean.class, id))
                 .isTrue();
@@ -75,7 +75,7 @@ class QuestionSchemaTests {
                         .load()
                         .migrate()
                         .migrationsExecuted)
-                .isEqualTo(17);
+                .isEqualTo(18);
         for (var table :
                 java.util.List.of("qb_import_receipt", "qb_import_blob", "qb_import_file", "qb_import_revision")) {
             assertThat(jdbc.queryForObject("select count(*) from " + table, Integer.class))

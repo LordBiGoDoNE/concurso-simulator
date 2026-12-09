@@ -60,6 +60,16 @@ class BackupFileTests(unittest.TestCase):
     def test_valid_backup_is_accepted(self):
         self.assertEqual(data.verified_backup(self.write(), self.backups)["schema_version"], 17)
 
+    def test_schema_18_backup_requires_the_taken_exam_tables(self):
+        # V18 (#308): provas realizadas entram no inventário fechado do backup da VPS.
+        exam = {"ed_discipline", "ed_subject", "ed_exam", "ed_question", "ed_image", "ed_question_image", "ed_retry"}
+        self.assertEqual(TABLES_BY_SCHEMA[18], TABLES_BY_SCHEMA[17] | exam)
+        complete = {t: {"rows": 0, "sha256": "0" * 64} for t in TABLES_BY_SCHEMA[18] - SESSIONS}
+        self.assertEqual(data.verified_backup(self.write(schema_version=18, tables=complete), self.backups)["schema_version"], 18)
+        missing = {t: v for t, v in complete.items() if t != "ed_retry"}
+        with self.assertRaises(ValueError):
+            data.verified_backup(self.write(schema_version=18, tables=missing), self.backups)
+
     def test_tampered_or_foreign_backups_are_refused(self):
         cases = [dict(content=b"CHANGED"), dict(kind="local-app-backup"), dict(source_project="concurso-simulator-app-local"),
                  dict(schema_version=99), dict(tables={}), dict(sessions=-1)]

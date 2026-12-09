@@ -67,6 +67,23 @@ def migrate(container, version):
             statements += [f"insert into qb_decision_batch values('{batch}','synthetic','{actor}',now(),'SUBMIT','AI_ONLY','{'f' * 64}','{{}}')",
                            f"insert into qb_decision_batch_item values('{batch}','{question}',0)"]
         sql(container, ";".join(statements + ["commit"]))
+    if version >= 18:
+        # Prova realizada sintética com catálogo, imagem referenciada e nova tentativa (bytea, JSONB, FKs compostas).
+        exam, question, retry = (str(uuid.uuid4()) for _ in range(3))
+        png = "89504e470d0a1a0a00000001"
+        sql(container, ";".join(["begin",
+            f"insert into ed_discipline values('{actor}','portugues','Português','portugues')",
+            f"insert into ed_subject values('{actor}','crase','portugues','Crase','portugues','P10')",
+            f"insert into ed_exam values('{exam}','{actor}','sintetica','{'a' * 64}','Prova sintética','Concurso','Banca',"
+            f"'Cargo',2026,null,null,'UNOFFICIAL',null,1,now())",
+            f"insert into ed_image values('{exam}','{actor}',encode(sha256(decode('{png}','hex')),'hex'),'image/png',"
+            f"decode('{png}','hex'))",
+            f"insert into ed_question(id,exam_id,owner_id,number,subject_key,letters,answer_key,marked,outcome,payload) "
+            f"values('{question}','{exam}','{actor}',1,'crase','ABCD','A','B','WRONG',"
+            f"'{{\"statement\":\"sintético\"}}')",
+            f"insert into ed_question_image select '{question}','{exam}',sha256,'Figura sintética' from ed_image",
+            f"insert into ed_retry values('{retry}','{actor}','{question}','{uuid.uuid4()}','A',true,now())",
+            "commit"]))
 
 
 def check():
@@ -94,7 +111,7 @@ def check():
                     raise ValueError("PostgreSQL sintético não ficou pronto")
                 time.sleep(0.2)
         source_container, target_container = containers
-        for version in (10, 11, 12, 13, 14, 15, 16, 17):
+        for version in (10, 11, 12, 13, 14, 15, 16, 17, 18):
             reset(source_container, token)
             reset(target_container, token)
             migrate(source_container, version)
@@ -149,7 +166,7 @@ def check():
                  "checks": ["real-migrations", "custom-dump-restore", "business-fingerprints-preserved", "source-unchanged",
                             "read-only-preview", "restored-sessions-cleared", "occupied-destination-rejected", "schema-mismatch-blocked"],
                  "limits": "Synthetic PostgreSQL 18.6 without network/host ports. Lifecycle wiring substituted; no historical API image startup or operator data."})
-    print("BACKUP_SCHEMAS_PASS: V10/V11/V12/V13/V14/V15/V16/V17 dumps and restores validated")
+    print("BACKUP_SCHEMAS_PASS: V10/V11/V12/V13/V14/V15/V16/V17/V18 dumps and restores validated")
 
 
 if __name__ == "__main__":

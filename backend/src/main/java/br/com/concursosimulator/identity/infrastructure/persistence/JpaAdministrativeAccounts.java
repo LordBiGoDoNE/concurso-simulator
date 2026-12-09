@@ -151,7 +151,7 @@ public class JpaAdministrativeAccounts implements AdministrativeAccounts {
 
         public boolean hasHistory(UUID user) {
             return Boolean.TRUE.equals(em.createNativeQuery(
-                            "select exists(select 1 from me_attempt where account_id=:u) or exists(select 1 from me_command where owner_kind='ACCOUNT' and owner_id=:u) or exists(select 1 from qb_import_receipt where actor=:u)",
+                            "select exists(select 1 from me_attempt where account_id=:u) or exists(select 1 from me_command where owner_kind='ACCOUNT' and owner_id=:u) or exists(select 1 from qb_import_receipt where actor=:u) or exists(select 1 from ed_exam where owner_id=:u)",
                             Boolean.class)
                     .setParameter("u", user)
                     .getSingleResult());

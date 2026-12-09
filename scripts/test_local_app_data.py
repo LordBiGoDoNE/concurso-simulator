@@ -31,12 +31,13 @@ class RecoveryGuards(unittest.TestCase):
                 command.assert_not_called()
 
     def test_schema_backup_accepts_only_complete_supported_histories(self):
-        for count in (10, 11, 12, 13, 14, 15, 16, 17):
+        for count in (10, 11, 12, 13, 14, 15, 16, 17, 18):
             versions=("\n".join(str(i) for i in range(1,count+1))+"\n").encode()
             with patch.object(local_app_data, "sql", return_value=versions):
                 self.assertEqual(count,local_app_data.schema_version(None,None))
         # Na épica combinada a V15 existe: histórico sem ela (ponte da #177 isolada) não é completo.
-        for versions in (b"1\n11\n",b"1\n2\n",("\n".join(str(i) for i in range(1,19))).encode(),
+        for versions in (b"1\n11\n",b"1\n2\n",("\n".join(str(i) for i in range(1,20))).encode(),
+                         ("\n".join(str(i) for i in [*range(1,17),18])).encode(),
                          ("\n".join(str(i) for i in [*range(1,15),16])).encode(),
                          ("\n".join(str(i) for i in [*range(1,15),16,17])).encode()):
             with patch.object(local_app_data,"sql",return_value=versions):
@@ -106,7 +107,10 @@ EXPECTED = {10: ORIGINAL_TABLES, 11: ORIGINAL_TABLES, 12: ORIGINAL_TABLES | IMPO
             14: ORIGINAL_TABLES | IMPORT_EVIDENCE | {"admin_registration"},
             15: ORIGINAL_TABLES | IMPORT_EVIDENCE | {"admin_registration"},
             16: ORIGINAL_TABLES | IMPORT_EVIDENCE | {"admin_registration"},
-            17: ORIGINAL_TABLES | IMPORT_EVIDENCE | {"admin_registration", "qb_decision_batch", "qb_decision_batch_item"}}
+            17: ORIGINAL_TABLES | IMPORT_EVIDENCE | {"admin_registration", "qb_decision_batch", "qb_decision_batch_item"},
+            18: ORIGINAL_TABLES | IMPORT_EVIDENCE | {"admin_registration", "qb_decision_batch", "qb_decision_batch_item",
+                                                     "ed_discipline", "ed_subject", "ed_exam", "ed_question", "ed_image",
+                                                     "ed_question_image", "ed_retry"}}
 
 
 class HistoricalBackupSchemas(unittest.TestCase):

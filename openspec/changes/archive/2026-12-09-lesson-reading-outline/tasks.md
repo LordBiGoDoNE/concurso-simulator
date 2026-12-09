@@ -55,5 +55,10 @@ afetado), CI local via `act` e revisão por grupo antes de abrir o PR.
 
 - [x] 4.1 Teste de ponta a ponta local com a cadeia completa (aulas longas de
   Administrativo e Escolar, celular e computador, temas claro e escuro).
-- [ ] 4.2 Revisão final, `review.md` e pacote para aprovação, conforme as regras
+- [x] 4.2 Revisão final, `review.md` e pacote para aprovação, conforme as regras
   globais de revisão e integração.
+
+Encerramento (2026-12-09): teste do usuário ok e pacote aprovado pelo usuário.
+Integração na épica: #293 (`7a46e3f`), #294 (`b947034`, base trocada para a épica) e
+#295 (`24ee045`, base trocada para a épica). `[SPEC]` #296 → `main` (`c4db2f4`), com
+todos os checks verdes. Baixos B1, B2 e B4 da revisão final registrados no `review.md`.

@@ -72,14 +72,15 @@
 /* Visão geral no início da aula (lesson-overview, D4): fora do <article>, na coluna da aula. */
 .lesson-column { display: grid; gap: 20px; min-width: 0; }
 .lesson-column > [id] { scroll-margin-top: 24px; }
-.lesson-overview { border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 20px; background: var(--paper); padding: 20px clamp(20px, 4vw, 48px); min-width: 0; overflow-wrap: anywhere; }
+.lesson-overview { margin: 0; border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 20px; background: var(--paper); padding: 20px clamp(20px, 4vw, 48px); min-width: 0; overflow-wrap: anywhere; }
 .lesson-overview-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
 .lesson-overview-header h2 { margin: 0; font-size: clamp(1.3rem, 2.1vw, 1.55rem); line-height: 1.3; }
 .lesson-overview-time { margin: 4px 0 0; color: var(--teal); font-weight: 650; font-size: .95rem; }
 .lesson-overview-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .lesson-overview-body { margin-top: 8px; font-size: 1.0625rem; line-height: 1.75; }
 .lesson-overview-body[hidden] { display: none; }
-.lesson-overview-section { padding: 18px 0; border-top: 1px solid var(--line); }
+/* Trechos em lista contínua: anula o quadro da regra global `section` (style.css). */
+.lesson-overview-section { margin: 0; padding: 18px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
 .lesson-overview-section:first-child { border-top: 0; }
 .lesson-overview-section h3 { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.35; }
 .lesson-overview-section p, .lesson-overview-section ul { max-width: 44rem; margin: 8px 0; }

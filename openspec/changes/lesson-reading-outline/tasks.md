@@ -12,12 +12,12 @@ afetado), CI local via `act` e revisão por grupo antes de abrir o PR.
 
 ## 1. Sumário derivado e âncoras do leitor
 
-- [ ] 1.1 Criar `lessonOutline(document)` (D1) num módulo próprio do frontend:
+- [x] 1.1 Criar `lessonOutline(document)` (D1) num módulo próprio do frontend:
   entradas por bloco de primeiro nível com o texto do `h2`, subentradas pelos `h3`.
-- [ ] 1.2 Atribuir no `NativeLesson.tsx` as âncoras do leitor (D2): reaproveitar o
+- [x] 1.2 Atribuir no `NativeLesson.tsx` as âncoras do leitor (D2): reaproveitar o
   `id` existente do bloco ou usar `leitura-<ID>-<i>` / `leitura-<ID>-<i>-<j>`,
   sem mudar o documento nem o validador.
-- [ ] 1.3 Testes Vitest: as 51 aulas geram uma entrada por bloco e subentradas na
+- [x] 1.3 Testes Vitest: as 51 aulas geram uma entrada por bloco e subentradas na
   ordem dos `h3`; âncoras únicas na página e sem colisão com IDs `lesson-<ID>-`;
   JSON das aulas inalterados (verificação de reprodutibilidade do compilador passa).
 

@@ -1,4 +1,4 @@
-import { createElement, useEffect, useState, type ReactNode } from 'react';
+import { createElement, useEffect, useMemo, useState, type ReactNode } from 'react';
 import LessonAnimation from './LessonAnimation';
 import {
   loadNativeLesson,
@@ -7,6 +7,7 @@ import {
   type LessonNode,
   type NativeLessonDocument,
 } from './native-lesson';
+import { lessonOutline } from './lesson-outline';
 
 const reactAttributes: Record<string, string> = {
   colspan: 'colSpan',
@@ -27,8 +28,13 @@ const reactAttributes: Record<string, string> = {
   'marker-end': 'markerEnd',
   'stroke-dashoffset': 'strokeDashoffset',
 };
-function props(node: ElementNode, key: number): Record<string, unknown> {
+type Anchors = WeakMap<ElementNode, string>;
+const noAnchors: Anchors = new WeakMap();
+function props(node: ElementNode, key: number, anchors: Anchors): Record<string, unknown> {
   const result: Record<string, unknown> = { key };
+  const anchor = anchors.get(node);
+  // Âncora do sumário só quando o documento não deu ID ao bloco ou subtítulo.
+  if (anchor) result.id = anchor;
   for (const [attr, value] of Object.entries(node.attrs ?? {})) result[reactAttributes[attr] ?? attr] = value;
   if (node.tone) result.className = 'native-' + node.tone;
   return result;
@@ -41,14 +47,14 @@ function renderAnimation(node: AnimationNode, key: number): ReactNode {
       svg={(ref, labelledBy) =>
         createElement(
           'svg',
-          { ...props(node.svg, 0), ref, role: 'img', 'aria-labelledby': labelledBy, focusable: 'false' },
-          node.svg.children.map(renderNode),
+          { ...props(node.svg, 0, noAnchors), ref, role: 'img', 'aria-labelledby': labelledBy, focusable: 'false' },
+          node.svg.children.map((child, index) => renderNode(child, index, noAnchors)),
         )
       }
     />
   );
 }
-function renderNode(node: LessonNode, key: number): ReactNode {
+function renderNode(node: LessonNode, key: number, anchors: Anchors): ReactNode {
   if (typeof node === 'string') return node;
   if ('svg' in node) return renderAnimation(node, key);
   if ('value' in node) {
@@ -70,8 +76,8 @@ function renderNode(node: LessonNode, key: number): ReactNode {
       </div>
     );
   }
-  const attrs = props(node, key);
-  const children = node.children.map(renderNode);
+  const attrs = props(node, key, anchors);
+  const children = node.children.map((child, index) => renderNode(child, index, anchors));
   if (node.tag === 'a' && String(attrs.href).startsWith('#')) {
     const target = String(attrs.href).slice(1);
     return (
@@ -141,6 +147,8 @@ export default function NativeLesson({ topicId }: { topicId: string }) {
     };
   }, [topicId, retry]);
   const current = state.topicId === topicId ? state : { phase: 'loading' as const };
+  const lesson = current.phase === 'ready' ? current.document : null;
+  const outline = useMemo(() => (lesson ? lessonOutline(lesson) : null), [lesson]);
   if (current.phase === 'loading') return <p role="status">Carregando aula…</p>;
   if (current.phase === 'error')
     return (
@@ -154,7 +162,7 @@ export default function NativeLesson({ topicId }: { topicId: string }) {
   if (current.phase !== 'ready') return null;
   return (
     <article className="native-lesson" aria-label={'Conteúdo da aula: ' + current.document.title}>
-      {current.document.children.map(renderNode)}
+      {current.document.children.map((node, index) => renderNode(node, index, outline?.anchors ?? noAnchors))}
     </article>
   );
 }

@@ -20,6 +20,21 @@ function nodes(children: LessonNode[]): Exclude<LessonNode, string>[] {
 }
 afterEach(() => vi.unstubAllGlobals());
 
+// Serve as aulas pelo endereço; a visão geral (lesson-overview) fica indisponível aqui,
+// para que contar e ordenar leituras não dependa de a aula ter resumo.
+function lessonFetch(...ids: string[]) {
+  return vi.fn(async (url: string, _options?: RequestInit) => {
+    const id = ids.find((item) => url.includes('lesson-documents/' + item + '.json'));
+    return id ? { ok: true, json: async () => documentFor(id) } : { ok: false, json: async () => null };
+  });
+}
+const documentCalls = (calls: unknown[][]) => calls.filter(([url]) => String(url).includes('lesson-documents/'));
+const onlyStaticReads = (calls: unknown[][]) =>
+  calls.every(
+    ([url, options]) =>
+      /lesson-(documents|summaries)\//.test(String(url)) && !(options as RequestInit | undefined)?.method,
+  );
+
 it('cobre as 51 aulas com dados inertes e fontes reproduzíveis, sem exercícios ou navegação legada', () => {
   expect(Object.keys(documents)).toHaveLength(51);
   expect(Object.keys(manifest.documents)).toEqual(catalog.topics.map((topic) => topic.id + '.json'));
@@ -62,10 +77,7 @@ it.each([
 });
 
 it('renderiza teoria, exemplo, esquema e fontes na mesma página; índice local mantém a rota', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => ({ ok: true, json: async () => documentFor('P01') })),
-  );
+  vi.stubGlobal('fetch', lessonFetch('P01'));
   render(<NativeLesson topicId="P01" />);
   const article = await screen.findByRole('article', { name: 'Conteúdo da aula: Interpretação de Textos' });
   expect(within(article).getByRole('heading', { name: 'Exemplos resolvidos passo a passo' })).toBeVisible();
@@ -86,10 +98,7 @@ it('renderiza teoria, exemplo, esquema e fontes na mesma página; índice local 
 });
 
 it('aplica na página as âncoras do sumário sem repetir IDs do conteúdo', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => ({ ok: true, json: async () => documentFor('A07') })),
-  );
+  vi.stubGlobal('fetch', lessonFetch('A07'));
   render(<NativeLesson topicId="A07" />);
   const article = await screen.findByRole('article', { name: 'Conteúdo da aula: Ética e Sigilo Profissional' });
   const { sections } = lessonOutline(documentFor('A07'));
@@ -109,10 +118,7 @@ it('aplica na página as âncoras do sumário sem repetir IDs do conteúdo', asy
 });
 
 it('falha explícita permite repetir a leitura sem criar prática', async () => {
-  const fetchMock = vi
-    .fn()
-    .mockRejectedValueOnce(new TypeError('offline'))
-    .mockResolvedValue({ ok: true, json: async () => documentFor('M04') });
+  const fetchMock = lessonFetch('M04').mockRejectedValueOnce(new TypeError('offline'));
   vi.stubGlobal('fetch', fetchMock);
   render(<NativeLesson topicId="M04" />);
   expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar esta aula.');
@@ -121,8 +127,9 @@ it('falha explícita permite repetir a leitura sem criar prática', async () => 
   expect(article.querySelectorAll('math').length).toBe(5);
   expect(article.querySelectorAll('.native-percentage-grid > span')).toHaveLength(100);
   expect(article.querySelectorAll('.native-percentage-grid > .filled')).toHaveLength(15);
-  expect(fetchMock).toHaveBeenCalledTimes(2);
-  expect(fetchMock.mock.calls.every(([, options]) => !options?.method)).toBe(true);
+  // Duas leituras da aula (a que falhou e a repetida) e nenhuma chamada à API.
+  expect(documentCalls(fetchMock.mock.calls)).toHaveLength(2);
+  expect(onlyStaticReads(fetchMock.mock.calls)).toBe(true);
 });
 
 it('trocar aula cancela a leitura anterior e ignora resposta tardia', async () => {
@@ -130,15 +137,13 @@ it('trocar aula cancela a leitura anterior e ignora resposta tardia', async () =
   let signal!: AbortSignal;
   vi.stubGlobal(
     'fetch',
-    vi
-      .fn()
-      .mockImplementationOnce((_url, options) => {
-        signal = options.signal;
-        return new Promise((resolve) => {
-          finish = resolve;
-        });
-      })
-      .mockResolvedValue({ ok: true, json: async () => documentFor('S02') }),
+    lessonFetch('S02').mockImplementationOnce((url, options) => {
+      expect(url).toContain('lesson-documents/P01');
+      signal = options!.signal!;
+      return new Promise((resolve) => {
+        finish = resolve as (value: unknown) => void;
+      });
+    }),
   );
   const ui = render(<NativeLesson topicId="P01" />);
   ui.rerender(<NativeLesson topicId="S02" />);

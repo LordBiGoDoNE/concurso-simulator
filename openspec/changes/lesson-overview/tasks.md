@@ -49,8 +49,8 @@ Nos grupos de conteúdo, há também a conferência de fidelidade (D6).
 
 ## 2. Resumos de Administrativo (A01–A06, A08), depende de 1
 
-- [ ] 2.1 Escrever os resumos de A01–A06 e A08 (D6) e conferir a fidelidade de cada um.
-- [ ] 2.2 Passar a verificação do acervo e habilitar os resumos no app local.
+- [x] 2.1 Escrever os resumos de A01–A06 e A08 (D6) e conferir a fidelidade de cada um.
+- [x] 2.2 Passar a verificação do acervo e habilitar os resumos no app local.
 
 ## 3. Resumos das disciplinas comuns (P01–P10, I01–I10, M01–M12), depende de 1
 

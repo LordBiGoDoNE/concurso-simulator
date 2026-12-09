@@ -15,7 +15,8 @@ public record ExamText(String text, List<ImageRef> images) {
     public ExamText {
         TextRules.content(Objects.requireNonNull(text), STATEMENT_MAX, "Texto do bloco");
         images = List.copyOf(Objects.requireNonNull(images));
-        if (text.isBlank() && images.isEmpty()) throw new IllegalArgumentException("Bloco sem texto nem imagem");
+        if (TextRules.isBlank(text) && images.isEmpty())
+            throw new IllegalArgumentException("Bloco sem texto nem imagem");
         if (images.size() > IMAGES_PER_BLOCK) throw new IllegalArgumentException("Imagens demais no bloco");
         if (new HashSet<>(images.stream().map(ImageRef::sha256).toList()).size() != images.size())
             throw new IllegalArgumentException("Imagem repetida no bloco");

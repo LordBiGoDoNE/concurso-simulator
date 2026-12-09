@@ -27,9 +27,32 @@ final class TextRules {
         return value;
     }
 
+    /**
+     * Branco no sentido de D3: vazio ou só caracteres de {@code str.isspace()} do Python (o script da skill). Mais
+     * amplo que {@link String#isBlank()}, que não trata U+00A0, U+2007 e U+202F como branco.
+     */
+    static boolean isBlank(String value) {
+        for (int i = 0; i < value.length(); i++) if (!isSpace(value.charAt(i))) return false;
+        return true;
+    }
+
+    private static boolean isSpace(char c) {
+        return (c >= 0x09 && c <= 0x0D)
+                || (c >= 0x1C && c <= 0x20)
+                || c == 0x85
+                || c == 0xA0
+                || c == 0x1680
+                || (c >= 0x2000 && c <= 0x200A)
+                || c == 0x2028
+                || c == 0x2029
+                || c == 0x202F
+                || c == 0x205F
+                || c == 0x3000;
+    }
+
     /** Texto obrigatório e não vazio. */
     static String required(String value, int maximum, String field) {
-        if (value == null || value.isBlank()) throw new IllegalArgumentException(field + " obrigatório");
+        if (value == null || isBlank(value)) throw new IllegalArgumentException(field + " obrigatório");
         return content(value, maximum, field);
     }
 

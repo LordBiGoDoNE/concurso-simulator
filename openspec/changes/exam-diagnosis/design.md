@@ -97,17 +97,32 @@ DELETE.
   - chaves `^[a-z0-9][a-z0-9-]{0,63}$`, únicas, todas usadas;
   - os canônicos precisam existir (`Discipline`, `Topic`, `TargetRole`);
   - o tópico canônico precisa pertencer à disciplina canônica da disciplina dona.
+- **Prova:**
+  - `year` inteiro de 1900 a 2100;
+  - `appliedOn`, quando presente, no formato `AAAA-MM-DD` e data existente no calendário,
+    de `0001-01-01` a `9999-12-31` (ex.: `2026-02-30` e `0000-01-01` são recusados, como em
+    `date.fromisoformat`);
+  - `answerKeyNote`, quando presente, de 1 a 2.000 caracteres.
 - **Questões:**
   - de 1 a 200, com `number` entre 1 e 999, sem repetição;
+  - `page`, quando presente, inteiro de 1 a 9.999;
+  - `theme`, quando presente, de 1 a 200 caracteres;
   - de 2 a 10 alternativas, com letras `^[A-Z]$` únicas;
   - gabarito e marcações entre as letras das alternativas.
 - **Textos:**
   - enunciado e resolução até 20.000 caracteres;
   - alternativa até 10.000 caracteres;
   - nomes e títulos até 200 caracteres;
+  - limites contados em unidades UTF-16 (`String.length()` em Java);
+  - texto opcional, quando presente, segue as regras do obrigatório (não vazio);
   - sem marcação (`QuestionTextSafety.looksLikeMarkup`);
-  - sem caracteres de controle, exceto `\n` e `\t`;
-  - cada bloco precisa ter texto não vazio ou pelo menos uma imagem.
+  - sem caracteres de controle: U+0000–U+001F e U+007F–U+009F (C0, DEL e C1, os mesmos
+    de `Character.isISOControl`), exceto `\n` (U+000A) e `\t` (U+0009); logo `\r` é
+    recusado, inclusive em `\r\n`;
+  - cada bloco precisa ter texto não vazio ou pelo menos uma imagem;
+  - texto "vazio" inclui texto só de espaços, no conjunto de `str.isspace()` do Python
+    (U+0009–U+000D, U+001C–U+0020, U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029,
+    U+202F, U+205F, U+3000), mais amplo que `String.isBlank()`.
 - **Imagens:**
   - até 120 por pacote, 1 MiB cada e 8 MiB no total; até 8 por bloco;
   - somente PNG/JPEG, conferidos por magic bytes;
@@ -117,12 +132,21 @@ DELETE.
   - `description` obrigatória, com 1 a 2.000 caracteres.
 - **Cota:** até 30 provas por conta (409 `EXAM_QUOTA_EXCEEDED`).
 
+**Motivo da recusa** (`INVALID_PACKAGE{reason}`, genérico, sem trecho do pacote):
+`TOO_LARGE`, `MALFORMED_JSON` (UTF-8, BOM, duplicado, profundidade, sintaxe),
+`UNEXPECTED_STRUCTURE` (campo extra, ausente, nulo ou de tipo errado; `format`),
+`INVALID_CONTENT` (limites, chaves, catálogo, letras, datas, textos), `MARKUP`,
+`INVALID_IMAGE` (Base64, mídia, SHA-256, referências, totais) e `OUTCOME_MISMATCH`.
+A profundidade conta como o script: o escalar mais interno também é um nível.
+
 **Digest:** SHA-256 do JSON canônico do pacote validado.
 
 - Chaves ordenadas, sem espaços, UTF-8.
 - Cada imagem é representada só pelo `sha256` e pelo `mediaType`.
 - Vetores compartilhados entre Java e Python ficam em
   `skills/taken-exam-extraction/references/taken-exam-digest-vectors.json` (D11).
+- Casos de borda de aceitação/recusa compartilhados entre Java e Python ficam em
+  `skills/taken-exam-extraction/references/taken-exam-parity-cases.json`.
 
 ## D4. Catálogo próprio das provas
 

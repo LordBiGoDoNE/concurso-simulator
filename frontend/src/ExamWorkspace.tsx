@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { CurrentIdentity } from './identity-api';
 import { apiBaseUrl } from './http-client';
-import { examAccessLost, examErrorMessage } from './exam-diagnosis-api';
+import { examAccessLost, examErrorMessage, examPasswordChangeRequired } from './exam-diagnosis-api';
 import { enabledExamSections, type ExamSection, type StudyRoute } from './study-navigation';
 import type { TopicShortcuts } from './AttemptResult';
 import ExamDiagnosisView, { type ExamAccessLost } from './ExamDiagnosisView';
@@ -46,7 +46,9 @@ function GuestInvite({ identity, onBeforeLogin }: { identity: CurrentIdentity; o
 
 /**
  * Área "Minhas provas" (#/provas). Montada com `key` igual à identidade (troca de conta remonta e limpa tudo);
- * nada vai para storage. 401/403/404 limpam o conteúdo privado e pedem nova conferência da sessão.
+ * nada vai para storage. 401/403/404 limpam o conteúdo privado e pedem nova conferência da sessão; a troca de senha
+ * pendente (403 `PASSWORD_CHANGE_REQUIRED`) também limpa, mas fica explicada no painel, sem reconferir a sessão: a
+ * identidade não muda e a reconferência remontaria a área e repetiria a consulta.
  */
 export default function ExamWorkspace({
   identity,
@@ -67,6 +69,7 @@ export default function ExamWorkspace({
 }) {
   const [listRefresh, setListRefresh] = useState(0);
   const [notice, setNotice] = useState('');
+  const [blocked, setBlocked] = useState('');
   const listHeading = useRef<HTMLHeadingElement>(null);
   const previousExam = useRef(examId);
   const route = useRef(onRouteChange);
@@ -74,6 +77,12 @@ export default function ExamWorkspace({
   const unavailable = useRef(onUnavailable);
   unavailable.current = onUnavailable;
   const lose = useCallback<ExamAccessLost>((error, action) => {
+    if (examPasswordChangeRequired(error)) {
+      route.current({ examId: undefined }, true);
+      setNotice('');
+      setBlocked(examErrorMessage(error, action));
+      return true;
+    }
     if (!examAccessLost(error)) return false;
     // A prova do endereço não é reaberta depois da nova conferência de sessão.
     route.current({ examId: undefined }, true);
@@ -110,7 +119,15 @@ export default function ExamWorkspace({
         {notice}
       </p>
       {/* Grupos 9 e 10: as seções questoes, refazer e plano entram aqui, cada uma com a sua tela. */}
-      {section === undefined && (
+      {blocked && (
+        <div>
+          <p role="alert">{blocked} O conteúdo privado saiu da tela.</p>
+          <button className="secondary" onClick={() => setBlocked('')}>
+            Tentar de novo
+          </button>
+        </div>
+      )}
+      {!blocked && section === undefined && (
         <>
           {examId && (
             <ExamDiagnosisView

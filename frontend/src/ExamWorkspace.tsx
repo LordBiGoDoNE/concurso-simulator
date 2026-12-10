@@ -6,6 +6,8 @@ import { enabledExamSections, type ExamSection, type StudyRoute } from './study-
 import type { TopicShortcuts } from './AttemptResult';
 import ExamDiagnosisView, { type ExamAccessLost } from './ExamDiagnosisView';
 import ExamImport from './ExamImport';
+import ExamQuestionList from './ExamQuestionList';
+import ExamRetry from './ExamRetry';
 import TakenExamList from './TakenExamList';
 import './styles/exams.css';
 
@@ -109,7 +111,21 @@ export default function ExamWorkspace({
       <p role="status" aria-live="polite" className="exam-meta">
         {notice}
       </p>
-      {/* Grupos 9 e 10: as seções questoes, refazer e plano entram aqui, cada uma com a sua tela. */}
+      {/* Grupo 9: Questões de provas e Refazer erradas; o parâmetro `prova` vira o filtro de prova. Grupo 10: plano. */}
+      {section === 'questoes' && (
+        <ExamQuestionList
+          examId={examId}
+          onExamChange={(id) => onRouteChange({ examSection: 'questoes', examId: id }, true)}
+          onAccessLost={lose}
+        />
+      )}
+      {section === 'refazer' && (
+        <ExamRetry
+          examId={examId}
+          onExamChange={(id) => onRouteChange({ examSection: 'refazer', examId: id }, true)}
+          onAccessLost={lose}
+        />
+      )}
       {section === undefined && (
         <>
           {examId && (
@@ -125,6 +141,16 @@ export default function ExamWorkspace({
               onAccessLost={lose}
               shortcuts={shortcuts}
             />
+          )}
+          {examId && (
+            <nav className="exam-tabs exam-shortcuts" aria-label="Atalhos desta prova">
+              <button onClick={() => onRouteChange({ examSection: 'questoes', examId })}>
+                Ver as questões desta prova
+              </button>
+              <button onClick={() => onRouteChange({ examSection: 'refazer', examId })}>
+                Refazer as erradas desta prova
+              </button>
+            </nav>
           )}
           {/* Lista e importação seguem montadas durante o diagnóstico: um envio em andamento não é interrompido. */}
           <div hidden={!!examId}>

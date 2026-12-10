@@ -59,3 +59,29 @@ describe('endereços públicos de estudo', () => {
     expect(result.notice).not.toBe('');
   });
 });
+
+describe('área Minhas provas', () => {
+  const examId = '70000000-0000-4000-8000-000000000001';
+  it('restaura a prova escolhida e omite os parâmetros fora de #/provas', () => {
+    const route = { ...emptyLessonLocation, area: 'exams' as const, examId };
+    expect(routeHash(route)).toBe(`#/provas?prova=${examId}`);
+    expect(parseStudyRoute(routeHash(route))).toEqual({ route, notice: '' });
+    expect(parseStudyRoute('#/provas')).toEqual({ route: { ...emptyLessonLocation, area: 'exams' }, notice: '' });
+    expect(routeHash({ ...route, area: 'lessons' })).toBe('#/aulas');
+  });
+  it.each([
+    '#/provas?prova=7000000A-0000-4000-8000-00000000000B',
+    '#/provas?prova=../admin',
+    `#/provas?prova=${examId}&prova=${examId}`,
+    '#/provas?secao=questoes',
+    '#/provas?secao=importar',
+    `#/aulas?prova=${examId}`,
+    '#/simulados?secao=plano',
+    '#/provas/123',
+  ])('descarta prova ou seção inválida em %s', (hash) => {
+    const result = parseStudyRoute(hash);
+    expect(result.notice).not.toBe('');
+    expect(result.route.examId).toBeUndefined();
+    expect(result.route.examSection).toBeUndefined();
+  });
+});

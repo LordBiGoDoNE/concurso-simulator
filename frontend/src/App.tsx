@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LoginPanel from './LoginPanel';
 import QuestionBrowser from './QuestionBrowser';
 import AttemptWorkspace from './AttemptWorkspace';
+import ExamWorkspace, { type ExamRoutePatch } from './ExamWorkspace';
 import LessonPracticeWorkspace, { type PracticeRequest } from './LessonPracticeWorkspace';
 import type { TopicShortcuts } from './AttemptResult';
 import StudyHome from './StudyHome';
@@ -19,6 +20,7 @@ const areaNames: Record<Area, string> = {
   lessons: 'Aulas',
   practice: 'Práticas',
   questions: 'Banco de questões',
+  exams: 'Minhas provas',
 };
 
 export default function App() {
@@ -26,6 +28,8 @@ export default function App() {
   const area = route.area;
   const [runActive, setRunActive] = useState(false);
   const [lessonsOpened, setLessonsOpened] = useState(area === 'lessons');
+  // Minhas provas só consulta a API depois da primeira visita à área.
+  const [examsOpened, setExamsOpened] = useState(area === 'exams');
   const lesson = area === 'lessons' ? lessons.find((topic) => topic.id === route.topicId) : undefined;
   const pageHeading = useRef<HTMLHeadingElement>(null);
   const previousArea = useRef(area);
@@ -36,6 +40,7 @@ export default function App() {
   }
   useEffect(() => {
     if (area === 'lessons') setLessonsOpened(true);
+    if (area === 'exams') setExamsOpened(true);
     if (previousArea.current !== area && !practiceFocus.current) pageHeading.current?.focus();
     practiceFocus.current = false;
     previousArea.current = area;
@@ -87,14 +92,21 @@ export default function App() {
     [backToLesson],
   );
   const lastAccountId = useRef<string | null>(null);
-  const changedIdentity = useCallback((value: CurrentIdentity | null) => {
-    if (value?.connected) {
-      if (lastAccountId.current && lastAccountId.current !== value.id) setPrivateNotice('');
-      lastAccountId.current = value.id;
-    }
-    setIdentity(value);
-    setChecking(false);
-  }, []);
+  const changedIdentity = useCallback(
+    (value: CurrentIdentity | null) => {
+      if (value?.connected) {
+        if (lastAccountId.current && lastAccountId.current !== value.id) {
+          setPrivateNotice('');
+          // A prova aberta pertence à conta anterior: a nova conta não a consulta.
+          updateRoute({ examId: undefined }, true);
+        }
+        lastAccountId.current = value.id;
+      } else if (value && lastAccountId.current) updateRoute({ examId: undefined }, true);
+      setIdentity(value);
+      setChecking(false);
+    },
+    [updateRoute],
+  );
   const checkingIdentity = useCallback(() => setChecking(true), []);
   const privateUnavailable = useCallback(() => {
     setIdentity(null);
@@ -104,6 +116,16 @@ export default function App() {
     );
     window.dispatchEvent(new Event('identity-recheck'));
   }, []);
+  const examUnavailable = useCallback((message: string) => {
+    setIdentity(null);
+    setChecking(true);
+    setPrivateNotice(message);
+    window.dispatchEvent(new Event('identity-recheck'));
+  }, []);
+  const examRoute = useCallback(
+    (patch: ExamRoutePatch, replace?: boolean) => updateRoute({ ...patch, area: 'exams' }, replace),
+    [updateRoute],
+  );
   const beforeLogin = useCallback(() => {
     if (
       !identity?.connected &&
@@ -247,6 +269,26 @@ export default function App() {
           )}
           <div hidden={area !== 'questions'}>
             <QuestionBrowser />
+          </div>
+          {checking && area === 'exams' && <p role="status">Conferindo acesso a Minhas provas…</p>}
+          {!checking && !identity && area === 'exams' && (
+            <p role="alert">
+              Sessão indisponível. Minhas provas exige uma conta conectada; use Atualizar sessão para tentar de novo.
+            </p>
+          )}
+          <div hidden={checking || area !== 'exams'}>
+            {examsOpened && identity && (
+              <ExamWorkspace
+                key={identity.connected ? identity.id : 'visitor'}
+                identity={identity}
+                section={route.examSection}
+                examId={route.examId}
+                onRouteChange={examRoute}
+                onUnavailable={examUnavailable}
+                onBeforeLogin={beforeLogin}
+                shortcuts={shortcuts}
+              />
+            )}
           </div>
           <footer className="availability">
             <a

@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { lessons, lessonSupportsRole, studyCatalog } from './study-catalog';
 
+const examIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
 const areaPaths = {
   home: 'inicio',
   lessons: 'aulas',
   attempts: 'simulados',
   practice: 'praticas',
   questions: 'questoes',
+  exams: 'provas',
 } as const;
 export type Area = keyof typeof areaPaths;
 export interface LessonLocation {
@@ -15,8 +18,16 @@ export interface LessonLocation {
   search: string;
   topicId: string;
 }
+/** Seções de `#/provas` previstas no design (D10); a lista/diagnóstico/importação é a seção padrão (sem `secao`). */
+export type ExamSection = 'questoes' | 'refazer' | 'plano';
+/** Seções aceitas no endereço. Os grupos 9 e 10 habilitam `questoes`, `refazer` e `plano` junto com as telas. */
+export const enabledExamSections: readonly ExamSection[] = [];
 export interface StudyRoute extends LessonLocation {
   area: Area;
+  /** Somente em `#/provas` (parâmetro `secao`). */
+  examSection?: ExamSection;
+  /** Somente em `#/provas` (parâmetro `prova`, UUID em minúsculas). */
+  examId?: string;
 }
 export const emptyLessonLocation: LessonLocation = { roleId: '', disciplineId: '', search: '', topicId: '' };
 const initialRoute: StudyRoute = { area: 'home', ...emptyLessonLocation };
@@ -41,6 +52,8 @@ export function routeHash(route: StudyRoute) {
   if (route.disciplineId) params.set('disciplina', route.disciplineId);
   if (route.search) params.set('busca', route.search);
   if (route.topicId && route.area !== 'lessons') params.set('aula', route.topicId);
+  if (route.area === 'exams' && route.examSection) params.set('secao', route.examSection);
+  if (route.area === 'exams' && route.examId) params.set('prova', route.examId);
   const path = areaPaths[route.area] + (route.area === 'lessons' && route.topicId ? '/' + route.topicId : '');
   return '#/' + path + (params.size ? '?' + params.toString() : '');
 }
@@ -53,7 +66,13 @@ export function parseStudyRoute(hash: string): { route: StudyRoute; notice: stri
   if (!area) return { route: { ...initialRoute }, notice: invalidNotice };
   const params = new URLSearchParams(match[3]);
   let invalid = false;
-  const allowed = ['cargo', 'disciplina', 'busca', ...(area === 'lessons' ? [] : ['aula'])];
+  const allowed = [
+    'cargo',
+    'disciplina',
+    'busca',
+    ...(area === 'lessons' ? [] : ['aula']),
+    ...(area === 'exams' ? ['secao', 'prova'] : []),
+  ];
   params.forEach((_, key) => {
     if (!allowed.includes(key) || params.getAll(key).length !== 1) invalid = true;
   });
@@ -69,6 +88,14 @@ export function parseStudyRoute(hash: string): { route: StudyRoute; notice: stri
   if (match[2] && area !== 'lessons') invalid = true;
   if (topic && !lessons.some((t) => t.id === topic)) invalid = true;
   else route.topicId = topic;
+  if (area === 'exams') {
+    const section = read('secao'),
+      exam = read('prova');
+    if (section && !enabledExamSections.includes(section as ExamSection)) invalid = true;
+    else if (section) route.examSection = section as ExamSection;
+    if (exam && !examIdPattern.test(exam)) invalid = true;
+    else if (exam) route.examId = exam;
+  }
   const search = read('busca');
   // eslint-disable-next-line no-control-regex -- remove de propósito caracteres de controle da busca vinda da URL.
   route.search = search.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 160);

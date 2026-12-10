@@ -30,7 +30,7 @@ export default function AttemptPractice({
   ref?: Ref<AttemptPracticeHandle>;
   reviewActive?: boolean;
   initial: RunView;
-  onUnavailable: () => void;
+  onUnavailable: (error?: unknown) => void;
   onFinished?: (view: RunView) => void;
   onPractice?: (selection: DirectedPractice) => void;
 }) {

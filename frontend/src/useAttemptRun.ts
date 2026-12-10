@@ -26,7 +26,11 @@ interface Job {
   commandId: string;
   expectedVersion?: number;
 }
-export function useAttemptRun(initial: RunView, onUnavailable: () => void, transport: RunTransport = defaultTransport) {
+export function useAttemptRun(
+  initial: RunView,
+  onUnavailable: (error?: unknown) => void,
+  transport: RunTransport = defaultTransport,
+) {
   const [view, setView] = useState(initial);
   const server = useRef(initial);
   const [phase, setPhase] = useState<Phase>('saved');
@@ -65,7 +69,7 @@ export function useAttemptRun(initial: RunView, onUnavailable: () => void, trans
       if (!controller.signal.aborted) setResult(value);
     } catch (error) {
       if (!controller.signal.aborted) {
-        if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) unavailable.current();
+        if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) unavailable.current(error);
         else setResultFailed(true);
       }
     }
@@ -99,7 +103,7 @@ export function useAttemptRun(initial: RunView, onUnavailable: () => void, trans
       if (controller.signal.aborted) return;
       blocked.current = true;
       if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) {
-        unavailable.current();
+        unavailable.current(error);
         return;
       }
       const conflict = error instanceof AttemptApiError && error.status === 409;
@@ -166,7 +170,7 @@ export function useAttemptRun(initial: RunView, onUnavailable: () => void, trans
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) {
-        unavailable.current();
+        unavailable.current(error);
         return;
       }
       setPhase('failed');
@@ -218,7 +222,7 @@ export function useAttemptRun(initial: RunView, onUnavailable: () => void, trans
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) {
-        unavailable.current();
+        unavailable.current(error);
         return;
       }
       if (error instanceof AttemptApiError && error.status === 409) {

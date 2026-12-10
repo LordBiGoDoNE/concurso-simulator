@@ -1,5 +1,6 @@
 import { uuidPattern as uuid } from './contract';
 import { apiFetch, withAbortScope } from './http-client';
+import { rejectionCode } from './password-change';
 import type { Content, Detail } from './question-api';
 
 export interface AttemptItem extends Detail {
@@ -194,7 +195,9 @@ function request<T>(
       scope.throwIfAborted();
       const response = await apiFetch(url, { ...options, credentials: 'include', cache: 'no-store', signal: scope });
       // Access is already denied by the headers; a missing/broken body must not retain private state.
-      if ([401, 403, 404].includes(response.status)) throw new AttemptApiError(response.status);
+      // Only a 403 reads a bounded body, to tell a pending ADM password change from a lost session.
+      if (response.status === 403) throw new AttemptApiError(403, [], await rejectionCode(response));
+      if ([401, 404].includes(response.status)) throw new AttemptApiError(response.status);
       const body: unknown = await response.json();
       scope.throwIfAborted();
       if (!response.ok) {

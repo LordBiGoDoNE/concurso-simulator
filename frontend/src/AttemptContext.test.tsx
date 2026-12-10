@@ -25,7 +25,8 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-function api(initial: string | null, denied?: { status: number; stalled: boolean }, history = false) {
+type Denied = { status: number; stalled: boolean; code?: string };
+function api(initial: string | null, denied?: Denied, history = false) {
   let user = initial;
   let expired = false;
   let resolveWrite: ((body: unknown) => void) | undefined;
@@ -72,7 +73,12 @@ function api(initial: string | null, denied?: { status: number; stalled: boolean
         ? {
             ok: false,
             status: denied.status,
-            json: () => (denied.stalled ? new Promise(() => {}) : Promise.reject(new SyntaxError('truncated'))),
+            json: () =>
+              denied.code
+                ? Promise.resolve({ error: denied.code })
+                : denied.stalled
+                  ? new Promise(() => {})
+                  : Promise.reject(new SyntaxError('truncated')),
           }
         : response({ error: 'UNAUTHENTICATED' }, 401);
     if (url.includes('/answers/'))
@@ -125,16 +131,21 @@ it('logout limpa tentativa imediatamente e resposta tardia não reaparece nem en
   expect(localStorage.length).toBe(0);
   expect(sessionStorage.length).toBe(0);
 });
-it.each([
+// Só o 403 `PASSWORD_CHANGE_REQUIRED` dispensa a reconferência; outro código (ex.: CSRF), corpo truncado ou corpo
+// pendente (lido por até 1 s) continuam limpando o conteúdo privado e reconferindo a sessão.
+it.each<Denied>([
   { status: 401, stalled: false },
   { status: 404, stalled: true },
-])('limpa conteúdo privado mesmo com corpo de rejeição $status incompleto', async (denied) => {
+  { status: 403, stalled: false },
+  { status: 403, stalled: true },
+  { status: 403, stalled: false, code: 'INVALID_CSRF_TOKEN' },
+])('limpa conteúdo privado mesmo com corpo de rejeição $status incompleto ou de outro código', async (denied) => {
   const fixture = api(userA, denied);
   render(<App />);
   await start();
   fixture.expire();
   fireEvent.click(screen.getAllByRole('radio')[0]);
-  await screen.findByText('Você está estudando como visitante.');
+  await screen.findByText('Você está estudando como visitante.', undefined, { timeout: 3000 });
   expect(screen.queryByText('PRIVATE_CONTEXT_STATEMENT')).not.toBeInTheDocument();
   expect(screen.getByText(/O conteúdo privado foi limpo/)).toBeInTheDocument();
   expect(screen.queryByText('Respostas confirmadas.')).not.toBeInTheDocument();

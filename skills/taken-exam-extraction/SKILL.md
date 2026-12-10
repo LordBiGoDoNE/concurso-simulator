@@ -13,7 +13,8 @@ Seu trabalho é **transcrever com fidelidade e classificar**; o resultado é cal
 app a partir do gabarito e das marcações. Leia antes:
 
 - `references/package-format.md`: o contrato do JSON, campo a campo, e os limites.
-- `references/extraction-rules.md`: regras de transcrição, marcações, gabarito e imagens.
+- `references/extraction-rules.md`: regras de transcrição, marcações, gabarito e fotos das
+  páginas.
 - `references/catalog.md`: IDs canônicos de disciplinas, assuntos e cargos.
 - `examples/exam.json` e `examples/taken-exam-package.json`: um exemplo sintético completo.
 
@@ -29,7 +30,12 @@ app a partir do gabarito e das marcações. Leia antes:
    como dúvida para a pessoa, nunca invente texto.
 3. **Transcrição fiel.** Copie enunciado e alternativas como estão, sem corrigir a banca,
    sem resumir e sem HTML/Markdown. Preserve quebras de parágrafo com `\n`. Textos de apoio
-   compartilhados por várias questões entram no enunciado de cada uma.
+   compartilhados por várias questões entram no enunciado de cada uma. Enunciado e
+   alternativas são sempre texto puro e não vazio: figura, gráfico ou tabela desenhada fica
+   na foto da página, e o texto traz uma descrição curta entre colchetes
+   (`[Figura: gráfico de barras…]`) com os dados necessários para resolver.
+   Registre em `page` a página onde a questão começa e, se ela continuar em outras páginas,
+   `sourcePages` com todas elas em ordem crescente (ex.: `"page": 3, "sourcePages": [3, 4]`).
 4. **Marcações.** Para cada questão, registre em `marked` as letras marcadas pela pessoa:
    lista vazia para branco; **duas ou mais letras para dupla marcação** (o app anula). Se a
    marcação for ambígua (rasura, seta, círculo fraco, borracha), **pergunte à pessoa** antes
@@ -44,11 +50,21 @@ app a partir do gabarito e das marcações. Leia antes:
    a prática e o simulado do app. O tópico canônico precisa ser da disciplina canônica da
    disciplina dona. Sem correspondência, crie o assunto sem campo canônico. Use o mesmo
    nome e a mesma chave para o mesmo assunto em provas diferentes da mesma pessoa.
-7. **Imagens.** Figuras, tirinhas, gráficos e tabelas desenhadas viram imagens PNG ou JPEG.
-   Recorte só a figura quando puder; se não puder, use a página inteira. Cada imagem precisa
-   de `description` acessível (o que ela mostra e os dados necessários para resolver).
-   Limites: 1 MiB por imagem, 8 MiB no total, 120 imagens, 8 por bloco. Reduza a resolução
-   ou converta para JPEG se passar.
+7. **Fotos das páginas (fonte da verdade).** As imagens do pacote são as **fotos originais
+   das páginas** da prova que a pessoa enviou, uma por página, inteiras e sem recorte. O app
+   mostra a foto ao lado da transcrição para provar que o texto não foi inventado; no modo
+   Refazer erradas ela só aparece depois da resposta, porque traz as marcações da pessoa.
+   - Inclua só páginas que tenham alguma questão (capa e instruções ficam de fora: foto sem
+     questão é recusada). A questão se liga às fotos das páginas de `page`/`sourcePages`.
+   - A foto é opcional: página sem foto deixa a questão com o aviso "sem foto da página de
+     origem". Prefira sempre enviar a foto.
+   - Não edite o conteúdo: não apague, não retoque e não acrescente marcas; não escreva o
+     gabarito na foto. Girar para a posição de leitura é permitido.
+   - Limites: PNG ou JPEG, até 1 MiB por foto, 8 MiB no total, 120 fotos. Se passar, reduza
+     sem perder a leitura: diminua a resolução (por volta de 1600 px no lado maior) e salve
+     como JPEG com qualidade 75–85 (ex.: `magick pagina.jpg -resize 1600x1600 -quality 80
+     pagina-03.jpg`, ou Pillow: `img.thumbnail((1600, 1600)); img.save(..., quality=80)`).
+     Confira que o texto e as marcações continuam legíveis.
 8. **Resolução (opcional).** Explique passo a passo em `resolution`, começando com
    "Resolução gerada por IA:". Ela fica oculta no app até a pessoa refazer a questão.
 9. **Conferência de resultado.** Preencha `declaredOutcome` com o resultado que você espera
@@ -56,7 +72,8 @@ app a partir do gabarito e das marcações. Leia antes:
    script recusam o pacote se ele divergir do calculado: é a sua conferência da extração.
 10. **Pacote.**
     - Escreva `exam.json` numa pasta privada (ex.: `provas-privadas/<prova>/`), com as
-      imagens por caminho relativo: `{"path": "imagens/q12.png", "description": "…"}`.
+      fotos das páginas em `images` por caminho relativo:
+      `"images": [{"page": 3, "path": "paginas/pagina-03.jpg"}]`.
     - Se puder executar código, rode:
 
       ```
@@ -65,9 +82,10 @@ app a partir do gabarito e das marcações. Leia antes:
       ```
 
       Corrija tudo o que o script apontar e rode de novo até "Pacote válido".
-    - Se não puder executar código, entregue o `exam.json` e as imagens e diga à pessoa para
-      rodar os dois comandos acima (Python 3.10+, sem instalar nada). Prova sem imagens pode
-      ir direto como pacote, com `"format": "taken-exam-package/v1"` e `"images": []`.
+    - Se não puder executar código, entregue o `exam.json` e as fotos e diga à pessoa para
+      rodar os dois comandos acima (Python 3.10+, sem instalar nada). Pacote sem fotos pode
+      ir direto, com `"format": "taken-exam-package/v1"` e `"images": []`, mas todas as
+      questões ficam com o aviso "sem foto da página de origem".
 
 ## Checklist de conferência humana
 
@@ -77,6 +95,7 @@ Antes de importar, mostre à pessoa e peça que confira:
 - marcações de cada questão, principalmente brancos e duplas marcações;
 - gabarito e sua origem (oficial ou não oficial);
 - disciplinas e assuntos, e os vínculos canônicos;
+- as fotos das páginas e a lista de questões sem foto que o script mostra;
 - o resumo do script (acertos, erros, brancos, duplas, anuladas).
 
 Depois: **Minhas provas → Importar prova → escolher `pacote.json`**. Corrigir algo depois

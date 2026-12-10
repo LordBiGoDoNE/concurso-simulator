@@ -43,49 +43,41 @@ final class ExamRows {
 
     private ExamRows() {}
 
-    record Ref(String sha256, String description) {}
+    record Option(String letter, String text) {}
 
-    record Block(String text, List<Ref> images) {}
+    record Photo(int page, String sha256) {}
 
-    record Option(String letter, String text, List<Ref> images) {}
-
-    /** Conteúdo da questão gravado em {@code ed_question.payload}. */
-    record Payload(String theme, Integer page, Block statement, List<Option> alternatives, Block resolution) {}
+    /**
+     * Conteúdo da questão gravado em {@code ed_question.payload}: textos puros, páginas de origem e as fotos dessas
+     * páginas (página → SHA-256). A ligação que autoriza servir a foto fica em {@code ed_question_image}.
+     */
+    record Payload(
+            String theme,
+            Integer page,
+            List<Integer> sourcePages,
+            String statement,
+            List<Option> alternatives,
+            String resolution,
+            List<Photo> photos) {}
 
     static String payload(ExamQuestion q) {
         var options = q.alternatives().stream()
-                .map(a -> new Option(a.letter().toString(), a.content().text(), refs(a.content())))
+                .map(a -> new Option(a.letter().toString(), a.content().text()))
                 .toList();
         return JSON.writeValueAsString(new Payload(
                 q.theme().orElse(null),
                 q.page().orElse(null),
-                block(q.statement()),
+                q.sourcePages(),
+                q.statement().text(),
                 options,
-                q.resolution().map(ExamRows::block).orElse(null)));
-    }
-
-    private static Block block(ExamText text) {
-        return new Block(text.text(), refs(text));
-    }
-
-    private static List<Ref> refs(ExamText text) {
-        return text.images().stream()
-                .map(i -> new Ref(i.sha256(), i.description()))
-                .toList();
-    }
-
-    private static ExamText text(Block block) {
-        return new ExamText(
-                block.text(),
-                block.images().stream()
-                        .map(r -> new ImageRef(r.sha256(), r.description()))
-                        .toList());
+                q.resolution().map(ExamText::text).orElse(null),
+                q.photos().stream().map(p -> new Photo(p.page(), p.sha256())).toList()));
     }
 
     static ExamQuestion question(UUID id, int number, String subjectKey, String answerKey, String marked, String json) {
         var payload = JSON.readValue(json, Payload.class);
         var alternatives = payload.alternatives().stream()
-                .map(o -> new Alternative(Letter.of(o.letter()), text(new Block(o.text(), o.images()))))
+                .map(o -> new Alternative(Letter.of(o.letter()), new ExamText(o.text())))
                 .toList();
         return ExamQuestion.create(
                 id,
@@ -93,12 +85,17 @@ final class ExamRows {
                 subjectKey,
                 payload.theme(),
                 payload.page(),
-                text(payload.statement()),
+                // Gravadas as páginas efetivas: vazia (sem página) volta a ser "não declarada".
+                payload.sourcePages().isEmpty() ? null : payload.sourcePages(),
+                new ExamText(payload.statement()),
                 alternatives,
                 answerKey == null ? AnswerKey.voided() : AnswerKey.of(Letter.of(answerKey)),
                 new MarkedAnswer(
                         marked.chars().mapToObj(c -> new Letter((char) c)).toList()),
-                payload.resolution() == null ? null : text(payload.resolution()),
+                payload.resolution() == null ? null : new ExamText(payload.resolution()),
+                payload.photos().stream()
+                        .map(p -> new SourcePhoto(p.page(), p.sha256()))
+                        .toList(),
                 null);
     }
 

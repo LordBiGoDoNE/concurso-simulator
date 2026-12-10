@@ -529,15 +529,15 @@ paths:
       - {in: path, name: questionId, required: true, schema: {type: string, format: uuid}}
       - {in: path, name: sha256, required: true, schema: {type: string, pattern: '^[0-9a-f]{64}$'}}
     get:
-      summary: Ler uma imagem referenciada por uma questão de prova própria (JSON com Base64)
+      summary: Ler a foto de uma página de origem de uma questão de prova própria (JSON com Base64)
       description: >-
-        Somente se a questão é do dono e referencia a imagem; outro dono, outra prova, imagem não referenciada e
-        inexistente são indistinguíveis (404). JSON em vez de bytes, sem content sniffing; description é o texto
-        alternativo. Nenhum parâmetro de consulta; no-store.
+        Somente se a questão é do dono e está ligada à foto da página; outro dono, outra prova, foto não ligada à
+        questão e inexistente são indistinguíveis (404). JSON em vez de bytes, sem content sniffing; description é o
+        texto alternativo ("Foto da página N da prova"). Nenhum parâmetro de consulta; no-store.
       operationId: getExamQuestionImage
       security: [{sessionCookie: []}]
       responses:
-        '200': {description: Imagem PNG ou JPEG em Base64; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/ExamImageContent'}}}}
+        '200': {description: Foto PNG ou JPEG em Base64; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/ExamImageContent'}}}}
         '400': {$ref: '#/components/responses/QuestionInvalid'}
         '401': {$ref: '#/components/responses/AttemptUnauthenticated'}
         '403': {$ref: '#/components/responses/TakenExamForbidden'}
@@ -1960,28 +1960,24 @@ components:
           minItems: 1
           maxItems: 20
           items: {type: string, pattern: '^(discipline|subject):[a-z0-9][a-z0-9-]{0,63}$'}
-    ExamImageRef:
+    ExamSourcePhoto:
       type: object
       additionalProperties: false
-      required: [sha256, description]
+      description: >-
+        Foto original de uma página de origem da questão (fonte da verdade da transcrição); os bytes vêm de
+        /images/{sha256}.
+      required: [page, sha256, description]
       properties:
+        page: {type: integer, minimum: 1, maximum: 9999}
         sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
-        description: {type: string, description: Texto alternativo da imagem}
-    ExamTextBlock:
-      type: object
-      additionalProperties: false
-      required: [text, images]
-      properties:
-        text: {type: string}
-        images: {type: array, maxItems: 8, items: {$ref: '#/components/schemas/ExamImageRef'}}
+        description: {type: string, description: 'Texto alternativo: Foto da página N da prova'}
     ExamAlternative:
       type: object
       additionalProperties: false
-      required: [letter, text, images]
+      required: [letter, text]
       properties:
         letter: {type: string, pattern: '^[A-Z]$'}
         text: {type: string}
-        images: {type: array, maxItems: 8, items: {$ref: '#/components/schemas/ExamImageRef'}}
     ExamAnswer:
       type: object
       additionalProperties: false
@@ -2014,8 +2010,11 @@ components:
         Questão de prova do dono, com a prova de origem, a marcação e o resultado original. answer e resolution são
         nulos enquanto notebook=PENDING; resolution também é nula quando a prova não trouxe resolução. retryCount
         conta as novas tentativas. markedIncludesKey só não é nulo em ANNULLED_MULTIPLE_MARK: diz se a letra certa
-        estava entre as marcadas, também enquanto PENDING, sem revelar qual é.
-      required: [id, examId, examTitle, answerKeySource, number, theme, page, discipline, subject, statement, alternatives, marked, outcome, markedIncludesKey, notebook, answer, resolution, retryCount]
+        estava entre as marcadas, também enquanto PENDING, sem revelar qual é. sourcePages são as páginas de origem
+        (sourcePages do pacote ou [page]; vazia sem página) e photos, as fotos dessas páginas que vieram no pacote, em
+        ordem de página, também enquanto PENDING (são a prova com as marcações da pessoa, não o gabarito); photos
+        vazia significa questão sem fonte para conferir.
+      required: [id, examId, examTitle, answerKeySource, number, theme, page, sourcePages, photos, discipline, subject, statement, alternatives, marked, outcome, markedIncludesKey, notebook, answer, resolution, retryCount]
       properties:
         id: {type: string, format: uuid}
         examId: {type: string, format: uuid}
@@ -2024,16 +2023,18 @@ components:
         number: {type: integer, minimum: 1, maximum: 999}
         theme: {type: [string, 'null']}
         page: {type: [integer, 'null'], minimum: 1, maximum: 9999}
+        sourcePages: {type: array, maxItems: 10, items: {type: integer, minimum: 1, maximum: 9999}}
+        photos: {type: array, maxItems: 10, items: {$ref: '#/components/schemas/ExamSourcePhoto'}}
         discipline: {$ref: '#/components/schemas/ExamQuestionDiscipline'}
         subject: {$ref: '#/components/schemas/ExamQuestionSubject'}
-        statement: {$ref: '#/components/schemas/ExamTextBlock'}
+        statement: {type: string, minLength: 1}
         alternatives: {type: array, minItems: 2, maxItems: 10, items: {$ref: '#/components/schemas/ExamAlternative'}}
         marked: {type: array, uniqueItems: true, maxItems: 10, items: {type: string, pattern: '^[A-Z]$'}}
         outcome: {type: string, enum: [CORRECT, WRONG, BLANK, ANNULLED_MULTIPLE_MARK, VOIDED_BY_BOARD]}
         markedIncludesKey: {type: [boolean, 'null']}
         notebook: {type: string, enum: [PENDING, RESOLVED, NOT_IN_NOTEBOOK]}
         answer: {oneOf: [{$ref: '#/components/schemas/ExamAnswer'}, {enum: [null]}]}
-        resolution: {oneOf: [{$ref: '#/components/schemas/ExamTextBlock'}, {enum: [null]}]}
+        resolution: {type: [string, 'null'], minLength: 1}
         retryCount: {type: integer, minimum: 0}
     ExamQuestionPage:
       type: object
@@ -2073,7 +2074,7 @@ components:
         chosenLetter: {type: string, pattern: '^[A-Z]$'}
         correct: {type: boolean}
         correctLetter: {type: string, pattern: '^[A-Z]$'}
-        resolution: {oneOf: [{$ref: '#/components/schemas/ExamTextBlock'}, {enum: [null]}]}
+        resolution: {type: [string, 'null'], minLength: 1}
         notebook: {type: string, enum: [PENDING, RESOLVED, NOT_IN_NOTEBOOK]}
         answeredAt: {type: string, format: date-time}
         replayed: {type: boolean}
@@ -2176,8 +2177,9 @@ components:
       description: >-
         Pacote taken-exam-package/v1 (D3), equivalente ao JSON Schema da skill
         (skills/taken-exam-extraction/references/taken-exam-package.v1.schema.json), conferido por teste de contrato.
-        Regras que o JSON Schema não expressa (chaves usadas, letras, imagens referenciadas, SHA-256, Base64 canônico,
-        bytes, texto sem marcação) ficam em package-format.md e no validador do servidor.
+        Regras que o JSON Schema não expressa (chaves usadas, letras, sourcePages crescente e começando em page, fotos
+        de página únicas e usadas por alguma questão, SHA-256, Base64 canônico, bytes, texto sem marcação e não vazio)
+        ficam em package-format.md e no validador do servidor. images são as fotos originais das páginas da prova.
       type: "object"
       additionalProperties: false
       required: ["format", "exam", "disciplines", "subjects", "questions", "images"]
@@ -2187,36 +2189,22 @@ components:
         disciplines: {"type": "array", "minItems": 1, "maxItems": 20, "items": {"type": "object", "additionalProperties": false, "required": ["key", "name"], "properties": {"key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"}, "name": {"type": "string", "minLength": 1, "maxLength": 200}, "canonicalDisciplineId": {"enum": ["portugues", "matematica-raciocinio", "informatica", "conhecimentos-administrativos", "conhecimentos-escolares"]}}}}
         subjects: {"type": "array", "minItems": 1, "maxItems": 200, "items": {"type": "object", "additionalProperties": false, "required": ["key", "disciplineKey", "name"], "properties": {"key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"}, "disciplineKey": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"}, "name": {"type": "string", "minLength": 1, "maxLength": 200}, "canonicalTopicId": {"enum": ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10", "M11", "M12", "I01", "I02", "I03", "I04", "I05", "I06", "I07", "I08", "I09", "I10", "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11"]}}}}
         questions: {"type": "array", "minItems": 1, "maxItems": 200, "items": {"$ref": "#/components/schemas/TakenExamPackageQuestion"}}
-        images: {"type": "array", "maxItems": 120, "items": {"type": "object", "additionalProperties": false, "required": ["sha256", "mediaType", "base64"], "properties": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "mediaType": {"enum": ["image/png", "image/jpeg"]}, "base64": {"type": "string", "minLength": 4, "pattern": "^[A-Za-z0-9+/]*={0,2}$"}}}}
-    TakenExamPackageImageRef:
-      type: "object"
-      additionalProperties: false
-      required: ["sha256", "description"]
-      properties:
-        sha256: {"type": "string", "pattern": "^[0-9a-f]{64}$"}
-        description: {"type": "string", "minLength": 1, "maxLength": 2000}
+        images: {"type": "array", "maxItems": 120, "items": {"type": "object", "additionalProperties": false, "required": ["page", "sha256", "mediaType", "base64"], "properties": {"page": {"type": "integer", "minimum": 1, "maximum": 9999}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "mediaType": {"enum": ["image/png", "image/jpeg"]}, "base64": {"type": "string", "minLength": 4, "pattern": "^[A-Za-z0-9+/]*={0,2}$"}}}}
     TakenExamPackageStatement:
-      type: "object"
-      additionalProperties: false
-      required: ["text", "images"]
-      properties:
-        text: {"type": "string", "maxLength": 20000}
-        images: {"type": "array", "maxItems": 8, "items": {"$ref": "#/components/schemas/TakenExamPackageImageRef"}}
+      type: "string"
+      minLength: 1
+      maxLength: 20000
     TakenExamPackageResolution:
-      type: "object"
-      additionalProperties: false
-      required: ["text", "images"]
-      properties:
-        text: {"type": "string", "maxLength": 20000}
-        images: {"type": "array", "maxItems": 8, "items": {"$ref": "#/components/schemas/TakenExamPackageImageRef"}}
+      type: "string"
+      minLength: 1
+      maxLength: 20000
     TakenExamPackageAlternative:
       type: "object"
       additionalProperties: false
-      required: ["letter", "text", "images"]
+      required: ["letter", "text"]
       properties:
         letter: {"type": "string", "pattern": "^[A-Z]$"}
-        text: {"type": "string", "maxLength": 10000}
-        images: {"type": "array", "maxItems": 8, "items": {"$ref": "#/components/schemas/TakenExamPackageImageRef"}}
+        text: {"type": "string", "minLength": 1, "maxLength": 10000}
     TakenExamPackageAnswer:
       oneOf: [{"type": "object", "additionalProperties": false, "required": ["letter"], "properties": {"letter": {"type": "string", "pattern": "^[A-Z]$"}}}, {"type": "object", "additionalProperties": false, "required": ["voided"], "properties": {"voided": {"const": true}}}]
     TakenExamPackageQuestion:
@@ -2228,6 +2216,7 @@ components:
         subjectKey: {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"}
         theme: {"type": "string", "minLength": 1, "maxLength": 200}
         page: {"type": "integer", "minimum": 1, "maximum": 9999}
+        sourcePages: {"type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": {"type": "integer", "minimum": 1, "maximum": 9999}}
         statement: {"$ref": "#/components/schemas/TakenExamPackageStatement"}
         alternatives: {"type": "array", "minItems": 2, "maxItems": 10, "items": {"$ref": "#/components/schemas/TakenExamPackageAlternative"}}
         answer: {"$ref": "#/components/schemas/TakenExamPackageAnswer"}

@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Objects;
 
-/** Imagem da prova (PNG ou JPEG), conferida por magic bytes e SHA-256. Até 1 MiB. */
+/** Conteúdo da foto de página da prova (PNG ou JPEG), conferido por magic bytes e SHA-256. Até 1 MiB. */
 public final class ExamImage {
     public static final int MAX_BYTES = 1024 * 1024;
 

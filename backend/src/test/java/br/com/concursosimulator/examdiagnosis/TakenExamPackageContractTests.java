@@ -43,10 +43,11 @@ class TakenExamPackageContractTests {
 
     @Test
     void annotationsAreOnlyIgnoredAsKeywordsNotAsPropertyNames() throws Exception {
-        var ref = map(map(map(openApi().get("properties")).get("questions")).get("items"));
-        var statement = map(map(ref.get("properties")).get("statement"));
-        var image = map(map(map(statement.get("properties")).get("images")).get("items"));
-        assertThat(map(image.get("properties"))).containsKeys("sha256", "description");
+        // "title" é anotação como palavra-chave, mas aqui é um campo da prova e precisa ser comparado.
+        var exam = map(map(openApi().get("properties")).get("exam"));
+        assertThat(map(exam.get("properties"))).containsKeys("title", "key");
+        var image = map(map(map(openApi().get("properties")).get("images")).get("items"));
+        assertThat(map(image.get("properties"))).containsKeys("page", "sha256", "mediaType", "base64");
     }
 
     @SuppressWarnings("unchecked")

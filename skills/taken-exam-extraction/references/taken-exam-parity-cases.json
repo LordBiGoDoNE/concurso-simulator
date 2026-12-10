@@ -138,8 +138,7 @@
           "path": [
             "questions",
             0,
-            "statement",
-            "text"
+            "statement"
           ],
           "value": "\u00a0"
         }
@@ -153,8 +152,7 @@
           "path": [
             "questions",
             0,
-            "statement",
-            "text"
+            "statement"
           ],
           "value": "\u2007"
         }
@@ -168,8 +166,7 @@
           "path": [
             "questions",
             0,
-            "statement",
-            "text"
+            "statement"
           ],
           "value": "\u202f"
         }
@@ -286,23 +283,6 @@
       ]
     },
     {
-      "name": "descricao-imagem-so-nbsp",
-      "accepted": false,
-      "set": [
-        {
-          "path": [
-            "questions",
-            2,
-            "statement",
-            "images",
-            0,
-            "description"
-          ],
-          "value": "\u00a0"
-        }
-      ]
-    },
-    {
       "name": "resolucao-so-nbsp",
       "accepted": false,
       "set": [
@@ -310,23 +290,21 @@
           "path": [
             "questions",
             0,
-            "resolution",
-            "text"
+            "resolution"
           ],
           "value": "\u00a0"
         }
       ]
     },
     {
-      "name": "bloco-com-imagem-e-texto-so-nbsp",
-      "accepted": true,
+      "name": "enunciado-com-foto-da-pagina-e-texto-so-nbsp",
+      "accepted": false,
       "set": [
         {
           "path": [
             "questions",
             2,
-            "statement",
-            "text"
+            "statement"
           ],
           "value": "\u00a0"
         }
@@ -353,8 +331,7 @@
           "path": [
             "questions",
             0,
-            "statement",
-            "text"
+            "statement"
           ],
           "value": "\u00a0Assinale a alternativa correta.\u00a0"
         }
@@ -550,8 +527,7 @@
           "path": [
             "questions",
             0,
-            "statement",
-            "text"
+            "statement"
           ],
           "value": "Linha\r\nseguinte"
         }
@@ -591,8 +567,7 @@
           "path": [
             "questions",
             0,
-            "statement",
-            "text"
+            "statement"
           ],
           "value": "Linha\n\tseguinte"
         }
@@ -606,8 +581,7 @@
           "path": [
             "questions",
             0,
-            "statement",
-            "text"
+            "statement"
           ],
           "value": "Veja <b>isto</b>"
         }
@@ -634,10 +608,337 @@
           "path": [
             "questions",
             0,
-            "statement",
-            "text"
+            "statement"
           ],
           "value": "Se 2 < 3, assinale a alternativa correta."
+        }
+      ]
+    },
+    {
+      "name": "alternativa-vazia",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "questions",
+            0,
+            "alternatives",
+            1,
+            "text"
+          ],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "name": "enunciado-em-bloco-com-imagens",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "questions",
+            0,
+            "statement"
+          ],
+          "value": {
+            "text": "Enunciado",
+            "images": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "source-pages-so-com-page",
+      "accepted": true,
+      "set": [
+        {
+          "path": [
+            "questions",
+            0,
+            "sourcePages"
+          ],
+          "value": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "source-pages-amplia-para-outra-foto",
+      "accepted": true,
+      "set": [
+        {
+          "path": [
+            "questions",
+            0,
+            "sourcePages"
+          ],
+          "value": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "source-pages-vazia",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "questions",
+            2,
+            "sourcePages"
+          ],
+          "value": []
+        }
+      ]
+    },
+    {
+      "name": "source-pages-fora-de-ordem",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "questions",
+            2,
+            "sourcePages"
+          ],
+          "value": [
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "source-pages-repetida",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "questions",
+            2,
+            "sourcePages"
+          ],
+          "value": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "source-pages-nao-comeca-em-page",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "questions",
+            2,
+            "sourcePages"
+          ],
+          "value": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "source-pages-com-11-paginas",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "questions",
+            2,
+            "sourcePages"
+          ],
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "name": "source-pages-pagina-zero",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "questions",
+            2,
+            "sourcePages"
+          ],
+          "value": [
+            3,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "source-pages-pagina-texto",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "questions",
+            2,
+            "sourcePages"
+          ],
+          "value": [
+            3,
+            "4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "foto-de-pagina-sem-questao",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "images",
+            1,
+            "page"
+          ],
+          "value": 9
+        }
+      ]
+    },
+    {
+      "name": "foto-de-pagina-repetida",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "images",
+            1,
+            "page"
+          ],
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "foto-de-pagina-zero",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "images",
+            0,
+            "page"
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "foto-de-pagina-acima-de-9999",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "images",
+            0,
+            "page"
+          ],
+          "value": 10000
+        }
+      ]
+    },
+    {
+      "name": "foto-de-pagina-texto",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "images",
+            0,
+            "page"
+          ],
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "name": "foto-repetida-em-duas-paginas",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "images",
+            1,
+            "sha256"
+          ],
+          "value": "b06f221e25c370ea819f9d10f9b29a9c4e0638b41cff2428c68e9600ec955af2"
+        },
+        {
+          "path": [
+            "images",
+            1,
+            "base64"
+          ],
+          "value": "iVBORw0KGgoAAAANSUhEUgAAALQAAADwCAAAAACMbxGUAAABdklEQVR42u3dQQ6CMBAFUI7tSbguKtEuDBCj0M60rwuixsVblD+dRup0SzimpOgl2YCGho6Gnt6jvN38fNn5PnT36IPr3oAeB13m6MfrTVy4GxH6+jl9PL/bzmbomOjoFRHaehoaGhoaGhr6AD1HGNDQJ6KlBzR018UFGroNWnpAQ4/RuUBDV0VLD2jokbbFoKEroaUHNHSfxQUauilaekBD9965QEM3QEsPaOgeiws0dGO09ICGzl9coKHDoaUHNPTwz7lAQ5+Plh7Q0NDQ0NCWppc2wNDQ0gMaWnE5PWSgob9HSw9o6H6LCzR0M7T0gIYepXOBXtHlTOkpE/p5FvZ6HnYa9ENb0InSA7oa+kWGvrq4VEiPv8MFuhl6fl6a7o9ZmkJDQ0NDQ9v3iNXhQkNLD2hoxcVRztAOzYaGVlzi/1gdGlp6QEOPU1ygoQOipQc09AidCzR0ZbT0gIb2L9jQ0G5EaGhoaGhoaGhoaOhf0PlGSvQd+pc5i/sNJDUAAAAASUVORK5CYII="
+        }
+      ]
+    },
+    {
+      "name": "foto-sem-pagina",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "images",
+            0
+          ],
+          "value": {
+            "sha256": "b06f221e25c370ea819f9d10f9b29a9c4e0638b41cff2428c68e9600ec955af2",
+            "mediaType": "image/png",
+            "base64": "iVBORw0KGgoAAAANSUhEUgAAALQAAADwCAAAAACMbxGUAAABdklEQVR42u3dQQ6CMBAFUI7tSbguKtEuDBCj0M60rwuixsVblD+dRup0SzimpOgl2YCGho6Gnt6jvN38fNn5PnT36IPr3oAeB13m6MfrTVy4GxH6+jl9PL/bzmbomOjoFRHaehoaGhoaGhr6AD1HGNDQJ6KlBzR018UFGroNWnpAQ4/RuUBDV0VLD2jokbbFoKEroaUHNHSfxQUauilaekBD9965QEM3QEsPaOgeiws0dGO09ICGzl9coKHDoaUHNPTwz7lAQ5+Plh7Q0NDQ0NCWppc2wNDQ0gMaWnE5PWSgob9HSw9o6H6LCzR0M7T0gIYepXOBXtHlTOkpE/p5FvZ6HnYa9ENb0InSA7oa+kWGvrq4VEiPv8MFuhl6fl6a7o9ZmkJDQ0NDQ9v3iNXhQkNLD2hoxcVRztAOzYaGVlzi/1gdGlp6QEOPU1ygoQOipQc09AidCzR0ZbT0gIb2L9jQ0G5EaGhoaGhoaGhoaOhf0PlGSvQd+pc5i/sNJDUAAAAASUVORK5CYII="
+          }
+        }
+      ]
+    },
+    {
+      "name": "foto-com-descricao",
+      "accepted": false,
+      "set": [
+        {
+          "path": [
+            "images",
+            0,
+            "description"
+          ],
+          "value": "Foto da p\u00e1gina 2"
+        }
+      ]
+    },
+    {
+      "name": "foto-da-pagina-4-usada-por-sourcePages",
+      "accepted": true,
+      "set": [
+        {
+          "path": [
+            "images",
+            1,
+            "page"
+          ],
+          "value": 4
         }
       ]
     }

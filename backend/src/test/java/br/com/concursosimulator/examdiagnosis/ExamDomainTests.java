@@ -31,14 +31,12 @@ class ExamDomainTests {
     @Test
     void unicodeSpacesWithoutBreakAreBlankLikeInThePythonScript() {
         for (var blank : List.of(" ", " ", " ", "　", " ", "  	")) {
-            assertThatIllegalArgumentException().isThrownBy(() -> new ExamText(blank, List.of()));
+            assertThatIllegalArgumentException().isThrownBy(() -> new ExamText(blank));
             assertThatIllegalArgumentException().isThrownBy(() -> new ExamDiscipline("d", blank, null));
         }
-        assertThat(new ExamText(" ", List.of(new ImageRef("b".repeat(64), "Figura"))).images())
-                .hasSize(1);
-        assertThat(new ExamText("a b", List.of()).text()).isEqualTo("a b");
+        assertThat(new ExamText("a b").text()).isEqualTo("a b");
         assertThat(new ExamDiscipline("d", "Língua Portuguesa", null).name()).contains(" ");
-        assertThat(new ExamText("​", List.of()).text()).isEqualTo("​"); // não é branco no Python
+        assertThat(new ExamText("​").text()).isEqualTo("​"); // não é branco no Python
     }
 
     @Test
@@ -47,33 +45,29 @@ class ExamDomainTests {
         assertThatIllegalArgumentException().isThrownBy(() -> Letter.of("AB"));
         assertThatIllegalArgumentException().isThrownBy(() -> marked("A", "A"));
         assertThatIllegalArgumentException().isThrownBy(() -> AnswerKey.of(null));
-        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText(" ", List.of()));
-        assertThat(new ExamText("", List.of(new ImageRef("b".repeat(64), "Figura"))).images())
-                .hasSize(1);
-        assertThatIllegalArgumentException().isThrownBy(() -> ExamText.of("texto\u0007", List.of(), 100, "Enunciado"));
-        assertThatIllegalArgumentException().isThrownBy(() -> ExamText.of("a\r\nb", List.of(), 100, "Enunciado"));
-        assertThat(ExamText.of("linha\n\tcom tab", List.of(), 100, "Enunciado").text())
-                .contains("\t");
-        assertThatIllegalArgumentException().isThrownBy(() -> ExamText.of("x".repeat(101), List.of(), 100, "E"));
-        assertThatIllegalArgumentException().isThrownBy(() -> ExamText.of("\uD800", List.of(), 100, "E"));
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText(" "));
+        // Sem imagens dentro do texto: a figura aparece na foto da página, então o texto nunca pode ser vazio.
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText(""));
+        assertThatIllegalArgumentException().isThrownBy(() -> ExamText.of("texto\u0007", 100, "Enunciado"));
+        assertThatIllegalArgumentException().isThrownBy(() -> ExamText.of("a\r\nb", 100, "Enunciado"));
+        assertThat(ExamText.of("linha\n\tcom tab", 100, "Enunciado").text()).contains("\t");
+        assertThatIllegalArgumentException().isThrownBy(() -> ExamText.of("x".repeat(101), 100, "E"));
+        assertThatIllegalArgumentException().isThrownBy(() -> ExamText.of("\uD800", 100, "E"));
         // O construtor canônico, usado pela reconstrução da persistência, aplica as mesmas regras de texto.
-        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("texto\u0007", List.of()));
-        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("a\r\nb", List.of()));
-        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("x\uDC00", List.of()));
-        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("x\uD800", List.of()));
-        assertThatIllegalArgumentException()
-                .isThrownBy(() -> new ExamText("x".repeat(ExamText.STATEMENT_MAX + 1), List.of()));
-        assertThat(new ExamText("x".repeat(ExamText.STATEMENT_MAX), List.of()).text())
-                .hasSize(ExamText.STATEMENT_MAX);
-        assertThat(new ExamText("emoji 😀\n\tok", List.of()).text()).contains("\t");
-        assertThatIllegalArgumentException().isThrownBy(() -> new ImageRef("B".repeat(64), "Figura"));
-        assertThatIllegalArgumentException().isThrownBy(() -> new ImageRef("b".repeat(64), " "));
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("texto\u0007"));
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("a\r\nb"));
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("x\uDC00"));
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("x\uD800"));
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("x".repeat(ExamText.STATEMENT_MAX + 1)));
+        assertThat(new ExamText("x".repeat(ExamText.STATEMENT_MAX)).text()).hasSize(ExamText.STATEMENT_MAX);
+        assertThat(new ExamText("emoji 😀\n\tok").text()).contains("\t");
+        assertThatIllegalArgumentException().isThrownBy(() -> new SourcePhoto(1, "B".repeat(64)));
+        assertThatIllegalArgumentException().isThrownBy(() -> new SourcePhoto(0, "b".repeat(64)));
+        assertThatIllegalArgumentException().isThrownBy(() -> new PagePhoto(ExamQuestion.MAX_PAGE + 1, png()));
+        assertThat(new SourcePhoto(4, "b".repeat(64)).description()).isEqualTo("Foto da página 4 da prova");
         assertThatIllegalArgumentException().isThrownBy(() -> metadata("Chave-Maiuscula"));
         assertThatIllegalArgumentException().isThrownBy(() -> metadata("-comeca-com-hifen"));
         assertThatIllegalArgumentException().isThrownBy(() -> new PackageDigest("abc"));
-        var images = new ArrayList<ImageRef>();
-        for (int i = 0; i < 9; i++) images.add(new ImageRef(String.format("%064x", i), "Figura " + i));
-        assertThatIllegalArgumentException().isThrownBy(() -> new ExamText("", images));
     }
 
     @Test
@@ -91,11 +85,13 @@ class ExamDomainTests {
                 "crase",
                 null,
                 null,
+                null,
                 longest,
                 alternatives("A", "B"),
                 key("A"),
                 marked("A"),
                 longest,
+                List.of(),
                 null);
         assertThat(question.statement().text()).hasSize(ExamText.STATEMENT_MAX);
         assertThat(question.resolution()).contains(longest);
@@ -106,18 +102,55 @@ class ExamDomainTests {
         var id = UUID.randomUUID();
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> ExamQuestion.create(
-                        id, 1, "crase", null, null, text("E"), alternatives("A"), key("A"), marked(), null, null));
-        assertThatIllegalArgumentException()
-                .isThrownBy(() -> ExamQuestion.create(
-                        id, 1, "crase", null, null, text("E"), alternatives("A", "A"), key("A"), marked(), null, null));
-        assertThatIllegalArgumentException()
-                .isThrownBy(() -> ExamQuestion.create(
-                        id, 1, "crase", null, null, text("E"), alternatives("A", "B"), key("C"), marked(), null, null));
+                        id,
+                        1,
+                        "crase",
+                        null,
+                        null,
+                        null,
+                        text("E"),
+                        alternatives("A"),
+                        key("A"),
+                        marked(),
+                        null,
+                        List.of(),
+                        null));
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> ExamQuestion.create(
                         id,
                         1,
                         "crase",
+                        null,
+                        null,
+                        null,
+                        text("E"),
+                        alternatives("A", "A"),
+                        key("A"),
+                        marked(),
+                        null,
+                        List.of(),
+                        null));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> ExamQuestion.create(
+                        id,
+                        1,
+                        "crase",
+                        null,
+                        null,
+                        null,
+                        text("E"),
+                        alternatives("A", "B"),
+                        key("C"),
+                        marked(),
+                        null,
+                        List.of(),
+                        null));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> ExamQuestion.create(
+                        id,
+                        1,
+                        "crase",
+                        null,
                         null,
                         null,
                         text("E"),
@@ -125,13 +158,38 @@ class ExamDomainTests {
                         key("A"),
                         marked("E"),
                         null,
+                        List.of(),
                         null));
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> ExamQuestion.create(
-                        id, 0, "crase", null, null, text("E"), alternatives("A", "B"), key("A"), marked(), null, null));
+                        id,
+                        0,
+                        "crase",
+                        null,
+                        null,
+                        null,
+                        text("E"),
+                        alternatives("A", "B"),
+                        key("A"),
+                        marked(),
+                        null,
+                        List.of(),
+                        null));
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> ExamQuestion.create(
-                        id, 1, "crase", null, 0, text("E"), alternatives("A", "B"), key("A"), marked(), null, null));
+                        id,
+                        1,
+                        "crase",
+                        null,
+                        0,
+                        null,
+                        text("E"),
+                        alternatives("A", "B"),
+                        key("A"),
+                        marked(),
+                        null,
+                        List.of(),
+                        null));
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> ExamQuestion.create(
                         id,
@@ -139,11 +197,13 @@ class ExamDomainTests {
                         "crase",
                         null,
                         null,
+                        null,
                         text("E"),
                         alternatives("A", "B"),
                         key("A"),
                         marked("B"),
                         null,
+                        List.of(),
                         CORRECT));
         var ok = ExamQuestion.create(
                 id,
@@ -151,11 +211,13 @@ class ExamDomainTests {
                 "crase",
                 "Crase antes de palavra feminina",
                 3,
+                null,
                 text("E"),
                 alternatives("A", "B"),
                 key("A"),
                 marked("B"),
                 text("Resolução"),
+                List.of(),
                 WRONG);
         assertThat(ok.outcome()).isEqualTo(WRONG);
         assertThat(ok.theme()).contains("Crase antes de palavra feminina");
@@ -179,11 +241,13 @@ class ExamDomainTests {
                 "crase",
                 null,
                 null,
+                null,
                 text("E"),
                 alternatives("A", "B"),
                 key("A"),
                 marked(),
                 null,
+                List.of(),
                 null));
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> TakenExam.create(id, OWNER, meta, digest, NOW, catalog(), repeated, List.of()));
@@ -192,43 +256,100 @@ class ExamDomainTests {
         unknown.add(question(7, "desconhecido", "A", "A"));
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> TakenExam.create(id, OWNER, meta, digest, NOW, catalog(), unknown, List.of()));
-        // referência a imagem ausente
-        var withImage = new ArrayList<>(questions());
-        withImage.add(ExamQuestion.create(
-                UUID.randomUUID(),
-                7,
+    }
+
+    /** Questão com páginas de origem e fotos: cada questão se liga às fotos das suas páginas que vieram no pacote. */
+    static ExamQuestion onPages(int number, Integer page, List<Integer> sourcePages, SourcePhoto... photos) {
+        return ExamQuestion.create(
+                UUID.nameUUIDFromBytes(("p" + number).getBytes()),
+                number,
                 "crase",
                 null,
-                null,
-                new ExamText("Veja a figura", List.of(new ImageRef("c".repeat(64), "Figura"))),
+                page,
+                sourcePages,
+                text("Enunciado " + number),
                 alternatives("A", "B"),
                 key("A"),
                 marked("A"),
                 null,
-                null));
+                List.of(photos),
+                null);
+    }
+
+    @Test
+    void sourcePagesDefaultToPageAndMustBeAscendingAndStartAtPage() {
+        assertThat(onPages(7, 4, null).sourcePages()).containsExactly(4);
+        assertThat(onPages(7, null, null).sourcePages()).isEmpty();
+        assertThat(onPages(7, 4, List.of(4, 5, 7)).sourcePages()).containsExactly(4, 5, 7);
+        assertThatIllegalArgumentException().isThrownBy(() -> onPages(7, 4, List.of(4, 4)));
+        assertThatIllegalArgumentException().isThrownBy(() -> onPages(7, 4, List.of(5, 4)));
+        assertThatIllegalArgumentException().isThrownBy(() -> onPages(7, 4, List.of(3, 4)));
+        assertThatIllegalArgumentException().isThrownBy(() -> onPages(7, null, List.of(4)));
+        assertThatIllegalArgumentException().isThrownBy(() -> onPages(7, 4, List.of()));
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> TakenExam.create(id, OWNER, meta, digest, NOW, catalog(), withImage, List.of()));
-        // imagem sem referência
-        var png = png();
+                .isThrownBy(() -> onPages(7, 1, List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)));
+        assertThatIllegalArgumentException().isThrownBy(() -> onPages(7, 4, List.of(4, 10_000)));
+        // Fotos só das páginas de origem, uma por página, em ordem de página.
+        var four = new SourcePhoto(4, "4".repeat(64));
+        var five = new SourcePhoto(5, "5".repeat(64));
+        assertThat(onPages(7, 4, List.of(4, 5), five, four).photos()).containsExactly(four, five);
+        assertThatIllegalArgumentException().isThrownBy(() -> onPages(7, 4, null, five));
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> TakenExam.create(id, OWNER, meta, digest, NOW, catalog(), questions(), List.of(png)));
-        // imagem referenciada e presente
-        var referenced = new ArrayList<>(questions());
-        referenced.add(ExamQuestion.create(
-                UUID.randomUUID(),
-                7,
-                "crase",
-                null,
-                null,
-                new ExamText("Veja a figura", List.of(new ImageRef(png.sha256(), "Figura"))),
-                alternatives("A", "B"),
-                key("A"),
-                marked("A"),
-                null,
-                null));
-        assertThat(TakenExam.create(id, OWNER, meta, digest, NOW, catalog(), referenced, List.of(png))
-                        .images())
-                .hasSize(1);
+                .isThrownBy(() -> onPages(7, 4, null, four, new SourcePhoto(4, "6".repeat(64))));
+        assertThat(onPages(7, 4, List.of(4, 5)).photos()).isEmpty(); // sem foto: sem fonte, mas válida
+    }
+
+    @Test
+    void pagePhotosAreOptionalOnePerPageAndAlwaysUsedByAQuestion() {
+        var id = UUID.randomUUID();
+        var meta = metadata("prova");
+        var digest = new PackageDigest(DIGEST);
+        var page3 = photo(3, 1);
+        var page4 = photo(4, 2);
+        var linked = new ArrayList<>(questions());
+        linked.add(onPages(7, 3, List.of(3, 4), page3.source(), page4.source()));
+        linked.add(onPages(8, 4, null, page4.source()));
+        var exam = TakenExam.create(id, OWNER, meta, digest, NOW, catalog(), linked, List.of(page4, page3));
+        assertThat(exam.photos()).extracting(PagePhoto::page).containsExactly(3, 4);
+        // Sem nenhuma foto: válido (as questões ficam sem fonte).
+        var withoutPhotos = new ArrayList<>(questions());
+        withoutPhotos.add(onPages(7, 3, List.of(3, 4)));
+        assertThat(TakenExam.create(id, OWNER, meta, digest, NOW, catalog(), withoutPhotos, List.of())
+                        .photos())
+                .isEmpty();
+        // Foto de página que nenhuma questão usa.
+        assertThatIllegalArgumentException()
+                .isThrownBy(
+                        () -> TakenExam.create(id, OWNER, meta, digest, NOW, catalog(), questions(), List.of(page3)));
+        // Duas fotos para a mesma página e a mesma foto em duas páginas.
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> TakenExam.create(
+                        id, OWNER, meta, digest, NOW, catalog(), linked, List.of(page3, page4, photo(4, 3))));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> TakenExam.create(
+                        id,
+                        OWNER,
+                        meta,
+                        digest,
+                        NOW,
+                        catalog(),
+                        linked,
+                        List.of(page3, new PagePhoto(4, page3.image()))));
+        // Questão sem a ligação à foto da sua página que veio no pacote.
+        var unlinked = new ArrayList<>(questions());
+        unlinked.add(onPages(7, 3, List.of(3, 4), page3.source()));
+        unlinked.add(onPages(8, 4, null, page4.source()));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() ->
+                        TakenExam.create(id, OWNER, meta, digest, NOW, catalog(), unlinked, List.of(page3, page4)));
+        // Ligação a uma foto que não veio no pacote.
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> TakenExam.create(id, OWNER, meta, digest, NOW, catalog(), linked, List.of(page3)));
+    }
+
+    static PagePhoto photo(int page, int seed) {
+        var bytes = new byte[] {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 0, 0, 0, (byte) seed};
+        return new PagePhoto(page, new ExamImage(ExamImage.sha256Of(bytes), ExamImage.MediaType.PNG, bytes));
     }
 
     @Test

@@ -1,6 +1,6 @@
 {
   "format": "taken-exam-digest-vectors/v1",
-  "rule": "SHA-256 do JSON canônico do pacote validado: chaves ordenadas por código, sem espaços, UTF-8 sem escape de não ASCII; cada imagem só com mediaType e sha256.",
+  "rule": "SHA-256 do JSON canônico do pacote validado: chaves ordenadas por código, sem espaços, UTF-8 sem escape de não ASCII; cada foto de página só com mediaType, page e sha256.",
   "vectors": [
     {
       "name": "minimo-com-escapes",
@@ -32,20 +32,15 @@
           {
             "number": 1,
             "subjectKey": "tema",
-            "statement": {
-              "text": "Linha 1\nLinha 2\tcom tab, acentuação, emoji 📘 e separador   fim",
-              "images": []
-            },
+            "statement": "Linha 1\nLinha 2\tcom tab, acentuação, emoji 📘 e separador   fim",
             "alternatives": [
               {
                 "letter": "A",
-                "text": "Sim",
-                "images": []
+                "text": "Sim"
               },
               {
                 "letter": "B",
-                "text": "Não",
-                "images": []
+                "text": "Não"
               }
             ],
             "answer": {
@@ -56,8 +51,8 @@
         ],
         "images": []
       },
-      "canonical": "{\"disciplines\":[{\"key\":\"geral\",\"name\":\"Geral\"}],\"exam\":{\"answerKeySource\":\"OFFICIAL_FINAL\",\"board\":\"Banca \\\\ B\",\"contest\":\"Concurso \\\"A\\\"\",\"key\":\"minima\",\"role\":\"Cargo\",\"title\":\"Mínima\",\"year\":2026},\"format\":\"taken-exam-package/v1\",\"images\":[],\"questions\":[{\"alternatives\":[{\"images\":[],\"letter\":\"A\",\"text\":\"Sim\"},{\"images\":[],\"letter\":\"B\",\"text\":\"Não\"}],\"answer\":{\"letter\":\"A\"},\"marked\":[],\"number\":1,\"statement\":{\"images\":[],\"text\":\"Linha 1\\nLinha 2\\tcom tab, acentuação, emoji 📘 e separador   fim\"},\"subjectKey\":\"tema\"}],\"subjects\":[{\"disciplineKey\":\"geral\",\"key\":\"tema\",\"name\":\"Tema\"}]}",
-      "sha256": "572b68398c931e247474b70d703d56c2ed00ddd15f570f62f78cd1bb368411ff"
+      "canonical": "{\"disciplines\":[{\"key\":\"geral\",\"name\":\"Geral\"}],\"exam\":{\"answerKeySource\":\"OFFICIAL_FINAL\",\"board\":\"Banca \\\\ B\",\"contest\":\"Concurso \\\"A\\\"\",\"key\":\"minima\",\"role\":\"Cargo\",\"title\":\"Mínima\",\"year\":2026},\"format\":\"taken-exam-package/v1\",\"images\":[],\"questions\":[{\"alternatives\":[{\"letter\":\"A\",\"text\":\"Sim\"},{\"letter\":\"B\",\"text\":\"Não\"}],\"answer\":{\"letter\":\"A\"},\"marked\":[],\"number\":1,\"statement\":\"Linha 1\\nLinha 2\\tcom tab, acentuação, emoji 📘 e separador   fim\",\"subjectKey\":\"tema\"}],\"subjects\":[{\"disciplineKey\":\"geral\",\"key\":\"tema\",\"name\":\"Tema\"}]}",
+      "sha256": "48f1ca22e41c31d9ce4c30dcb2e85c6115aac7a11bd55600c748b59b143a754d"
     },
     {
       "name": "exemplo-da-skill",
@@ -122,30 +117,23 @@
             "subjectKey": "crase",
             "theme": "Crase antes de palavra feminina",
             "page": 2,
-            "statement": {
-              "text": "Assinale a frase em que o acento indicativo de crase está empregado corretamente.",
-              "images": []
-            },
+            "statement": "Assinale a frase em que o acento indicativo de crase está empregado corretamente.",
             "alternatives": [
               {
                 "letter": "A",
-                "text": "Entreguei o ofício à diretora da escola.",
-                "images": []
+                "text": "Entreguei o ofício à diretora da escola."
               },
               {
                 "letter": "B",
-                "text": "Começou à chover durante a reunião.",
-                "images": []
+                "text": "Começou à chover durante a reunião."
               },
               {
                 "letter": "C",
-                "text": "Fiquei frente à frente com o problema.",
-                "images": []
+                "text": "Fiquei frente à frente com o problema."
               },
               {
                 "letter": "D",
-                "text": "Refiro-me à você, servidor recém-chegado.",
-                "images": []
+                "text": "Refiro-me à você, servidor recém-chegado."
               }
             ],
             "answer": {
@@ -155,39 +143,29 @@
               "B"
             ],
             "declaredOutcome": "WRONG",
-            "resolution": {
-              "text": "Resolução gerada por IA: há crase em \"à diretora\" porque o verbo entregar pede a preposição a e diretora admite o artigo a. Nas demais, não há artigo (verbo, palavra repetida, pronome de tratamento).",
-              "images": []
-            }
+            "resolution": "Resolução gerada por IA: há crase em \"à diretora\" porque o verbo entregar pede a preposição a e diretora admite o artigo a. Nas demais, não há artigo (verbo, palavra repetida, pronome de tratamento)."
           },
           {
             "number": 2,
             "subjectKey": "porcentagem",
             "page": 3,
-            "statement": {
-              "text": "Um material de escritório custava R$ 80,00 e teve aumento de 15%. Qual é o novo preço?",
-              "images": []
-            },
+            "statement": "Um material de escritório custava R$ 80,00 e teve aumento de 15%. Qual é o novo preço?",
             "alternatives": [
               {
                 "letter": "A",
-                "text": "R$ 90,00",
-                "images": []
+                "text": "R$ 90,00"
               },
               {
                 "letter": "B",
-                "text": "R$ 92,00",
-                "images": []
+                "text": "R$ 92,00"
               },
               {
                 "letter": "C",
-                "text": "R$ 95,00",
-                "images": []
+                "text": "R$ 95,00"
               },
               {
                 "letter": "D",
-                "text": "R$ 96,00",
-                "images": []
+                "text": "R$ 96,00"
               }
             ],
             "answer": {
@@ -202,35 +180,27 @@
             "number": 3,
             "subjectKey": "graficos",
             "page": 3,
-            "statement": {
-              "text": "O gráfico mostra o número de atendimentos por dia em uma semana. Em quantos dias houve mais atendimentos que no dia anterior?",
-              "images": [
-                {
-                  "description": "Gráfico de barras sintético com cinco dias úteis; as barras sobem de segunda a quarta e descem na quinta e na sexta.",
-                  "sha256": "8eae38ecc70b636df05d49c8219141183ae722b15b4972af88177fda152c2f24"
-                }
-              ]
-            },
+            "sourcePages": [
+              3,
+              4
+            ],
+            "statement": "O gráfico mostra o número de atendimentos por dia em uma semana. Em quantos dias houve mais atendimentos que no dia anterior?\n[Figura: gráfico de barras com cinco dias úteis; as barras sobem de segunda a quarta e descem na quinta e na sexta.]",
             "alternatives": [
               {
                 "letter": "A",
-                "text": "1",
-                "images": []
+                "text": "1"
               },
               {
                 "letter": "B",
-                "text": "2",
-                "images": []
+                "text": "2"
               },
               {
                 "letter": "C",
-                "text": "3",
-                "images": []
+                "text": "3"
               },
               {
                 "letter": "D",
-                "text": "4",
-                "images": []
+                "text": "4"
               }
             ],
             "answer": {
@@ -246,30 +216,23 @@
             "number": 4,
             "subjectKey": "lei-organica",
             "page": 4,
-            "statement": {
-              "text": "Segundo a Lei Orgânica fictícia deste exemplo, quem promulga as emendas à Lei Orgânica?",
-              "images": []
-            },
+            "statement": "Segundo a Lei Orgânica fictícia deste exemplo, quem promulga as emendas à Lei Orgânica?",
             "alternatives": [
               {
                 "letter": "A",
-                "text": "O Prefeito.",
-                "images": []
+                "text": "O Prefeito."
               },
               {
                 "letter": "B",
-                "text": "A Mesa da Câmara Municipal.",
-                "images": []
+                "text": "A Mesa da Câmara Municipal."
               },
               {
                 "letter": "C",
-                "text": "O Tribunal de Contas.",
-                "images": []
+                "text": "O Tribunal de Contas."
               },
               {
                 "letter": "D",
-                "text": "O Secretário de Governo.",
-                "images": []
+                "text": "O Secretário de Governo."
               }
             ],
             "answer": {
@@ -282,30 +245,23 @@
             "number": 5,
             "subjectKey": "porcentagem",
             "page": 4,
-            "statement": {
-              "text": "Questão que a banca anulou neste exemplo sintético.",
-              "images": []
-            },
+            "statement": "Questão que a banca anulou neste exemplo sintético.",
             "alternatives": [
               {
                 "letter": "A",
-                "text": "10%",
-                "images": []
+                "text": "10%"
               },
               {
                 "letter": "B",
-                "text": "20%",
-                "images": []
+                "text": "20%"
               },
               {
                 "letter": "C",
-                "text": "30%",
-                "images": []
+                "text": "30%"
               },
               {
                 "letter": "D",
-                "text": "40%",
-                "images": []
+                "text": "40%"
               }
             ],
             "answer": {
@@ -319,14 +275,21 @@
         ],
         "images": [
           {
-            "sha256": "8eae38ecc70b636df05d49c8219141183ae722b15b4972af88177fda152c2f24",
+            "page": 2,
+            "sha256": "b06f221e25c370ea819f9d10f9b29a9c4e0638b41cff2428c68e9600ec955af2",
             "mediaType": "image/png",
-            "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAASElEQVR42pXLyQ0AIAgEQMqhWHrGh8YDOZZkvkMs2kIq3A6tswJ+TgDPE5BjQ3mckB8/JCcM0cmCe4rwnzqYA4X7oGGfRphnADSmsxAA8LOyAAAAAElFTkSuQmCC"
+            "base64": "iVBORw0KGgoAAAANSUhEUgAAALQAAADwCAAAAACMbxGUAAABdklEQVR42u3dQQ6CMBAFUI7tSbguKtEuDBCj0M60rwuixsVblD+dRup0SzimpOgl2YCGho6Gnt6jvN38fNn5PnT36IPr3oAeB13m6MfrTVy4GxH6+jl9PL/bzmbomOjoFRHaehoaGhoaGhr6AD1HGNDQJ6KlBzR018UFGroNWnpAQ4/RuUBDV0VLD2jokbbFoKEroaUHNHSfxQUauilaekBD9965QEM3QEsPaOgeiws0dGO09ICGzl9coKHDoaUHNPTwz7lAQ5+Plh7Q0NDQ0NCWppc2wNDQ0gMaWnE5PWSgob9HSw9o6H6LCzR0M7T0gIYepXOBXtHlTOkpE/p5FvZ6HnYa9ENb0InSA7oa+kWGvrq4VEiPv8MFuhl6fl6a7o9ZmkJDQ0NDQ9v3iNXhQkNLD2hoxcVRztAOzYaGVlzi/1gdGlp6QEOPU1ygoQOipQc09AidCzR0ZbT0gIb2L9jQ0G5EaGhoaGhoaGhoaOhf0PlGSvQd+pc5i/sNJDUAAAAASUVORK5CYII="
+          },
+          {
+            "page": 3,
+            "sha256": "f0e33ab2ba55d38e134dbdafeeb7747d8b63ac3ec034ac4b20ce52be7fe27f48",
+            "mediaType": "image/png",
+            "base64": "iVBORw0KGgoAAAANSUhEUgAAALQAAADwCAAAAACMbxGUAAABc0lEQVR42u3cQQ6CMBAF0B7bk3hdjEZZqBCJoZ3pvFkQNCzeov3TloR2SVgtKXpJVtDQ0NHQ7VXrz6//LxvPQ0+P3rluFXQd9DpG3+6/4sJNROjzx/T++A46EaGHoqN3RGjraWhoaGhoaOgd9HVcQUOfgpYe0NCVmgs0dCe09ICGnqe5QEOHQUsPaOgpdy7Q0GPR0gMaesLmAg09Gi09oKFrv9A/EDzQ0NIDGrpqc4GGDoGWHtDQtXYu0NBd0NIDGtrOBRraRISG1lxGLV+hoX9HSw9o6ImbCzT0KLT0gIauvHOBhj4JLT2goSs0F2jozmjpAT0fuo36qPQ/6dHu7oc9boZAQx+ciM/ZmCs9EqLX4QEN/bk0vV+6H4CkPMuDToG2noaGnuRYDBo6Elp6QENDQ0NDe2N76voFGlp6QEPXbC7Q0EHQ0gMaeprmAg0dBy09oKELHItBQ/dGSw9oaGhoaGhoaGhoaGhoaOhNdL5Kib4BJcBlBYNCoUMAAAAASUVORK5CYII="
           }
         ]
       },
-      "canonical": "{\"disciplines\":[{\"canonicalDisciplineId\":\"portugues\",\"key\":\"portugues\",\"name\":\"Língua Portuguesa\"},{\"canonicalDisciplineId\":\"matematica-raciocinio\",\"key\":\"matematica\",\"name\":\"Matemática\"},{\"key\":\"legislacao-municipal\",\"name\":\"Legislação Municipal\"}],\"exam\":{\"answerKeyNote\":\"Exemplo sintético: gabarito resolvido sem fonte oficial. Confira com o gabarito da banca.\",\"answerKeySource\":\"UNOFFICIAL\",\"appliedOn\":\"2026-11-29\",\"board\":\"Banca Fictícia\",\"canonicalRoleId\":\"assistente-administrativo\",\"contest\":\"Concurso Exemplo 01/2026\",\"key\":\"exemplo-prefeitura-2026-auxiliar\",\"role\":\"Auxiliar Administrativo\",\"title\":\"Prova objetiva sintética de exemplo\",\"year\":2026},\"format\":\"taken-exam-package/v1\",\"images\":[{\"mediaType\":\"image/png\",\"sha256\":\"8eae38ecc70b636df05d49c8219141183ae722b15b4972af88177fda152c2f24\"}],\"questions\":[{\"alternatives\":[{\"images\":[],\"letter\":\"A\",\"text\":\"Entreguei o ofício à diretora da escola.\"},{\"images\":[],\"letter\":\"B\",\"text\":\"Começou à chover durante a reunião.\"},{\"images\":[],\"letter\":\"C\",\"text\":\"Fiquei frente à frente com o problema.\"},{\"images\":[],\"letter\":\"D\",\"text\":\"Refiro-me à você, servidor recém-chegado.\"}],\"answer\":{\"letter\":\"A\"},\"declaredOutcome\":\"WRONG\",\"marked\":[\"B\"],\"number\":1,\"page\":2,\"resolution\":{\"images\":[],\"text\":\"Resolução gerada por IA: há crase em \\\"à diretora\\\" porque o verbo entregar pede a preposição a e diretora admite o artigo a. Nas demais, não há artigo (verbo, palavra repetida, pronome de tratamento).\"},\"statement\":{\"images\":[],\"text\":\"Assinale a frase em que o acento indicativo de crase está empregado corretamente.\"},\"subjectKey\":\"crase\",\"theme\":\"Crase antes de palavra feminina\"},{\"alternatives\":[{\"images\":[],\"letter\":\"A\",\"text\":\"R$ 90,00\"},{\"images\":[],\"letter\":\"B\",\"text\":\"R$ 92,00\"},{\"images\":[],\"letter\":\"C\",\"text\":\"R$ 95,00\"},{\"images\":[],\"letter\":\"D\",\"text\":\"R$ 96,00\"}],\"answer\":{\"letter\":\"B\"},\"declaredOutcome\":\"CORRECT\",\"marked\":[\"B\"],\"number\":2,\"page\":3,\"statement\":{\"images\":[],\"text\":\"Um material de escritório custava R$ 80,00 e teve aumento de 15%. Qual é o novo preço?\"},\"subjectKey\":\"porcentagem\"},{\"alternatives\":[{\"images\":[],\"letter\":\"A\",\"text\":\"1\"},{\"images\":[],\"letter\":\"B\",\"text\":\"2\"},{\"images\":[],\"letter\":\"C\",\"text\":\"3\"},{\"images\":[],\"letter\":\"D\",\"text\":\"4\"}],\"answer\":{\"letter\":\"B\"},\"declaredOutcome\":\"ANNULLED_MULTIPLE_MARK\",\"marked\":[\"A\",\"B\"],\"number\":3,\"page\":3,\"statement\":{\"images\":[{\"description\":\"Gráfico de barras sintético com cinco dias úteis; as barras sobem de segunda a quarta e descem na quinta e na sexta.\",\"sha256\":\"8eae38ecc70b636df05d49c8219141183ae722b15b4972af88177fda152c2f24\"}],\"text\":\"O gráfico mostra o número de atendimentos por dia em uma semana. Em quantos dias houve mais atendimentos que no dia anterior?\"},\"subjectKey\":\"graficos\"},{\"alternatives\":[{\"images\":[],\"letter\":\"A\",\"text\":\"O Prefeito.\"},{\"images\":[],\"letter\":\"B\",\"text\":\"A Mesa da Câmara Municipal.\"},{\"images\":[],\"letter\":\"C\",\"text\":\"O Tribunal de Contas.\"},{\"images\":[],\"letter\":\"D\",\"text\":\"O Secretário de Governo.\"}],\"answer\":{\"letter\":\"B\"},\"declaredOutcome\":\"BLANK\",\"marked\":[],\"number\":4,\"page\":4,\"statement\":{\"images\":[],\"text\":\"Segundo a Lei Orgânica fictícia deste exemplo, quem promulga as emendas à Lei Orgânica?\"},\"subjectKey\":\"lei-organica\"},{\"alternatives\":[{\"images\":[],\"letter\":\"A\",\"text\":\"10%\"},{\"images\":[],\"letter\":\"B\",\"text\":\"20%\"},{\"images\":[],\"letter\":\"C\",\"text\":\"30%\"},{\"images\":[],\"letter\":\"D\",\"text\":\"40%\"}],\"answer\":{\"voided\":true},\"declaredOutcome\":\"VOIDED_BY_BOARD\",\"marked\":[\"C\"],\"number\":5,\"page\":4,\"statement\":{\"images\":[],\"text\":\"Questão que a banca anulou neste exemplo sintético.\"},\"subjectKey\":\"porcentagem\"}],\"subjects\":[{\"canonicalTopicId\":\"P10\",\"disciplineKey\":\"portugues\",\"key\":\"crase\",\"name\":\"Crase\"},{\"canonicalTopicId\":\"M04\",\"disciplineKey\":\"matematica\",\"key\":\"porcentagem\",\"name\":\"Porcentagem\"},{\"canonicalTopicId\":\"M07\",\"disciplineKey\":\"matematica\",\"key\":\"graficos\",\"name\":\"Leitura de gráficos\"},{\"disciplineKey\":\"legislacao-municipal\",\"key\":\"lei-organica\",\"name\":\"Lei Orgânica do Município\"}]}",
-      "sha256": "cdcd18fb4130fc058e52582886f05bfa325eee061e20dfdba91684569442ea10"
+      "canonical": "{\"disciplines\":[{\"canonicalDisciplineId\":\"portugues\",\"key\":\"portugues\",\"name\":\"Língua Portuguesa\"},{\"canonicalDisciplineId\":\"matematica-raciocinio\",\"key\":\"matematica\",\"name\":\"Matemática\"},{\"key\":\"legislacao-municipal\",\"name\":\"Legislação Municipal\"}],\"exam\":{\"answerKeyNote\":\"Exemplo sintético: gabarito resolvido sem fonte oficial. Confira com o gabarito da banca.\",\"answerKeySource\":\"UNOFFICIAL\",\"appliedOn\":\"2026-11-29\",\"board\":\"Banca Fictícia\",\"canonicalRoleId\":\"assistente-administrativo\",\"contest\":\"Concurso Exemplo 01/2026\",\"key\":\"exemplo-prefeitura-2026-auxiliar\",\"role\":\"Auxiliar Administrativo\",\"title\":\"Prova objetiva sintética de exemplo\",\"year\":2026},\"format\":\"taken-exam-package/v1\",\"images\":[{\"mediaType\":\"image/png\",\"page\":2,\"sha256\":\"b06f221e25c370ea819f9d10f9b29a9c4e0638b41cff2428c68e9600ec955af2\"},{\"mediaType\":\"image/png\",\"page\":3,\"sha256\":\"f0e33ab2ba55d38e134dbdafeeb7747d8b63ac3ec034ac4b20ce52be7fe27f48\"}],\"questions\":[{\"alternatives\":[{\"letter\":\"A\",\"text\":\"Entreguei o ofício à diretora da escola.\"},{\"letter\":\"B\",\"text\":\"Começou à chover durante a reunião.\"},{\"letter\":\"C\",\"text\":\"Fiquei frente à frente com o problema.\"},{\"letter\":\"D\",\"text\":\"Refiro-me à você, servidor recém-chegado.\"}],\"answer\":{\"letter\":\"A\"},\"declaredOutcome\":\"WRONG\",\"marked\":[\"B\"],\"number\":1,\"page\":2,\"resolution\":\"Resolução gerada por IA: há crase em \\\"à diretora\\\" porque o verbo entregar pede a preposição a e diretora admite o artigo a. Nas demais, não há artigo (verbo, palavra repetida, pronome de tratamento).\",\"statement\":\"Assinale a frase em que o acento indicativo de crase está empregado corretamente.\",\"subjectKey\":\"crase\",\"theme\":\"Crase antes de palavra feminina\"},{\"alternatives\":[{\"letter\":\"A\",\"text\":\"R$ 90,00\"},{\"letter\":\"B\",\"text\":\"R$ 92,00\"},{\"letter\":\"C\",\"text\":\"R$ 95,00\"},{\"letter\":\"D\",\"text\":\"R$ 96,00\"}],\"answer\":{\"letter\":\"B\"},\"declaredOutcome\":\"CORRECT\",\"marked\":[\"B\"],\"number\":2,\"page\":3,\"statement\":\"Um material de escritório custava R$ 80,00 e teve aumento de 15%. Qual é o novo preço?\",\"subjectKey\":\"porcentagem\"},{\"alternatives\":[{\"letter\":\"A\",\"text\":\"1\"},{\"letter\":\"B\",\"text\":\"2\"},{\"letter\":\"C\",\"text\":\"3\"},{\"letter\":\"D\",\"text\":\"4\"}],\"answer\":{\"letter\":\"B\"},\"declaredOutcome\":\"ANNULLED_MULTIPLE_MARK\",\"marked\":[\"A\",\"B\"],\"number\":3,\"page\":3,\"sourcePages\":[3,4],\"statement\":\"O gráfico mostra o número de atendimentos por dia em uma semana. Em quantos dias houve mais atendimentos que no dia anterior?\\n[Figura: gráfico de barras com cinco dias úteis; as barras sobem de segunda a quarta e descem na quinta e na sexta.]\",\"subjectKey\":\"graficos\"},{\"alternatives\":[{\"letter\":\"A\",\"text\":\"O Prefeito.\"},{\"letter\":\"B\",\"text\":\"A Mesa da Câmara Municipal.\"},{\"letter\":\"C\",\"text\":\"O Tribunal de Contas.\"},{\"letter\":\"D\",\"text\":\"O Secretário de Governo.\"}],\"answer\":{\"letter\":\"B\"},\"declaredOutcome\":\"BLANK\",\"marked\":[],\"number\":4,\"page\":4,\"statement\":\"Segundo a Lei Orgânica fictícia deste exemplo, quem promulga as emendas à Lei Orgânica?\",\"subjectKey\":\"lei-organica\"},{\"alternatives\":[{\"letter\":\"A\",\"text\":\"10%\"},{\"letter\":\"B\",\"text\":\"20%\"},{\"letter\":\"C\",\"text\":\"30%\"},{\"letter\":\"D\",\"text\":\"40%\"}],\"answer\":{\"voided\":true},\"declaredOutcome\":\"VOIDED_BY_BOARD\",\"marked\":[\"C\"],\"number\":5,\"page\":4,\"statement\":\"Questão que a banca anulou neste exemplo sintético.\",\"subjectKey\":\"porcentagem\"}],\"subjects\":[{\"canonicalTopicId\":\"P10\",\"disciplineKey\":\"portugues\",\"key\":\"crase\",\"name\":\"Crase\"},{\"canonicalTopicId\":\"M04\",\"disciplineKey\":\"matematica\",\"key\":\"porcentagem\",\"name\":\"Porcentagem\"},{\"canonicalTopicId\":\"M07\",\"disciplineKey\":\"matematica\",\"key\":\"graficos\",\"name\":\"Leitura de gráficos\"},{\"disciplineKey\":\"legislacao-municipal\",\"key\":\"lei-organica\",\"name\":\"Lei Orgânica do Município\"}]}",
+      "sha256": "45df205a13c16da69ed7996c89dfa2b82ae0b64a55fc68b11f5980844a7e0ed6"
     }
   ]
 }

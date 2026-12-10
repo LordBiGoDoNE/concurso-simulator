@@ -42,7 +42,7 @@ public final class ExamFixtures {
     }
 
     public static ExamText text(String value) {
-        return new ExamText(value, List.of());
+        return new ExamText(value);
     }
 
     public static List<Alternative> alternatives(String... letters) {
@@ -66,11 +66,13 @@ public final class ExamFixtures {
                 subject,
                 null,
                 null,
+                null,
                 text("Enunciado " + number),
                 alternatives("A", "B", "C", "D"),
                 key(answer),
                 marked(marked),
                 null,
+                List.of(),
                 null);
     }
 

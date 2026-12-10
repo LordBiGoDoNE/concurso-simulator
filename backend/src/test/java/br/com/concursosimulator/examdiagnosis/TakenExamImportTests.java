@@ -121,7 +121,8 @@ class TakenExamImportTests {
                 .satisfies(f -> assertThat(f.code()).isEqualTo(TakenExamFailure.Code.EXAM_ALREADY_IMPORTED));
         assertThat(count("ed_exam")).isEqualTo(1);
         assertThat(count("ed_question")).isEqualTo(5);
-        assertThat(count("ed_image")).isEqualTo(1);
+        assertThat(count("ed_image")).isEqualTo(2); // fotos das páginas 2 e 3
+        assertThat(count("ed_question_image")).isEqualTo(3); // questões 1 (pág. 2), 2 e 3 (pág. 3)
 
         // Outra conta importa o mesmo arquivo de forma independente.
         assertThat(exams.importExam(OTHER, example()).replayed()).isFalse();

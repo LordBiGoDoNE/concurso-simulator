@@ -29,8 +29,9 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Leitura estrita de {@code taken-exam-package/v1} (D3), com as mesmas regras de
  * {@code skills/taken-exam-extraction/scripts/taken_exam_package.py}: UTF-8 sem BOM, sem campos extras, duplicados ou
- * nulos, profundidade até 32, limites, Base64 canônico, mídia por assinatura, SHA-256 e texto sem marcação. O motivo
- * devolvido é genérico; nenhum trecho do pacote vai para a resposta ou para o log.
+ * nulos, profundidade até 32, limites, Base64 canônico, mídia por assinatura, SHA-256 e texto sem marcação. As imagens
+ * são fotos de página (uma por página, usadas por alguma questão). O motivo devolvido é genérico; nenhum trecho do
+ * pacote vai para a resposta ou para o log.
  */
 public final class TakenExamPackageValidator implements TakenExamPackageReader {
     public static final String FORMAT = "taken-exam-package/v1";
@@ -61,6 +62,7 @@ public final class TakenExamPackageValidator implements TakenExamPackageReader {
             "subjectKey",
             "theme",
             "page",
+            "sourcePages",
             "statement",
             "alternatives",
             "answer",
@@ -69,10 +71,8 @@ public final class TakenExamPackageValidator implements TakenExamPackageReader {
             "resolution");
     private static final Set<String> QUESTION_REQUIRED =
             Set.of("number", "subjectKey", "statement", "alternatives", "answer", "marked");
-    private static final Set<String> BLOCK = Set.of("text", "images");
-    private static final Set<String> ALTERNATIVE = Set.of("letter", "text", "images");
-    private static final Set<String> IMAGE_REF = Set.of("sha256", "description");
-    private static final Set<String> IMAGE = Set.of("sha256", "mediaType", "base64");
+    private static final Set<String> ALTERNATIVE = Set.of("letter", "text");
+    private static final Set<String> IMAGE = Set.of("page", "sha256", "mediaType", "base64");
 
     private final JsonMapper json = JsonMapper.builder(JsonFactory.builder()
                     .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -168,23 +168,31 @@ public final class TakenExamPackageValidator implements TakenExamPackageReader {
         }
         var catalog = new ExamCatalog(disciplines, subjects);
 
-        var references = new HashSet<String>();
         var drafts = new ArrayList<TakenExamPackage.QuestionDraft>();
-        for (var item : list(top.get("questions"), 1, MAX_QUESTIONS)) drafts.add(question(item, references));
+        var pages = new HashSet<Integer>();
+        for (var item : list(top.get("questions"), 1, MAX_QUESTIONS)) {
+            var draft = question(item);
+            drafts.add(draft);
+            pages.addAll(draft.effectivePages());
+        }
 
-        var images = images(top.get("images"), references);
-        var digest = digest(top, images);
-        var pkg = new TakenExamPackage(digest, metadata, catalog, drafts, images);
-        // Conferência completa das invariantes do domínio (assuntos usados, imagens, limites) antes de aceitar.
+        var photos = photos(top.get("images"), pages);
+        var digest = digest(top, photos);
+        var pkg = new TakenExamPackage(digest, metadata, catalog, drafts, photos);
+        // Conferência completa das invariantes do domínio (assuntos usados, fotos, limites) antes de aceitar.
         pkg.toExam(UUID.randomUUID(), UUID.randomUUID(), java.time.Instant.EPOCH, number -> UUID.randomUUID());
         return pkg;
     }
 
-    private TakenExamPackage.QuestionDraft question(Object item, Set<String> references) {
+    private TakenExamPackage.QuestionDraft question(Object item) {
         var q = object(item, QUESTION, QUESTION_REQUIRED);
-        var statement = block(q.get("statement"), ExamText.STATEMENT_MAX, references);
-        var resolution =
-                q.containsKey("resolution") ? block(q.get("resolution"), ExamText.STATEMENT_MAX, references) : null;
+        var statement = block(q.get("statement"), ExamText.STATEMENT_MAX);
+        var resolution = q.containsKey("resolution") ? block(q.get("resolution"), ExamText.STATEMENT_MAX) : null;
+        List<Integer> sourcePages = null;
+        if (q.containsKey("sourcePages")) {
+            sourcePages = new ArrayList<>();
+            for (var raw : list(q.get("sourcePages"), 1, ExamQuestion.MAX_SOURCE_PAGES)) sourcePages.add(integer(raw));
+        }
         var letters = new ArrayList<Letter>();
         var alternatives = new ArrayList<Alternative>();
         for (var raw : list(q.get("alternatives"), ExamQuestion.MIN_ALTERNATIVES, ExamQuestion.MAX_ALTERNATIVES)) {
@@ -192,9 +200,7 @@ public final class TakenExamPackageValidator implements TakenExamPackageReader {
             var letter = letter(a.get("letter"));
             if (letters.contains(letter)) throw new InvalidPackage(INVALID_CONTENT);
             letters.add(letter);
-            var content = block(
-                    Map.of("text", a.get("text"), "images", a.get("images")), ExamText.ALTERNATIVE_MAX, references);
-            alternatives.add(new Alternative(letter, content));
+            alternatives.add(new Alternative(letter, block(a.get("text"), ExamText.ALTERNATIVE_MAX)));
         }
         var answer = answer(q.get("answer"), letters);
         var markedLetters = new ArrayList<Letter>();
@@ -214,6 +220,7 @@ public final class TakenExamPackageValidator implements TakenExamPackageReader {
                 string(q.get("subjectKey")),
                 q.containsKey("theme") ? text(q.get("theme")) : null,
                 q.containsKey("page") ? integer(q.get("page")) : null,
+                sourcePages,
                 statement,
                 alternatives,
                 answer,
@@ -239,51 +246,51 @@ public final class TakenExamPackageValidator implements TakenExamPackageReader {
         throw new InvalidPackage(UNEXPECTED_STRUCTURE);
     }
 
-    private ExamText block(Object raw, int maximum, Set<String> references) {
-        var b = object(raw, BLOCK, BLOCK);
-        var text = string(b.get("text"));
-        markup(text);
-        var refs = new ArrayList<ImageRef>();
-        for (var item : list(b.get("images"), 0, ExamText.IMAGES_PER_BLOCK)) {
-            var r = object(item, IMAGE_REF, IMAGE_REF);
-            var ref = new ImageRef(string(r.get("sha256")), text(r.get("description")));
-            references.add(ref.sha256());
-            refs.add(ref);
-        }
-        return ExamText.of(text, refs, maximum, "Bloco");
+    /** Texto transcrito (enunciado, alternativa ou resolução): texto puro, não vazio e sem marcação. */
+    private static ExamText block(Object raw, int maximum) {
+        return ExamText.of(text(raw), maximum, "Texto");
     }
 
-    private List<ExamImage> images(Object raw, Set<String> references) {
-        var images = new ArrayList<ExamImage>();
+    /** Fotos das páginas: uma por página, página de alguma questão, SHA-256 único (D3). */
+    private List<PagePhoto> photos(Object raw, Set<Integer> questionPages) {
+        var photos = new ArrayList<PagePhoto>();
         var present = new HashSet<String>();
+        var pages = new HashSet<Integer>();
         long total = 0;
         for (var item : list(raw, 0, MAX_IMAGES)) {
             var i = object(item, IMAGE, IMAGE);
+            int page = integer(i.get("page"));
             var sha = string(i.get("sha256"));
             var encoded = string(i.get("base64"));
             var media = string(i.get("mediaType"));
-            if (encoded.length() > MAX_BASE64 || !present.add(sha)) throw new InvalidPackage(INVALID_IMAGE);
+            if (encoded.length() > MAX_BASE64 || !present.add(sha) || !pages.add(page) || !questionPages.contains(page))
+                throw new InvalidPackage(INVALID_IMAGE);
             try {
                 var bytes = Base64.getDecoder().decode(encoded);
                 if (!Base64.getEncoder().encodeToString(bytes).equals(encoded)) throw new InvalidPackage(INVALID_IMAGE);
                 total += bytes.length;
-                images.add(new ExamImage(sha, ExamImage.MediaType.fromValue(media), bytes));
+                photos.add(new PagePhoto(page, new ExamImage(sha, ExamImage.MediaType.fromValue(media), bytes)));
             } catch (IllegalArgumentException invalid) {
                 throw new InvalidPackage(INVALID_IMAGE);
             }
         }
-        if (total > MAX_IMAGE_BYTES_TOTAL || !present.equals(references)) throw new InvalidPackage(INVALID_IMAGE);
-        return images;
+        if (total > MAX_IMAGE_BYTES_TOTAL) throw new InvalidPackage(INVALID_IMAGE);
+        return photos;
     }
 
-    /** SHA-256 do JSON canônico com cada imagem reduzida a {@code mediaType} e {@code sha256}. */
-    private static PackageDigest digest(Map<String, Object> top, List<ExamImage> images) {
+    /** SHA-256 do JSON canônico com cada foto reduzida a {@code mediaType}, {@code page} e {@code sha256}. */
+    private static PackageDigest digest(Map<String, Object> top, List<PagePhoto> photos) {
         var reduced = new LinkedHashMap<String, Object>(top);
         reduced.put(
                 "images",
-                images.stream()
-                        .map(i -> Map.<String, Object>of(
-                                "mediaType", i.mediaType().value(), "sha256", i.sha256()))
+                photos.stream()
+                        .map(p -> Map.<String, Object>of(
+                                "mediaType",
+                                p.image().mediaType().value(),
+                                "page",
+                                p.page(),
+                                "sha256",
+                                p.image().sha256()))
                         .toList());
         return new PackageDigest(sha256Hex(CanonicalJson.bytes(reduced)));
     }

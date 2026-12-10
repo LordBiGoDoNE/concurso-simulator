@@ -52,7 +52,10 @@ class TakenExamPackageTests(unittest.TestCase):
         self.assertEqual(tep.encode(built), EXAMPLE.read_bytes(), "rode o build do exemplo de novo")
         outcomes = [tep.outcome(q["answer"].get("letter"), q["marked"]) for q in package["questions"]]
         self.assertEqual(outcomes, ["WRONG", "CORRECT", "ANNULLED_MULTIPLE_MARK", "BLANK", "VOIDED_BY_BOARD"])
-        self.assertEqual(len(package["images"]), 1)
+        # Fotos das páginas 2 e 3; a questão 3 atravessa as páginas 3 e 4 e as questões 4 e 5 ficam sem foto.
+        self.assertEqual([image["page"] for image in package["images"]], [2, 3])
+        self.assertEqual(package["questions"][2]["sourcePages"], [3, 4])
+        self.assertEqual(tep.without_photo(package), "4, 5")
 
     def test_invalid_reference_is_refused_for_the_declared_outcome(self):
         problems = self.problems(load(INVALID))
@@ -120,8 +123,8 @@ class TakenExamPackageTests(unittest.TestCase):
         self.assertIn("inteiro", mutate(lambda p: p["exam"].update(year=True)))
         self.assertIn("data inexistente", mutate(lambda p: p["exam"].update(appliedOn="2026-02-30")))
         self.assertIn("valor fora", mutate(lambda p: p["exam"].update(canonicalRoleId="prefeito")))
-        self.assertIn("marcação HTML", mutate(lambda p: p["questions"][0]["statement"].update(text="<b>x</b>")))
-        self.assertIn("controle", mutate(lambda p: p["questions"][0]["statement"].update(text="a\r\nb")))
+        self.assertIn("marcação HTML", mutate(lambda p: p["questions"][0].update(statement="<b>x</b>")))
+        self.assertIn("controle", mutate(lambda p: p["questions"][0].update(statement="a\r\nb")))
         self.assertIn("acima de 200", mutate(lambda p: p["exam"].update(title="x" * 201)))
         self.assertIn("número repetido", mutate(lambda p: p["questions"][1].update(number=1)))
         self.assertIn("assunto não declarado", mutate(lambda p: p["questions"][1].update(subjectKey="outro")))
@@ -130,7 +133,11 @@ class TakenExamPackageTests(unittest.TestCase):
         self.assertIn("voided", mutate(lambda p: p["questions"][0].update(answer={"voided": False})))
         self.assertIn("marcação fora", mutate(lambda p: p["questions"][0].update(marked=["E"])))
         self.assertIn("marcação repetida", mutate(lambda p: p["questions"][0].update(marked=["A", "A"])))
-        self.assertIn("bloco sem texto", mutate(lambda p: p["questions"][0]["statement"].update(text=" ")))
+        self.assertIn("statement: não pode ser vazio", mutate(lambda p: p["questions"][0].update(statement=" ")))
+        self.assertIn("text: não pode ser vazio", mutate(lambda p: p["questions"][0]["alternatives"][0].update(text="")))
+        self.assertIn("deve ser texto", mutate(lambda p: p["questions"][0].update(
+            statement={"text": "Recorte antigo", "images": []})))
+        self.assertIn("campo não previsto", mutate(lambda p: p["questions"][0]["alternatives"][0].update(images=[])))
         self.assertIn("quantidade fora", mutate(lambda p: p["questions"][0].update(
             alternatives=p["questions"][0]["alternatives"][:1])))
 
@@ -154,8 +161,8 @@ class TakenExamPackageTests(unittest.TestCase):
         package = copy.deepcopy(base)
         for seed in range(tep.MAX_IMAGES + 1 - len(package["images"])):
             data = png(seed + 1) + seed.to_bytes(2, "big")
-            package["images"].append({"sha256": hashlib.sha256(data).hexdigest(), "mediaType": "image/png",
-                                      "base64": base64.b64encode(data).decode()})
+            package["images"].append({"page": 100 + seed, "sha256": hashlib.sha256(data).hexdigest(),
+                                      "mediaType": "image/png", "base64": base64.b64encode(data).decode()})
         self.assertEqual(len(package["images"]), 121)
         self.assertIn("$.images: quantidade fora de 0–120", self.problems(package))
 
@@ -175,7 +182,7 @@ class TakenExamPackageTests(unittest.TestCase):
         self.assertIn("assunto sem questão", mutate(lambda p: p["subjects"].append(
             {"key": "solto", "disciplineKey": "portugues", "name": "Solto"})))
 
-    def test_image_rules(self):
+    def test_page_photo_rules(self):
         base = load(EXAMPLE)
         image = base["images"][0]
 
@@ -195,50 +202,85 @@ class TakenExamPackageTests(unittest.TestCase):
         loose = canonical[:-3] + chr(ord(canonical[-3]) + 1) + "=="
         self.assertEqual(base64.b64decode(loose), odd)
         odd_sha = hashlib.sha256(odd).hexdigest()
-
-        def non_canonical(p):
-            p["images"].append({"sha256": odd_sha, "mediaType": "image/jpeg", "base64": loose})
-            p["questions"][0]["statement"]["images"] = [{"sha256": odd_sha, "description": "Foto"}]
-
-        self.assertIn("não canônico", mutate(non_canonical))
-        self.assertIn("sem referência", mutate(lambda p: p["questions"][2]["statement"].update(images=[])))
-        self.assertIn("ausente", mutate(lambda p: p.update(images=[])))
+        self.assertIn("não canônico", mutate(lambda p: p["images"].append(
+            {"page": 4, "sha256": odd_sha, "mediaType": "image/jpeg", "base64": loose})))
         self.assertIn("valor fora", mutate(lambda p: p["images"][0].update(mediaType="image/svg+xml")))
         big = b"\xff\xd8\xff" + bytes(tep.MAX_IMAGE_BYTES)
-        sha = hashlib.sha256(big).hexdigest()
+        self.assertIn("acima de", mutate(lambda p: p["images"].append(
+            {"page": 4, "sha256": hashlib.sha256(big).hexdigest(), "mediaType": "image/jpeg",
+             "base64": base64.b64encode(big).decode()})))
+        # Uma foto por página, usada por alguma questão; a mesma foto não vale para duas páginas.
+        self.assertIn("página repetida: 2", mutate(lambda p: p["images"][1].update(page=2)))
+        self.assertIn("foto da página 9 sem questão", mutate(lambda p: p["images"][1].update(page=9)))
+        self.assertIn("imagem repetida", mutate(lambda p: p["images"][1].update(
+            sha256=image["sha256"], base64=image["base64"])))
+        self.assertIn("campo obrigatório ausente", mutate(lambda p: p["images"][0].pop("page")))
+        self.assertIn("fora do intervalo", mutate(lambda p: p["images"][0].update(page=0)))
+        # Foto é opcional: sem nenhuma foto o pacote continua válido.
+        without = copy.deepcopy(base)
+        without["images"] = []
+        tep.validate(without)
+        self.assertEqual(tep.without_photo(without), "1, 2, 3, 4, 5")
 
-        def huge(p):
-            p["images"].append({"sha256": sha, "mediaType": "image/jpeg", "base64": base64.b64encode(big).decode()})
-            p["questions"][0]["statement"]["images"] = [{"sha256": sha, "description": "Grande"}]
+    def test_source_pages_rules(self):
+        base = load(EXAMPLE)
 
-        self.assertIn("acima de", mutate(huge))
+        def mutate(change):
+            package = copy.deepcopy(base)
+            change(package)
+            return self.problems(package)
 
-    def test_build_resolves_paths_and_rejects_unsafe_ones(self):
+        widened = copy.deepcopy(base)
+        widened["questions"][0]["sourcePages"] = [2, 3]
+        widened["images"][1]["page"] = 4  # a página 4 só é usada pela questão 3 (sourcePages [3, 4])
+        tep.validate(widened)
+        self.assertIn("crescente", mutate(lambda p: p["questions"][2].update(sourcePages=[3, 3])))
+        self.assertIn("crescente", mutate(lambda p: p["questions"][2].update(sourcePages=[3, 2])))
+        self.assertIn("igual a page", mutate(lambda p: p["questions"][2].update(sourcePages=[2, 3])))
+        self.assertIn("quantidade fora de 1–10", mutate(lambda p: p["questions"][2].update(sourcePages=[])))
+        self.assertIn("quantidade fora de 1–10", mutate(lambda p: p["questions"][2].update(
+            sourcePages=list(range(3, 14)))))
+        self.assertIn("obrigatório quando há sourcePages", mutate(lambda p: p["questions"][2].pop("page")))
+        self.assertIn("deve ser inteiro", mutate(lambda p: p["questions"][2].update(sourcePages=[3, "4"])))
+
+    def test_build_resolves_page_photo_paths_and_rejects_unsafe_ones(self):
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary) / "prova"
             shutil.copytree(SKILL / "examples", folder)
             (folder / "taken-exam-package.json").unlink()
             source = json.loads((folder / "exam.json").read_text(encoding="utf-8"))
-            ref = source["questions"][2]["statement"]["images"][0]
-            for unsafe in ("../fora.png", "/abs.png", "imagens\\x.png", "C:/x.png", "imagens/nao-existe.png"):
+            photo = source["images"][1]
+
+            def build_problems():
+                (folder / "exam.json").write_text(json.dumps(source), encoding="utf-8")
+                with self.assertRaises(tep.PackageError) as raised:
+                    tep.build(folder)
+                return str(raised.exception)
+
+            for unsafe in ("../fora.png", "/abs.png", "paginas\\x.png", "C:/x.png", "paginas/nao-existe.png"):
                 with self.subTest(path=unsafe):
-                    ref["path"] = unsafe
-                    (folder / "exam.json").write_text(json.dumps(source), encoding="utf-8")
-                    with self.assertRaises(tep.PackageError):
-                        tep.build(folder)
-            ref["path"] = "imagens/texto.png"
-            (folder / "imagens" / "texto.png").write_text("não é imagem", encoding="utf-8")
-            (folder / "exam.json").write_text(json.dumps(source), encoding="utf-8")
-            with self.assertRaises(tep.PackageError) as raised:
-                tep.build(folder)
-            self.assertIn("PNG ou JPEG", str(raised.exception))
-            ref["path"] = "imagens/outra.png"
-            (folder / "imagens" / "outra.png").write_bytes(png(7))
+                    photo["path"] = unsafe
+                    build_problems()
+            photo["path"] = "paginas/texto.png"
+            (folder / "paginas" / "texto.png").write_text("não é imagem", encoding="utf-8")
+            self.assertIn("PNG ou JPEG", build_problems())
+            photo["path"] = "paginas/grande.jpg"
+            (folder / "paginas" / "grande.jpg").write_bytes(b"\xff\xd8\xff" + bytes(tep.MAX_IMAGE_BYTES))
+            self.assertIn("reduza a foto sem editar o conteúdo", build_problems())
+            source["images"][1] = {"page": 3, "path": "paginas/pagina-03.png", "description": "x"}
+            self.assertIn("deve ser", build_problems())
+            source["images"][1] = {"page": 3, "path": "paginas/outra.png"}
+            (folder / "paginas" / "outra.png").write_bytes(png(7))
+            source["images"].reverse()  # o build ordena as fotos pela página
             source["exam"]["appliedOn"] = None  # null vira ausência no build
             (folder / "exam.json").write_text(json.dumps(source), encoding="utf-8")
             package = tep.build(folder)
             self.assertNotIn("appliedOn", package["exam"])
-            self.assertEqual(package["images"][0]["sha256"], hashlib.sha256(png(7)).hexdigest())
+            self.assertEqual([image["page"] for image in package["images"]], [2, 3])
+            self.assertEqual(package["images"][1]["sha256"], hashlib.sha256(png(7)).hexdigest())
+            source["images"] = []  # sem fotos: válido, com aviso de questões sem fonte
+            (folder / "exam.json").write_text(json.dumps(source), encoding="utf-8")
+            self.assertEqual(tep.build(folder)["images"], [])
 
     def test_cli_build_and_validate(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -249,6 +291,7 @@ class TakenExamPackageTests(unittest.TestCase):
                 self.assertEqual(tep.main(["validate", str(out)]), 0)
             self.assertIn("Pacote válido", stdout.getvalue())
             self.assertIn(tep.digest(load(EXAMPLE)), stdout.getvalue())
+            self.assertIn("Questões sem foto da página: 4, 5", stdout.getvalue())
             stderr = io.StringIO()
             with redirect_stderr(stderr), redirect_stdout(io.StringIO()):
                 self.assertEqual(tep.main(["validate", str(INVALID)]), 1)
@@ -280,13 +323,13 @@ class TakenExamPackageTests(unittest.TestCase):
         corpus = json.loads(PARITY.read_text(encoding="utf-8"))
         declared = {int(code[2:], 16) for code in corpus["whitespace"]}
         self.assertEqual(declared, {c for c in range(0x110000) if chr(c).isspace()})
-        # Mesmo laço do teste Java: um caractere sozinho num bloco sem imagem é aceito sse não é branco
+        # Mesmo laço do teste Java: um caractere sozinho num texto obrigatório é aceito sse não é branco
         # nem controle (surrogates ficam de fora: em JSON válido não aparecem isolados).
         for code in range(0x10000):
             if 0xD800 <= code <= 0xDFFF:
                 continue
             validator = tep.Validator({})
-            validator.block({"text": chr(code), "images": []}, "$", 100, set())
+            validator.text(chr(code), "$", 100)
             expected = code not in declared and not (code < 0x20 or 0x7F <= code <= 0x9F)
             if expected != (not validator.problems):
                 self.fail(f"U+{code:04X}: {validator.problems}")

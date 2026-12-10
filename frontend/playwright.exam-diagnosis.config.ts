@@ -15,7 +15,8 @@ export default defineConfig({
         process.platform === 'win32'
           ? `..\\backend\\gradlew.bat -p ../backend${offline} --no-daemon --console=plain examDiagnosisBrowserFixture`
           : `../backend/gradlew -p ../backend${offline} --no-daemon --console=plain examDiagnosisBrowserFixture`,
-      url: 'http://127.0.0.1:19184/api/v1/status',
+      // Prontidão pelo controle: ele só sobe depois do seed, e /ready não tem efeitos colaterais.
+      url: 'http://127.0.0.1:19185/ready',
       timeout: 180000,
       reuseExistingServer: false,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 10000 },

@@ -27,7 +27,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Fixture de navegador de Minhas provas (exam-diagnosis 10.3), somente teste e nunca no bootJar: PostgreSQL efêmero,
  * API real nas portas 19184 (API) e 19185 (controle) para a UI em 5384, sem Google. O controle {@code GET /fixture}
- * cria duas contas novas e devolve uma sessão de cada; o acervo sintético tem questões de simulado e de prática de
+ * cria duas contas novas e devolve uma sessão de cada; {@code GET /ready} (204, sem efeitos) só responde
+ * depois do seed e serve de prontidão ao Playwright; o acervo sintético tem questões de simulado e de prática de
  * M07 e P10, os assuntos canônicos com erro no pacote de exemplo da skill. Nenhum dado real.
  */
 public final class ExamDiagnosisBrowserFixture {
@@ -55,6 +56,11 @@ public final class ExamDiagnosisBrowserFixture {
             var jdbc = app.getBean(JdbcTemplate.class);
             var json = JsonMapper.builder().build();
             control = HttpServer.create(new InetSocketAddress("127.0.0.1", CONTROL_PORT), 0);
+            // Prontidão do Playwright: o controle só sobe depois do seed, e /ready não cria contas nem sessões.
+            control.createContext("/ready", exchange -> {
+                exchange.sendResponseHeaders(exchange.getRequestMethod().equals("GET") ? 204 : 405, -1);
+                exchange.close();
+            });
             control.createContext("/fixture", exchange -> {
                 if (!exchange.getRequestMethod().equals("GET")) {
                     exchange.sendResponseHeaders(405, -1);

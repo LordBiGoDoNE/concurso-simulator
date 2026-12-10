@@ -1,0 +1,77 @@
+/* Minhas provas (exam-diagnosis, grupo 9): Questões de provas e Refazer erradas. Só tokens. */
+
+.exam-questions h3, .exam-retry h3 { margin: 0 0 6px; font-size: 1.4rem; }
+
+/* Filtros: grade que vira uma coluna no celular; selects ocupam a célula inteira. */
+.exam-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 12px 16px; align-items: end; margin: 16px 0; }
+.exam-filter { display: grid; gap: 4px; min-width: 0; }
+.exam-filter label { font-size: .85rem; font-weight: 650; }
+.exam-filter select { width: 100%; min-width: 0; }
+.exam-filters > button { justify-self: start; }
+.exam-inline-failure { margin: 12px 0; }
+.exam-inline-failure p { margin: 0 0 8px; }
+
+/* Lista e cartões de questão: mesmo desenho dos itens do resultado do simulado. */
+.exam-results-title { margin: 8px 0; font-size: 1.05rem; }
+.exam-question-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.exam-question { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--control-border); border-radius: 16px; padding: 24px 28px; min-width: 0; overflow-wrap: anywhere; }
+.exam-question-correct { border-left-color: var(--teal); }
+.exam-question-wrong { border-left-color: var(--warning); }
+.exam-question-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+.exam-question h4 { margin: 0; font-size: 1.1rem; }
+.exam-question h5, .exam-correction h5 { margin: 16px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.exam-outcome { margin: 0; font-weight: 700; font-size: .9rem; }
+.exam-outcome-correct { color: var(--teal); }
+.exam-outcome-wrong { color: var(--warning); }
+.exam-outcome-blank { color: var(--muted); }
+.exam-text { white-space: pre-line; line-height: 1.6; max-width: 42rem; }
+.exam-alternatives { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.exam-alternatives li { display: flex; align-items: start; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.exam-alternatives li > div { min-width: 0; }
+.exam-alternatives .exam-text { margin: 4px 0; }
+.exam-alternatives li.exam-alternative-marked { border-color: var(--blue-border); }
+.exam-alternatives li.exam-alternative-key { border: 2px solid var(--teal); padding: 9px 11px; }
+.exam-alternative-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; }
+.exam-tag { display: inline-block; padding: 2px 10px; border: 1px solid var(--blue-border); border-radius: 999px; font-size: .8rem; font-weight: 650; color: var(--ink); background: var(--paper); }
+.exam-tag-key { border-color: var(--teal); color: var(--teal); }
+.exam-hidden-key { padding: 12px 16px; border: 1px dashed var(--control-border); border-radius: 12px; color: var(--muted); }
+.exam-answer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* Imagens privadas da questão (Blob URL). */
+.exam-image { display: block; max-width: 100%; height: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--lesson-figure-plate); }
+.exam-image-placeholder { margin: 12px 0; padding: 12px 16px; border: 1px dashed var(--control-border); border-radius: 8px; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.exam-image-placeholder p { margin: 0 0 8px; }
+.exam-image-placeholder p:last-child { margin: 0; }
+
+.exam-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+.exam-pagination span { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* Refazer erradas */
+.exam-notebook-summary { margin: 16px 0; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--canvas); }
+.exam-notebook-summary > p { margin: 0; }
+.exam-notebook-summary strong { font-variant-numeric: tabular-nums; }
+.exam-notebook-table { min-width: 0; }
+.exam-table .exam-notebook-table { min-width: 320px; }
+.exam-retry-card { margin-top: 8px; overflow-wrap: anywhere; }
+.exam-retry-card h4 { margin: 8px 0 4px; font-size: 1.2rem; }
+.exam-retry-progress { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+.exam-retry-progress progress { width: 100%; }
+.exam-retry-card .attempt-options { margin-top: 16px; }
+.exam-retry-card .attempt-options .exam-text { margin: 0; }
+.attempt-options label.exam-retry-correct { border: 2px solid var(--teal); padding: 13px 15px; background: var(--teal-soft); }
+.attempt-options label.exam-retry-wrong { border: 2px solid var(--warning); padding: 13px 15px; }
+.attempt-options:disabled label { cursor: default; }
+.exam-correction { margin-top: 16px; padding: 16px 20px; border: 1px solid var(--line); border-left: 4px solid var(--warning); border-radius: 12px; }
+.exam-correction-correct { border-left-color: var(--teal); }
+.exam-correction h5:first-child { margin-top: 0; font-size: 1.05rem; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.exam-retry-empty, .exam-retry-end { margin-top: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--canvas); }
+.exam-retry-empty h4, .exam-retry-end h4 { margin: 0 0 8px; font-size: 1.1rem; }
+
+@media (max-width: 600px) {
+  .exam-question { padding: 18px; }
+  .exam-alternatives li { padding: 8px 10px; }
+  .exam-alternatives li.exam-alternative-key { padding: 7px 9px; }
+  .attempt-options label.exam-retry-correct, .attempt-options label.exam-retry-wrong { padding: 11px; }
+  .exam-notebook-summary, .exam-retry-empty, .exam-retry-end, .exam-correction { padding: 16px; }
+  .exam-pagination button, .exam-retry-card .exam-actions button { flex: 1 1 12rem; }
+}

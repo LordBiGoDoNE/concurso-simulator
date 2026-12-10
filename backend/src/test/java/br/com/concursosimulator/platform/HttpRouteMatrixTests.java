@@ -71,6 +71,7 @@ class HttpRouteMatrixTests {
     static final String ALLOWED_ORIGIN = "http://localhost:5173";
     static final String UNKNOWN_ORIGIN = "https://unknown.example";
     static final String ID = "00000000-0000-4000-8000-000000000001";
+    static final String SHA256 = "0".repeat(64);
     static final Pattern UUID_TEXT =
             Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
 
@@ -115,6 +116,12 @@ class HttpRouteMatrixTests {
             r("GET", "/api/v1/me/taken-exams"),
             r("GET", "/api/v1/me/taken-exams/" + ID),
             r("DELETE", "/api/v1/me/taken-exams/" + ID),
+            r("GET", "/api/v1/me/exam-questions"),
+            r("GET", "/api/v1/me/exam-questions/" + ID),
+            r("GET", "/api/v1/me/exam-questions/" + ID + "/images/" + SHA256),
+            r("POST", "/api/v1/me/exam-questions/" + ID + "/retries"),
+            r("GET", "/api/v1/me/exam-diagnosis"),
+            r("GET", "/api/v1/me/exam-study-plan"),
             r("POST", "/api/v1/admin/auth/login"),
             r("GET", "/api/v1/admin/account"),
             r("POST", "/api/v1/admin/account/password"),
@@ -135,6 +142,10 @@ class HttpRouteMatrixTests {
             r("POST", "/api/v1/me/subject-review"),
             r("PUT", "/api/v1/me/taken-exams/" + ID),
             r("DELETE", "/api/v1/me/taken-exams"),
+            r("POST", "/api/v1/me/exam-questions/" + ID),
+            r("GET", "/api/v1/me/exam-questions/" + ID + "/retries"),
+            r("POST", "/api/v1/me/exam-diagnosis"),
+            r("POST", "/api/v1/me/exam-study-plan"),
             r("PUT", "/api/v1/admin/account"),
             r("GET", "/api/v1/admin/question-imports/preview"),
             r("DELETE", "/api/v1/admin/questions/" + ID),
@@ -151,6 +162,10 @@ class HttpRouteMatrixTests {
             r("GET", "/api/v1/me/taken-exams/"),
             r("GET", "/api/v1/me/taken-exams/not-a-uuid"),
             r("GET", "/api/v1/me/taken-exams/" + ID + "/other"),
+            r("GET", "/api/v1/me/exam-questions/"),
+            r("GET", "/api/v1/me/exam-questions/not-a-uuid"),
+            r("GET", "/api/v1/me/exam-questions/" + ID + "/images/not-a-sha"),
+            r("GET", "/api/v1/me/exam-questions/" + ID + "/other"),
             r("GET", "/api/v1/question-bank"),
             r("GET", "/api/v1/question-bank/other"),
             r("GET", "/api/v1/admin/other"),

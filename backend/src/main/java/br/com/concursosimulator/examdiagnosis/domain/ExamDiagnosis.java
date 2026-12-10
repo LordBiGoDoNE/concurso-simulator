@@ -62,7 +62,12 @@ public final class ExamDiagnosis {
 
     /** {@code pending}: pendentes no caderno; {@code exams}: provas em que o assunto aparece. */
     public record SubjectMetric(
-            String key, String disciplineKey, String name, Topic canonical, Counts counts, int pending, int exams) {}
+            String key, String disciplineKey, String name, Topic canonical, Counts counts, int pending, int exams) {
+        /** Questões do caderno já resolvidas: todo erro, branco ou dupla marcação entra no caderno (D5). */
+        public int resolved() {
+            return counts.missed() - pending;
+        }
+    }
 
     private final Counts totals;
     private final int examCount;
@@ -157,6 +162,11 @@ public final class ExamDiagnosis {
 
     public int pending() {
         return pending;
+    }
+
+    /** Questões do caderno resolvidas por uma nova tentativa correta. */
+    public int resolved() {
+        return totals.missed() - pending;
     }
 
     public List<DisciplineMetric> disciplines() {

@@ -10,22 +10,29 @@ export default function TakenExamList({
   onOpen,
   onAccessLost,
   headingRef,
+  onLoaded,
 }: {
   refresh: number;
   onOpen: (id: string) => void;
   onAccessLost: ExamAccessLost;
   headingRef?: Ref<HTMLHeadingElement>;
+  /** Lista confirmada, repassada ao diagnóstico consolidado (selos de gabarito) sem nova consulta. */
+  onLoaded?: (exams: TakenExamSummary[]) => void;
 }) {
   const [retry, setRetry] = useState(0);
   const [state, setState] = useState<State | null>(null);
   const lost = useRef(onAccessLost);
   lost.current = onAccessLost;
+  const loaded = useRef(onLoaded);
+  loaded.current = onLoaded;
   const key = `${refresh}:${retry}`;
   useEffect(() => {
     const controller = new AbortController();
     listTakenExams(controller.signal)
       .then((exams) => {
-        if (!controller.signal.aborted) setState({ key, phase: 'ready', exams });
+        if (controller.signal.aborted) return;
+        setState({ key, phase: 'ready', exams });
+        loaded.current?.(exams);
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted || lost.current(error, 'list')) return;

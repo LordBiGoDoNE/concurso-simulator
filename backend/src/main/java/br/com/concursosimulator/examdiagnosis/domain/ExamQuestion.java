@@ -77,11 +77,32 @@ public final class ExamQuestion {
         return question;
     }
 
-    /** Nova tentativa. Recusa questão anulada pela banca e letra fora das alternativas. */
+    /** Recusa de nova tentativa, com o motivo que decide a resposta ao chamador. */
+    public static final class RetryRefused extends IllegalArgumentException {
+        public enum Reason {
+            VOIDED_BY_BOARD,
+            LETTER_NOT_IN_ALTERNATIVES
+        }
+
+        private final Reason reason;
+
+        RetryRefused(Reason reason, String message) {
+            super(message);
+            this.reason = reason;
+        }
+
+        public Reason reason() {
+            return reason;
+        }
+    }
+
+    /** Nova tentativa. Recusa questão anulada pela banca e letra fora das alternativas ({@link RetryRefused}). */
     public Retry retry(UUID retryId, UUID owner, UUID operationId, Letter chosen, Instant at) {
-        if (answerKey.isVoided()) throw new IllegalArgumentException("Questão anulada pela banca não aceita tentativa");
+        if (answerKey.isVoided())
+            throw new RetryRefused(
+                    RetryRefused.Reason.VOIDED_BY_BOARD, "Questão anulada pela banca não aceita tentativa");
         if (alternatives.stream().noneMatch(a -> a.letter().equals(chosen)))
-            throw new IllegalArgumentException("Letra fora das alternativas");
+            throw new RetryRefused(RetryRefused.Reason.LETTER_NOT_IN_ALTERNATIVES, "Letra fora das alternativas");
         return new Retry(retryId, owner, id, operationId, chosen, chosen.equals(answerKey.letter()), at);
     }
 

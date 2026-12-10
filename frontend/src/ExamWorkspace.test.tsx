@@ -1,7 +1,14 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
-import { examDiagnosis, examId, examSummary, jsonResponse } from '../test/exam-fixtures';
+import {
+  emptyExamOverview,
+  examDiagnosis,
+  examId,
+  examOverview,
+  examSummary,
+  jsonResponse,
+} from '../test/exam-fixtures';
 import { emptyQuestionResponse } from '../test/question-fixtures';
 
 const userA = '90000000-0000-0000-0000-000000000001',
@@ -31,6 +38,11 @@ function api({ user = userA, googleEnabled = true }: { user?: string | null; goo
     if (url.endsWith('/api/v1/me')) return state.user ? jsonResponse({ id: state.user }) : jsonResponse(null, 401);
     if (url.endsWith('/csrf')) return jsonResponse({ token: 'csrf-test', headerName: 'X-CSRF-TOKEN' });
     if (url.includes('/question-bank/')) return emptyQuestionResponse(url) as unknown as Response;
+    if (url.endsWith('/api/v1/me/exam-diagnosis')) {
+      if (!state.user) return jsonResponse({ error: 'UNAUTHENTICATED' }, 401);
+      if (state.listStatus !== 200) return jsonResponse({ error: state.errorCode }, state.listStatus);
+      return jsonResponse(state.exams[state.user].length ? examOverview() : emptyExamOverview());
+    }
     if (url.endsWith('/api/v1/me/taken-exams')) {
       if (!state.user) return jsonResponse({ error: 'UNAUTHENTICATED' }, 401);
       if (state.listStatus !== 200) return jsonResponse({ error: state.errorCode }, state.listStatus);
@@ -67,10 +79,12 @@ describe('área Minhas provas', () => {
     render(<App />);
     await screen.findByText('Você está conectado.');
     expect(calls('/taken-exams')).toHaveLength(0);
+    expect(calls('/exam-diagnosis')).toHaveLength(0);
     openArea();
     expect(window.location.hash).toBe('#/provas');
     await screen.findByText('Prova objetiva sintética de exemplo');
     expect(calls('/taken-exams')).toHaveLength(1);
+    expect(calls('/exam-diagnosis')).toHaveLength(1);
   });
 
   it.each([true, false])('visitante vê o convite para entrar e nada é consultado (Google %s)', async (google) => {
@@ -98,7 +112,11 @@ describe('área Minhas provas', () => {
     );
     expect(window.location.hash).toBe(`#/provas?prova=${examId}`);
     expect(await screen.findByRole('heading', { name: 'Prova objetiva sintética de exemplo' })).toHaveFocus();
-    expect(screen.getByText('25,00% de acerto: 1 de 4 questões avaliadas.')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Prova objetiva sintética de exemplo' })).getByText(
+        '25,00% de acerto: 1 de 4 questões avaliadas.',
+      ),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Voltar para Minhas provas' }));
     expect(window.location.hash).toBe('#/provas');
     expect(screen.getByRole('heading', { name: 'Provas importadas' })).toHaveFocus();
@@ -250,5 +268,85 @@ describe('área Minhas provas', () => {
     expect(await screen.findByText(/opções desconhecidas/)).toBeInTheDocument();
     expect(window.location.hash).toBe('#/provas');
     await screen.findByText('Prova objetiva sintética de exemplo');
+  });
+
+  it('mostra o diagnóstico consolidado na aba Provas, na ordem de prioridade e com o caderno', async () => {
+    const { fetchMock } = api();
+    const overview = examOverview();
+    overview.diagnosis.pending = 2;
+    overview.diagnosis.subjects[3].pending = 0;
+    overview.notebook = {
+      pending: 2,
+      resolved: 1,
+      subjects: [
+        { key: 'crase', pending: 0, resolved: 1 },
+        { key: 'graficos', pending: 1, resolved: 0 },
+        { key: 'lei-organica', pending: 1, resolved: 0 },
+      ],
+    };
+    const base = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (url: string, options?: RequestInit) =>
+      url.endsWith('/api/v1/me/exam-diagnosis') ? jsonResponse(overview) : base(url, options),
+    );
+    window.history.replaceState(null, '', '#/provas');
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Diagnóstico consolidado' });
+    const panel = screen.getByRole('region', { name: 'Diagnóstico consolidado' });
+    expect(within(panel).getByText('Soma de 1 prova sua, só desta conta.')).toBeInTheDocument();
+    expect(within(panel).getByText('25,00% de acerto: 1 de 4 questões avaliadas.')).toBeInTheDocument();
+    expect(within(panel).getByText(/Caderno de erros: 2 pendentes e 1 resolvida\./)).toBeInTheDocument();
+    // A prova do exemplo tem gabarito não oficial: o consolidado herda o aviso.
+    expect(within(panel).getByText(/Inclui 1 prova com gabarito não oficial/)).toBeInTheDocument();
+    expect(
+      within(panel)
+        .getAllByRole('listitem')
+        .filter((li) => li.closest('ol'))
+        .map((li) => li.querySelector('strong')?.textContent),
+    ).toEqual(['Crase', 'Leitura de gráficos', 'Lei Orgânica do Município']);
+    const table = within(
+      within(panel).getByRole('region', { name: 'Tabela de desempenho por assunto de todas as provas' }),
+    );
+    expect(table.getAllByRole('columnheader').map((h) => h.textContent)).toContain('Resolvidas no caderno');
+    const rows = table.getAllByRole('row').slice(1);
+    expect(rows.map((r) => within(r).getByRole('rowheader').textContent)).toEqual([
+      'Língua PortuguesaP10 — Crase',
+      'MatemáticaM07 — Leitura de gráficos',
+      'Legislação MunicipalLei Orgânica do Município',
+      'MatemáticaM04 — Porcentagem',
+    ]);
+    const cells = (r: HTMLElement) =>
+      within(r)
+        .getAllByRole('cell')
+        .map((c) => c.textContent);
+    expect(cells(rows[0]).slice(-2)).toEqual(['0', '1']);
+    expect(cells(rows[1]).slice(-2)).toEqual(['1', '0']);
+    expect(
+      within(panel).getByRole('region', { name: 'Tabela de desempenho por disciplina de todas as provas' }),
+    ).toBeInTheDocument();
+  });
+
+  it('conta sem provas não vê o consolidado; falha do consolidado avisa e permite tentar de novo', async () => {
+    const { state, fetchMock, calls } = api();
+    state.exams[userA] = [];
+    window.history.replaceState(null, '', '#/provas');
+    const first = render(<App />);
+    await screen.findByText(/Nenhuma prova importada ainda/);
+    await settle();
+    expect(calls('/exam-diagnosis')).toHaveLength(1);
+    expect(screen.queryByRole('heading', { name: 'Diagnóstico consolidado' })).not.toBeInTheDocument();
+    first.unmount();
+
+    state.exams[userA] = [examSummary()];
+    const base = fetchMock.getMockImplementation()!;
+    let failing = true;
+    fetchMock.mockImplementation(async (url: string, options?: RequestInit) =>
+      url.endsWith('/api/v1/me/exam-diagnosis') && failing ? jsonResponse({ error: 'X' }, 503) : base(url, options),
+    );
+    render(<App />);
+    expect(await screen.findByText(/O diagnóstico consolidado não foi carregado\./)).toBeInTheDocument();
+    await screen.findByText('Prova objetiva sintética de exemplo');
+    failing = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Carregar o consolidado de novo' }));
+    expect(await screen.findByRole('heading', { name: 'Diagnóstico consolidado' })).toBeInTheDocument();
   });
 });

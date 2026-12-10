@@ -142,3 +142,177 @@ export const jsonResponse = (body: unknown, status = 200, headers: Record<string
     status,
     headers: { 'Content-Type': 'application/json', ...headers },
   });
+
+// --- Questões de provas, imagens, novas tentativas e consolidado (grupo 9) ---------------------------------------
+export const imageSha = '8eae38ecc70b636df05d49c8219141183ae722b15b4972af88177fda152c2f24';
+export const imageBase64 =
+  'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAASElEQVR42pXLyQ0AIAgEQMqhWHrGh8YDOZZkvkMs2kIq3A6tswJ+TgDPE5BjQ3mckB8/JCcM0cmCe4rwnzqYA4X7oGGfRphnADSmsxAA8LOyAAAAAElFTkSuQmCC';
+export const imageDescription =
+  'Gráfico de barras sintético com cinco dias úteis; as barras sobem de segunda a quarta e descem na quinta e na sexta.';
+export const questionId = (n: number) => `71000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const alternatives = (texts: string[]) =>
+  texts.map((text, i) => ({ letter: String.fromCharCode(65 + i), text, images: [] as unknown[] }));
+const block = (text: string, images: unknown[] = []) => ({ text, images });
+const disciplines = {
+  portugues: { key: 'portugues', name: 'Língua Portuguesa', canonicalDisciplineId: 'portugues' },
+  matematica: { key: 'matematica', name: 'Matemática', canonicalDisciplineId: 'matematica-raciocinio' },
+  legislacao: { key: 'legislacao-municipal', name: 'Legislação Municipal', canonicalDisciplineId: null },
+};
+const subjects = {
+  crase: { key: 'crase', name: 'Crase', canonicalTopicId: 'P10' },
+  porcentagem: { key: 'porcentagem', name: 'Porcentagem', canonicalTopicId: 'M04' },
+  graficos: { key: 'graficos', name: 'Leitura de gráficos', canonicalTopicId: 'M07' },
+  leiOrganica: { key: 'lei-organica', name: 'Lei Orgânica do Município', canonicalTopicId: null },
+};
+const base = (number: number) => ({
+  id: questionId(number),
+  examId,
+  examTitle: 'Prova objetiva sintética de exemplo',
+  answerKeySource: 'UNOFFICIAL',
+  number,
+  theme: null as string | null,
+  page: (number + 1) as number | null,
+  retryCount: 0,
+  resolution: null as unknown,
+});
+/** As cinco questões do pacote de exemplo, como o servidor as devolve (pendentes sem gabarito nem resolução). */
+export const examQuestions = (): Record<number, Record<string, unknown>> => ({
+  1: {
+    ...base(1),
+    theme: 'Crase antes de palavra feminina',
+    discipline: disciplines.portugues,
+    subject: subjects.crase,
+    statement: block('Assinale a frase em que o acento indicativo de crase está empregado corretamente.'),
+    alternatives: alternatives([
+      'Entreguei o ofício à diretora da escola.',
+      'Começou à chover durante a reunião.',
+      'Fiquei frente à frente com o problema.',
+      'Refiro-me à você, servidor recém-chegado.',
+    ]),
+    marked: ['B'],
+    outcome: 'WRONG',
+    notebook: 'PENDING',
+    answer: null,
+  },
+  2: {
+    ...base(2),
+    discipline: disciplines.matematica,
+    subject: subjects.porcentagem,
+    statement: block('Um material de escritório custava R$ 80,00 e teve aumento de 15%. Qual é o novo preço?'),
+    alternatives: alternatives(['R$ 90,00', 'R$ 92,00', 'R$ 95,00', 'R$ 96,00']),
+    marked: ['B'],
+    outcome: 'CORRECT',
+    notebook: 'NOT_IN_NOTEBOOK',
+    answer: { letter: 'B', voided: false },
+  },
+  3: {
+    ...base(3),
+    discipline: disciplines.matematica,
+    subject: subjects.graficos,
+    statement: block(
+      'O gráfico mostra o número de atendimentos por dia em uma semana. Em quantos dias houve mais atendimentos que no dia anterior?',
+      [{ sha256: imageSha, description: imageDescription }],
+    ),
+    alternatives: alternatives(['1', '2', '3', '4']),
+    marked: ['A', 'B'],
+    outcome: 'ANNULLED_MULTIPLE_MARK',
+    notebook: 'PENDING',
+    answer: null,
+  },
+  4: {
+    ...base(4),
+    discipline: disciplines.legislacao,
+    subject: subjects.leiOrganica,
+    statement: block('Segundo a Lei Orgânica fictícia deste exemplo, quem promulga as emendas à Lei Orgânica?'),
+    alternatives: alternatives([
+      'O Prefeito.',
+      'A Mesa da Câmara Municipal.',
+      'O Tribunal de Contas.',
+      'O Secretário de Governo.',
+    ]),
+    marked: [],
+    outcome: 'BLANK',
+    notebook: 'PENDING',
+    answer: null,
+  },
+  5: {
+    ...base(5),
+    discipline: disciplines.matematica,
+    subject: subjects.porcentagem,
+    statement: block('Questão que a banca anulou neste exemplo sintético.'),
+    alternatives: alternatives(['10%', '20%', '30%', '40%']),
+    marked: ['C'],
+    outcome: 'VOIDED_BY_BOARD',
+    notebook: 'NOT_IN_NOTEBOOK',
+    answer: { letter: null, voided: true },
+  },
+});
+export const correctLetters: Record<number, string> = { 1: 'A', 3: 'B', 4: 'B' };
+export const resolutionText: Record<number, string> = {
+  1: 'Resolução sintética: há crase em “à diretora” porque entregar pede a preposição a e diretora admite o artigo a.',
+  3: 'Resolução sintética: as barras sobem de segunda para terça e de terça para quarta.',
+};
+export function examQuestion(number: number, overrides: Record<string, unknown> = {}) {
+  return { ...examQuestions()[number], ...overrides };
+}
+/** A pendente depois de resolvida: gabarito e resolução passam a vir na leitura. */
+export function resolvedQuestion(number: number, overrides: Record<string, unknown> = {}) {
+  return examQuestion(number, {
+    notebook: 'RESOLVED',
+    retryCount: 1,
+    answer: { letter: correctLetters[number], voided: false },
+    resolution: resolutionText[number] ? block(resolutionText[number]) : null,
+    ...overrides,
+  });
+}
+export function questionPage(items: unknown[], page = 0, size = 20, total = items.length) {
+  return { items, page, size, total };
+}
+export function imageContent(overrides: Record<string, unknown> = {}) {
+  return { sha256: imageSha, mediaType: 'image/png', description: imageDescription, base64: imageBase64, ...overrides };
+}
+export function retryOutcome(number: number, chosenLetter: string, operationId: string, replayed = false) {
+  const correct = chosenLetter === correctLetters[number];
+  return {
+    questionId: questionId(number),
+    operationId,
+    chosenLetter,
+    correct,
+    correctLetter: correctLetters[number],
+    resolution: resolutionText[number] ? block(resolutionText[number]) : null,
+    notebook: correct ? 'RESOLVED' : 'PENDING',
+    answeredAt: '2026-12-09T13:00:00Z',
+    replayed,
+  };
+}
+/** Consolidado da conta com a prova sintética: três pendentes (crase, gráficos e lei orgânica). */
+export function examOverview() {
+  const { diagnosis } = examDiagnosis();
+  return {
+    diagnosis,
+    notebook: {
+      pending: 3,
+      resolved: 0,
+      subjects: [
+        { key: 'crase', pending: 1, resolved: 0 },
+        { key: 'graficos', pending: 1, resolved: 0 },
+        { key: 'lei-organica', pending: 1, resolved: 0 },
+      ],
+    },
+  };
+}
+
+/** Consolidado de uma conta sem provas. */
+export function emptyExamOverview() {
+  return {
+    diagnosis: {
+      totals: tally(0, 0, 0, 0, 0),
+      examCount: 0,
+      pending: 0,
+      disciplines: [],
+      subjects: [],
+      prioritySubjectKeys: [],
+    },
+    notebook: { pending: 0, resolved: 0, subjects: [] },
+  };
+}

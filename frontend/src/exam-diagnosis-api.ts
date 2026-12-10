@@ -64,6 +64,98 @@ export interface TakenExamDiagnosis {
   diagnosis: ExamDiagnosisMetrics;
 }
 
+// --- Questões de provas e caderno de erros (D5, D9) ---------------------------------------------------------------
+export type QuestionOutcome = 'CORRECT' | 'WRONG' | 'BLANK' | 'ANNULLED_MULTIPLE_MARK' | 'VOIDED_BY_BOARD';
+export type NotebookStatus = 'PENDING' | 'RESOLVED' | 'NOT_IN_NOTEBOOK';
+export const questionOutcomes: readonly QuestionOutcome[] = [
+  'CORRECT',
+  'WRONG',
+  'BLANK',
+  'ANNULLED_MULTIPLE_MARK',
+  'VOIDED_BY_BOARD',
+];
+export const notebookStatuses: readonly NotebookStatus[] = ['PENDING', 'RESOLVED', 'NOT_IN_NOTEBOOK'];
+export interface ExamImageRef {
+  sha256: string;
+  /** Texto alternativo da imagem. */
+  description: string;
+}
+export interface ExamTextBlock {
+  text: string;
+  images: ExamImageRef[];
+}
+export interface ExamAlternative extends ExamTextBlock {
+  letter: string;
+}
+/** Gabarito: letra, ou `voided` com letra nula na questão anulada pela banca. */
+export interface ExamAnswer {
+  letter: string | null;
+  voided: boolean;
+}
+export interface ExamQuestionView {
+  id: string;
+  examId: string;
+  examTitle: string;
+  answerKeySource: AnswerKeySource;
+  number: number;
+  theme: string | null;
+  page: number | null;
+  discipline: { key: string; name: string; canonicalDisciplineId: string | null };
+  subject: { key: string; name: string; canonicalTopicId: string | null };
+  statement: ExamTextBlock;
+  alternatives: ExamAlternative[];
+  marked: string[];
+  outcome: QuestionOutcome;
+  notebook: NotebookStatus;
+  /** Nulo enquanto a questão está pendente no caderno: o gabarito nunca chega antes da resposta. */
+  answer: ExamAnswer | null;
+  /** Nula enquanto pendente e quando a prova não trouxe resolução. */
+  resolution: ExamTextBlock | null;
+  retryCount: number;
+}
+export interface ExamQuestionPage {
+  items: ExamQuestionView[];
+  page: number;
+  size: number;
+  total: number;
+}
+export interface ExamQuestionFilters {
+  examId?: string;
+  disciplineKey?: string;
+  subjectKey?: string;
+  topicId?: string;
+  outcome?: QuestionOutcome;
+  notebook?: NotebookStatus;
+  page?: number;
+  size?: number;
+}
+export interface ExamImageContent {
+  sha256: string;
+  mediaType: 'image/png' | 'image/jpeg';
+  description: string;
+  base64: string;
+}
+export interface ExamRetryOutcome {
+  questionId: string;
+  operationId: string;
+  chosenLetter: string;
+  correct: boolean;
+  correctLetter: string;
+  resolution: ExamTextBlock | null;
+  notebook: NotebookStatus;
+  answeredAt: string;
+  replayed: boolean;
+}
+export interface ExamNotebookProgress {
+  pending: number;
+  resolved: number;
+  subjects: { key: string; pending: number; resolved: number }[];
+}
+export interface ExamDiagnosisOverview {
+  diagnosis: ExamDiagnosisMetrics;
+  notebook: ExamNotebookProgress;
+}
+
 export const packageRejectionReasons = [
   'TOO_LARGE',
   'MALFORMED_JSON',
@@ -110,7 +202,11 @@ const topicIds = ['P:10', 'M:12', 'I:10', 'A:8', 'S:11'].flatMap((group) => {
   const [prefix, count] = group.split(':');
   return Array.from({ length: Number(count) }, (_, i) => prefix + String(i + 1).padStart(2, '0'));
 });
+/** Assuntos canônicos do app (P01–S11), os únicos aceitos no filtro `topicId` e nas respostas. */
+export const canonicalTopicIds: readonly string[] = topicIds;
 const keyPattern = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const letterPattern = /^[A-Z]$/;
+const sha256Pattern = /^[0-9a-f]{64}$/;
 const conflictPattern = /^(discipline|subject):[a-z0-9][a-z0-9-]{0,63}$/;
 
 type Row = Record<string, unknown>;
@@ -297,6 +393,195 @@ function report(v: unknown, id: string): TakenExamDiagnosis {
   return r as unknown as TakenExamDiagnosis;
 }
 
+const uuid = (v: unknown): v is string => typeof v === 'string' && uuidPattern.test(v);
+const sameId = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+function letter(v: unknown): asserts v is string {
+  ensure(typeof v === 'string' && letterPattern.test(v));
+}
+function imageRef(v: unknown): ExamImageRef {
+  const r = row(v, ['sha256', 'description']);
+  ensure(typeof r.sha256 === 'string' && sha256Pattern.test(r.sha256));
+  text(r.description);
+  return r as unknown as ExamImageRef;
+}
+/** Texto não vazio ou ao menos uma imagem (D3), até 8 imagens distintas. */
+function textBlock(v: unknown, extra: string[] = []): ExamTextBlock {
+  const r = row(v, [...extra, 'text', 'images']);
+  ensure(typeof r.text === 'string' && Array.isArray(r.images) && r.images.length <= 8);
+  const images = r.images.map(imageRef);
+  ensure(new Set(images.map((i) => i.sha256)).size === images.length);
+  ensure(r.text.trim().length > 0 || images.length > 0);
+  return r as unknown as ExamTextBlock;
+}
+const notebookFor = (outcome: QuestionOutcome): NotebookStatus[] =>
+  outcome === 'CORRECT' || outcome === 'VOIDED_BY_BOARD' ? ['NOT_IN_NOTEBOOK'] : ['PENDING', 'RESOLVED'];
+
+/** Questão de prova do dono: resultado coerente com a marcação e o gabarito, e gabarito ausente em pendente (D5). */
+function questionView(v: unknown): ExamQuestionView {
+  const q = row(v, [
+    'id',
+    'examId',
+    'examTitle',
+    'answerKeySource',
+    'number',
+    'theme',
+    'page',
+    'discipline',
+    'subject',
+    'statement',
+    'alternatives',
+    'marked',
+    'outcome',
+    'notebook',
+    'answer',
+    'resolution',
+    'retryCount',
+  ]);
+  ensure(uuid(q.id) && uuid(q.examId));
+  text(q.examTitle);
+  ensure(answerKeySources.includes(q.answerKeySource as AnswerKeySource));
+  count(q.number, 999);
+  ensure(Number(q.number) >= 1);
+  if (q.theme !== null) text(q.theme);
+  if (q.page !== null) {
+    count(q.page, 9999);
+    ensure(Number(q.page) >= 1);
+  }
+  const discipline = row(q.discipline, ['key', 'name', 'canonicalDisciplineId']);
+  key(discipline.key);
+  text(discipline.name);
+  ensure(
+    discipline.canonicalDisciplineId === null || disciplineIds.includes(discipline.canonicalDisciplineId as string),
+  );
+  const subject = row(q.subject, ['key', 'name', 'canonicalTopicId']);
+  key(subject.key);
+  text(subject.name);
+  ensure(subject.canonicalTopicId === null || topicIds.includes(subject.canonicalTopicId as string));
+  textBlock(q.statement);
+  ensure(Array.isArray(q.alternatives) && q.alternatives.length >= 2 && q.alternatives.length <= 10);
+  const letters = q.alternatives.map((a) => {
+    const alternative = textBlock(a, ['letter']) as ExamAlternative;
+    letter(alternative.letter);
+    return alternative.letter;
+  });
+  ensure(new Set(letters).size === letters.length);
+  ensure(Array.isArray(q.marked) && q.marked.length <= 10);
+  const marked = q.marked as unknown[];
+  marked.forEach(letter);
+  ensure(new Set(marked).size === marked.length && marked.every((m) => letters.includes(m as string)));
+  ensure(questionOutcomes.includes(q.outcome as QuestionOutcome));
+  const outcome = q.outcome as QuestionOutcome;
+  ensure(notebookFor(outcome).includes(q.notebook as NotebookStatus));
+  count(q.retryCount);
+  if (q.notebook === 'RESOLVED') ensure(Number(q.retryCount) >= 1);
+  if (outcome === 'BLANK') ensure(marked.length === 0);
+  if (outcome === 'ANNULLED_MULTIPLE_MARK') ensure(marked.length >= 2);
+  if (outcome === 'CORRECT' || outcome === 'WRONG') ensure(marked.length === 1);
+  if (q.notebook === 'PENDING') {
+    // O gabarito e a resolução nunca chegam antes de a pessoa responder de novo.
+    ensure(q.answer === null && q.resolution === null);
+  } else {
+    const answer = row(q.answer, ['letter', 'voided']);
+    ensure(answer.voided === (outcome === 'VOIDED_BY_BOARD'));
+    if (answer.voided) ensure(answer.letter === null);
+    else ensure(letters.includes(answer.letter as string));
+    if (outcome === 'CORRECT') ensure(marked[0] === answer.letter);
+    if (outcome === 'WRONG') ensure(marked[0] !== answer.letter);
+    if (q.resolution !== null) textBlock(q.resolution);
+  }
+  return q as unknown as ExamQuestionView;
+}
+
+function questionPage(v: unknown, filters: ExamQuestionFilters, page: number, size: number): ExamQuestionPage {
+  const r = row(v, ['items', 'page', 'size', 'total']);
+  ensure(r.page === page && r.size === size);
+  count(r.total, 1_000_000);
+  ensure(Array.isArray(r.items));
+  const items = r.items.map(questionView);
+  ensure(items.length === Math.max(0, Math.min(size, Number(r.total) - page * size)));
+  ensure(new Set(items.map((q) => q.id)).size === items.length);
+  // O servidor aplicou os filtros pedidos: nada de outra prova, assunto ou situação aparece na tela.
+  for (const q of items)
+    ensure(
+      (!filters.examId || sameId(q.examId, filters.examId)) &&
+        (!filters.disciplineKey || q.discipline.key === filters.disciplineKey) &&
+        (!filters.subjectKey || q.subject.key === filters.subjectKey) &&
+        (!filters.topicId || q.subject.canonicalTopicId === filters.topicId) &&
+        (!filters.outcome || q.outcome === filters.outcome) &&
+        (!filters.notebook || q.notebook === filters.notebook),
+    );
+  return r as unknown as ExamQuestionPage;
+}
+
+/** Imagem de até 1 MiB em Base64 (D3): no máximo 1.398.104 caracteres. */
+const maxImageBase64 = 4 * Math.ceil((1024 * 1024) / 3);
+function imageContent(v: unknown, sha256: string): ExamImageContent {
+  const r = row(v, ['sha256', 'mediaType', 'description', 'base64']);
+  ensure(r.sha256 === sha256);
+  ensure(r.mediaType === 'image/png' || r.mediaType === 'image/jpeg');
+  text(r.description);
+  ensure(
+    typeof r.base64 === 'string' &&
+      r.base64.length > 0 &&
+      r.base64.length <= maxImageBase64 &&
+      r.base64.length % 4 === 0 &&
+      /^[A-Za-z0-9+/]*={0,2}$/.test(r.base64),
+  );
+  return r as unknown as ExamImageContent;
+}
+
+function retryOutcome(
+  v: unknown,
+  questionId: string,
+  operationId: string,
+  chosenLetter: string,
+  created: boolean,
+): ExamRetryOutcome {
+  const r = row(v, [
+    'questionId',
+    'operationId',
+    'chosenLetter',
+    'correct',
+    'correctLetter',
+    'resolution',
+    'notebook',
+    'answeredAt',
+    'replayed',
+  ]);
+  ensure(uuid(r.questionId) && sameId(r.questionId, questionId));
+  ensure(uuid(r.operationId) && sameId(r.operationId, operationId));
+  ensure(r.chosenLetter === chosenLetter);
+  letter(r.correctLetter);
+  ensure(r.correct === (r.chosenLetter === r.correctLetter));
+  if (r.resolution !== null) textBlock(r.resolution);
+  ensure(notebookStatuses.includes(r.notebook as NotebookStatus));
+  // Um acerto tira a questão das pendentes (ou ela já estava fora do caderno).
+  if (r.correct) ensure(r.notebook !== 'PENDING');
+  instant(r.answeredAt);
+  ensure(r.replayed === !created);
+  return r as unknown as ExamRetryOutcome;
+}
+
+/** Consolidado (D9): o caderno fecha com o diagnóstico, assunto por assunto e na ordem de prioridade (D6). */
+export function validateDiagnosisOverview(v: unknown): ExamDiagnosisOverview {
+  const r = row(v, ['diagnosis', 'notebook']);
+  const diagnosis = validateDiagnosisMetrics(r.diagnosis);
+  const notebook = row(r.notebook, ['pending', 'resolved', 'subjects']);
+  ensure(notebook.pending === diagnosis.pending);
+  ensure(notebook.resolved === missed(diagnosis.totals) - diagnosis.pending);
+  ensure(Array.isArray(notebook.subjects));
+  const byKey = new Map(diagnosis.subjects.map((s) => [s.key, s]));
+  const expected = diagnosis.prioritySubjectKeys.map((key) => byKey.get(key)!);
+  ensure(notebook.subjects.length === expected.length);
+  notebook.subjects.forEach((value, index) => {
+    const s = row(value, ['key', 'pending', 'resolved']);
+    const subject = expected[index];
+    ensure(s.key === subject.key && s.pending === subject.pending);
+    ensure(s.resolved === missed(subject.counts) - subject.pending);
+  });
+  return r as unknown as ExamDiagnosisOverview;
+}
+
 async function failure(response: Response): Promise<ExamApiError> {
   let body: unknown;
   try {
@@ -399,6 +684,91 @@ export const deleteTakenExam = (id: string, signal: AbortSignal) =>
     'DELETE',
   );
 
+const questionPath = (id: string) => {
+  ensure(uuidPattern.test(id));
+  return `/api/v1/me/exam-questions/${id.toLowerCase()}`;
+};
+/** Tamanho padrão da página de questões (o servidor aceita de 1 a 50). */
+export const examQuestionPageSize = 20;
+
+/** Filtros conferidos antes de montar a URL: nada fora do formato do contrato chega ao servidor. */
+export function listExamQuestions(filters: ExamQuestionFilters, signal: AbortSignal) {
+  const page = filters.page ?? 0;
+  const size = filters.size ?? examQuestionPageSize;
+  ensure(Number.isSafeInteger(page) && page >= 0 && Number.isSafeInteger(size) && size >= 1 && size <= 50);
+  const params = new URLSearchParams();
+  if (filters.examId) {
+    ensure(uuidPattern.test(filters.examId));
+    params.set('examId', filters.examId.toLowerCase());
+  }
+  for (const name of ['disciplineKey', 'subjectKey'] as const)
+    if (filters[name]) {
+      key(filters[name]);
+      params.set(name, filters[name]);
+    }
+  if (filters.topicId) {
+    ensure(topicIds.includes(filters.topicId));
+    params.set('topicId', filters.topicId);
+  }
+  if (filters.outcome) {
+    ensure(questionOutcomes.includes(filters.outcome));
+    params.set('outcome', filters.outcome);
+  }
+  if (filters.notebook) {
+    ensure(notebookStatuses.includes(filters.notebook));
+    params.set('notebook', filters.notebook);
+  }
+  if (page !== 0) params.set('page', String(page));
+  if (size !== examQuestionPageSize) params.set('size', String(size));
+  const query = params.size ? `?${params.toString()}` : '';
+  return request(`/api/v1/me/exam-questions${query}`, signal, readTimeout, async (response) => {
+    ensure(response.status === 200);
+    return questionPage(await response.json(), filters, page, size);
+  });
+}
+export function readExamQuestion(id: string, signal: AbortSignal) {
+  const path = questionPath(id);
+  return request(path, signal, readTimeout, async (response) => {
+    ensure(response.status === 200);
+    const question = questionView(await response.json());
+    ensure(sameId(question.id, id));
+    return question;
+  });
+}
+export function readExamImage(questionId: string, sha256: string, signal: AbortSignal) {
+  ensure(sha256Pattern.test(sha256));
+  const path = `${questionPath(questionId)}/images/${sha256}`;
+  return request(path, signal, readTimeout, async (response) => {
+    ensure(response.status === 200);
+    return imageContent(await response.json(), sha256);
+  });
+}
+/**
+ * Nova tentativa (D5). `operationId` é gerado pelo cliente com `crypto.randomUUID()` e reaproveitado ao reenviar a
+ * mesma resposta: o servidor devolve a correção original (200, `replayed`) sem registrar outra tentativa.
+ */
+export function retryExamQuestion(questionId: string, operationId: string, chosenLetter: string, signal: AbortSignal) {
+  const path = `${questionPath(questionId)}/retries`;
+  ensure(uuidPattern.test(operationId));
+  letter(chosenLetter);
+  return request(
+    path,
+    signal,
+    readTimeout,
+    async (response) => {
+      ensure(response.status === 200 || response.status === 201);
+      return retryOutcome(await response.json(), questionId, operationId, chosenLetter, response.status === 201);
+    },
+    'POST',
+    JSON.stringify({ operationId: operationId.toLowerCase(), chosenLetter }),
+  );
+}
+export const readExamDiagnosisOverview = (signal: AbortSignal) =>
+  request('/api/v1/me/exam-diagnosis', signal, readTimeout, async (response) => {
+    ensure(response.status === 200);
+    return validateDiagnosisOverview(await response.json());
+  });
+
 const reasonMessages: Record<PackageRejectionReason, string> = {
   TOO_LARGE: 'O pacote passa dos limites de tamanho.',
   MALFORMED_JSON:
@@ -423,16 +793,36 @@ export function examErrorRetryable(error: unknown) {
   return error.status === 429 || error.status >= 500;
 }
 
-/** Mensagem em português para a falha; `action` muda o texto genérico (importar, listar, abrir, excluir). */
-export function examErrorMessage(error: unknown, action: 'import' | 'list' | 'read' | 'delete' = 'import'): string {
+/**
+ * A resposta de Refazer erradas pode ser reenviada com o mesmo `operationId` (D5): rede, tempo esgotado, 429, 5xx e
+ * até uma resposta fora do contrato, que pode ter sido gravada. O servidor devolve a correção original sem duplicar.
+ */
+export function examRetryResendable(error: unknown) {
+  return !(error instanceof ExamApiError) || error.status === 429 || error.status >= 500;
+}
+
+/** Operações de Minhas provas, para escolher o texto de cada falha. */
+export type ExamAction =
+  'import' | 'list' | 'read' | 'delete' | 'questions' | 'question' | 'image' | 'retry' | 'overview';
+const questionActions: readonly ExamAction[] = ['questions', 'question', 'image', 'retry'];
+const seconds = (value = 1) => `${value} segundo${value > 1 ? 's' : ''}`;
+
+/** Mensagem em português para a falha; `action` muda o texto genérico (importar, listar, abrir, excluir, responder). */
+export function examErrorMessage(error: unknown, action: ExamAction = 'import'): string {
   if (!(error instanceof ExamApiError)) {
     if (error instanceof Error && error.message === 'Contrato de provas inválido')
-      return 'O servidor respondeu num formato inesperado. Nada foi exibido; tente de novo mais tarde.';
+      return action === 'retry'
+        ? 'O servidor respondeu num formato inesperado e a correção não foi exibida. Reenvie a mesma resposta: se ela já tiver sido registrada, não conta duas vezes.'
+        : 'O servidor respondeu num formato inesperado. Nada foi exibido; tente de novo mais tarde.';
     return action === 'import'
       ? 'Não foi possível confirmar a importação (rede ou tempo esgotado). Reenvie o mesmo arquivo: se a prova já tiver sido gravada, ela será reconhecida sem duplicar.'
       : action === 'delete'
         ? 'Não foi possível confirmar a exclusão (rede ou tempo esgotado). Confira a lista antes de tentar de novo.'
-        : 'Não foi possível consultar Minhas provas agora (rede ou tempo esgotado). Tente de novo.';
+        : action === 'retry'
+          ? 'Não foi possível confirmar a resposta (rede ou tempo esgotado). Reenvie a mesma resposta: se ela já tiver sido registrada, a correção volta sem contar duas vezes.'
+          : action === 'image'
+            ? 'Não foi possível carregar a imagem agora (rede ou tempo esgotado).'
+            : 'Não foi possível consultar Minhas provas agora (rede ou tempo esgotado). Tente de novo.';
   }
   const { status, code } = error;
   if (status === 401)
@@ -441,9 +831,18 @@ export function examErrorMessage(error: unknown, action: 'import' | 'list' | 're
     return 'Troque a senha do acesso administrativo antes de usar Minhas provas.';
   if (status === 403)
     return 'A proteção da sessão recusou a operação. Atualize a sessão e tente de novo; o conteúdo privado saiu da tela.';
-  if (status === 404) return 'Prova não encontrada nesta conta. O conteúdo privado saiu da tela; confira sua sessão.';
+  if (status === 404)
+    return questionActions.includes(action)
+      ? 'Questão não encontrada nesta conta. O conteúdo privado saiu da tela; confira sua sessão.'
+      : 'Prova não encontrada nesta conta. O conteúdo privado saiu da tela; confira sua sessão.';
   if (status === 400 && code === 'INVALID_PACKAGE')
     return `${error.reason ? reasonMessages[error.reason] : 'O pacote foi recusado.'} Nada foi gravado. Rode o validate da skill para ver o detalhe e gere o pacote de novo.`;
+  if (status === 400 && action === 'retry')
+    return 'O servidor recusou a resposta: a letra não está entre as alternativas ou o pedido é inválido. Nada foi gravado.';
+  if (status === 400 && action === 'questions')
+    return 'O servidor recusou os filtros ou a página pedida. Limpe os filtros e tente de novo.';
+  if (status === 400 && (action === 'question' || action === 'image' || action === 'overview'))
+    return 'O servidor recusou a consulta. Atualize a página e tente de novo.';
   if (status === 400) return 'O servidor recusou o pedido. Nada foi gravado.';
   if (status === 409 && code === 'EXAM_ALREADY_IMPORTED')
     return 'Você já importou uma prova com a mesma chave e conteúdo diferente. Para substituí-la, exclua a prova anterior e importe de novo.';
@@ -453,15 +852,24 @@ export function examErrorMessage(error: unknown, action: 'import' | 'list' | 're
     }. Use as mesmas definições das provas anteriores ou chaves novas. Nada foi gravado.`;
   if (status === 409 && code === 'EXAM_QUOTA_EXCEEDED')
     return 'Sua conta já tem 30 provas, o limite. Exclua uma prova para importar outra. Nada foi gravado.';
+  if (status === 409 && code === 'QUESTION_VOIDED')
+    return 'A banca anulou esta questão: ela não aceita nova tentativa. Nada foi gravado; siga para a próxima.';
+  if (status === 409 && code === 'CONFLICT' && action === 'retry')
+    return 'Esta operação já tinha sido usada com outra resposta. Nada foi gravado; escolha a alternativa e responda de novo.';
   if (status === 409) return 'O servidor recusou a operação por conflito. Nada foi gravado.';
   if (status === 413) return 'O arquivo passa de 12 MiB, o limite da importação. Nada foi gravado.';
+  if (status === 415 && action === 'retry')
+    return 'O servidor recusou o tipo do envio da resposta. Nada foi gravado; tente de novo mais tarde.';
   if (status === 415)
     return 'O servidor recusou o tipo do envio: o pacote precisa ser JSON em UTF-8, sem compressão. Nada foi gravado.';
-  if (status === 429)
-    return `Há muitas importações em andamento agora. Tente de novo em ${error.retryAfter ?? 1} segundo${
-      (error.retryAfter ?? 1) > 1 ? 's' : ''
-    }; reenviar o mesmo arquivo não duplica a prova.`;
+  if (status === 429 && action === 'import')
+    return `Há muitas importações em andamento agora. Tente de novo em ${seconds(error.retryAfter)}; reenviar o mesmo arquivo não duplica a prova.`;
+  if (status === 429 && action === 'retry')
+    return `Muitas requisições agora. Reenvie a mesma resposta em ${seconds(error.retryAfter)}: ela não conta duas vezes.`;
+  if (status === 429) return `Muitas requisições agora. Tente de novo em ${seconds(error.retryAfter)}.`;
   return action === 'import'
     ? 'Serviço indisponível agora. Tente de novo: reenviar o mesmo arquivo não duplica a prova.'
-    : 'Serviço indisponível agora. Tente de novo em instantes.';
+    : action === 'retry'
+      ? 'Serviço indisponível agora. Reenvie a mesma resposta: ela não conta duas vezes.'
+      : 'Serviço indisponível agora. Tente de novo em instantes.';
 }

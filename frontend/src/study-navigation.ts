@@ -20,8 +20,11 @@ export interface LessonLocation {
 }
 /** Seções de `#/provas` previstas no design (D10); a lista/diagnóstico/importação é a seção padrão (sem `secao`). */
 export type ExamSection = 'questoes' | 'refazer' | 'plano';
-/** Seções aceitas no endereço. Os grupos 9 e 10 habilitam `questoes`, `refazer` e `plano` junto com as telas. */
-export const enabledExamSections: readonly ExamSection[] = [];
+/**
+ * Seções aceitas no endereço. `prova` vale com qualquer seção: sem `secao` abre o diagnóstico; com `questoes` ou
+ * `refazer` filtra as questões dessa prova. O grupo 10 habilita `plano` junto com a tela.
+ */
+export const enabledExamSections: readonly ExamSection[] = ['questoes', 'refazer'];
 export interface StudyRoute extends LessonLocation {
   area: Area;
   /** Somente em `#/provas` (parâmetro `secao`). */

@@ -1,11 +1,19 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { CurrentIdentity } from './identity-api';
 import { apiBaseUrl } from './http-client';
-import { examAccessLost, examErrorMessage, examPasswordChangeRequired } from './exam-diagnosis-api';
+import {
+  examAccessLost,
+  examErrorMessage,
+  examPasswordChangeRequired,
+  type TakenExamSummary,
+} from './exam-diagnosis-api';
 import { enabledExamSections, type ExamSection, type StudyRoute } from './study-navigation';
 import type { TopicShortcuts } from './AttemptResult';
 import ExamDiagnosisView, { type ExamAccessLost } from './ExamDiagnosisView';
 import ExamImport from './ExamImport';
+import ExamOverview from './ExamOverview';
+import ExamQuestionList from './ExamQuestionList';
+import ExamRetry from './ExamRetry';
 import TakenExamList from './TakenExamList';
 import './styles/exams.css';
 
@@ -68,6 +76,7 @@ export default function ExamWorkspace({
   shortcuts?: TopicShortcuts;
 }) {
   const [listRefresh, setListRefresh] = useState(0);
+  const [exams, setExams] = useState<TakenExamSummary[] | null>(null);
   const [notice, setNotice] = useState('');
   const [blocked, setBlocked] = useState('');
   const listHeading = useRef<HTMLHeadingElement>(null);
@@ -118,7 +127,6 @@ export default function ExamWorkspace({
       <p role="status" aria-live="polite" className="exam-meta">
         {notice}
       </p>
-      {/* Grupos 9 e 10: as seções questoes, refazer e plano entram aqui, cada uma com a sua tela. */}
       {blocked && (
         <div>
           <p role="alert">{blocked} O conteúdo privado saiu da tela.</p>
@@ -126,6 +134,21 @@ export default function ExamWorkspace({
             Tentar de novo
           </button>
         </div>
+      )}
+      {/* Grupo 9: Questões de provas e Refazer erradas; o parâmetro `prova` vira o filtro de prova. Grupo 10: plano. */}
+      {!blocked && section === 'questoes' && (
+        <ExamQuestionList
+          examId={examId}
+          onExamChange={(id) => onRouteChange({ examSection: 'questoes', examId: id }, true)}
+          onAccessLost={lose}
+        />
+      )}
+      {!blocked && section === 'refazer' && (
+        <ExamRetry
+          examId={examId}
+          onExamChange={(id) => onRouteChange({ examSection: 'refazer', examId: id }, true)}
+          onAccessLost={lose}
+        />
       )}
       {!blocked && section === undefined && (
         <>
@@ -143,8 +166,19 @@ export default function ExamWorkspace({
               shortcuts={shortcuts}
             />
           )}
+          {examId && (
+            <nav className="exam-tabs exam-shortcuts" aria-label="Atalhos desta prova">
+              <button onClick={() => onRouteChange({ examSection: 'questoes', examId })}>
+                Ver as questões desta prova
+              </button>
+              <button onClick={() => onRouteChange({ examSection: 'refazer', examId })}>
+                Refazer as erradas desta prova
+              </button>
+            </nav>
+          )}
           {/* Lista e importação seguem montadas durante o diagnóstico: um envio em andamento não é interrompido. */}
           <div hidden={!!examId}>
+            <ExamOverview refresh={listRefresh} exams={exams} onAccessLost={lose} shortcuts={shortcuts} />
             <TakenExamList
               refresh={listRefresh}
               headingRef={listHeading}
@@ -153,6 +187,7 @@ export default function ExamWorkspace({
                 onRouteChange({ examId: id });
               }}
               onAccessLost={lose}
+              onLoaded={setExams}
             />
             <ExamImport
               onImported={() => setListRefresh((v) => v + 1)}

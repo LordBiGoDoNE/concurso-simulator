@@ -129,6 +129,7 @@ for (const colorScheme of ['light', 'dark'] as const)
       await expect(page).toHaveURL(new RegExp(`#/provas\\?prova=${examId}$`));
       await expect(page.getByRole('heading', { name: 'Prova objetiva sintética de exemplo' })).toBeFocused();
       await expect(page.getByText('25,00% de acerto: 1 de 4 questões avaliadas.')).toBeVisible();
+      await expect(page.getByText(/Anuladas por dupla marcação; a letra certa estava entre as marcadas/)).toBeVisible();
       expect(await contrast(page, '.exam-workspace')).toEqual([]);
       expect(await fits(page)).toBe(true);
       await page.screenshot({ path: info.outputPath(`diagnosis-${colorScheme}-${width}.png`), fullPage: true });
@@ -153,6 +154,8 @@ for (const colorScheme of ['light', 'dark'] as const)
       await expect(page.getByRole('img', { name: imageDescription })).toBeVisible();
       await expect(page.getByText('Gabarito: questão anulada pela banca.')).toBeVisible();
       await expect(page.getByText(/Gabarito e resolução ficam ocultos/)).toHaveCount(3);
+      // Dupla marcação pendente: diz que a letra certa estava entre as marcadas, sem mostrar o gabarito.
+      await expect(page.getByText(/A letra certa estava entre as marcadas\./)).toHaveCount(1);
       expect(await contrast(page, '.exam-workspace')).toEqual([]);
       expect(await fits(page)).toBe(true);
       await page.screenshot({ path: info.outputPath(`questions-${colorScheme}-${width}.png`), fullPage: true });

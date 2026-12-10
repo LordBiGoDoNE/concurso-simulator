@@ -35,6 +35,17 @@ export function originalMark(question: Pick<ExamQuestionView, 'marked'>) {
   return `Na prova, você marcou ${marked[0]}.`;
 }
 
+/**
+ * Em dupla marcação, se a letra certa estava entre as marcadas (`markedIncludesKey`, D5). Vem também na pendente e
+ * nunca diz qual é a letra; nulo nos demais resultados.
+ */
+export function markedKeyNote(question: Pick<ExamQuestionView, 'markedIncludesKey'>) {
+  if (question.markedIncludesKey === null) return null;
+  return question.markedIncludesKey
+    ? 'A letra certa estava entre as marcadas.'
+    : 'A letra certa não estava entre as marcadas.';
+}
+
 /** Disciplina, assunto (com o assunto do app quando houver), tema e página da prova. */
 export function questionContext(question: ExamQuestionView) {
   const { discipline, subject, theme, page } = question;
@@ -106,7 +117,10 @@ export default function ExamQuestionCard({
           );
         })}
       </ol>
-      <p>{originalMark(question)}</p>
+      <p>
+        {originalMark(question)}
+        {markedKeyNote(question) && ` ${markedKeyNote(question)}`}
+      </p>
       {answer === null ? (
         <p className="exam-hidden-key">
           Gabarito e resolução ficam ocultos enquanto a questão está pendente: eles aparecem depois que você responder
@@ -119,11 +133,6 @@ export default function ExamQuestionCard({
             <strong>
               {answer.voided ? 'Gabarito: questão anulada pela banca.' : `Gabarito: letra ${answer.letter}.`}
             </strong>
-            {outcome === 'ANNULLED_MULTIPLE_MARK' &&
-              keyLetter &&
-              (marked.includes(keyLetter)
-                ? ' A letra certa estava entre as marcadas.'
-                : ' A letra certa não estava entre as marcadas.')}
           </p>
           <h5>Resolução</h5>
           {question.resolution ? (

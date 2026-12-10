@@ -130,6 +130,13 @@ class ExamNotebookHttpTests {
             assertThat(item(body, n).get("resolution").isNull()).isTrue();
         }
         assertThat(page.body()).doesNotContain("Resolução gerada por IA");
+        // Dupla marcação pendente: diz que a letra certa estava entre as marcadas, sem revelar qual é.
+        var doubleMark = item(body, 3);
+        assertThat(doubleMark.get("outcome").asString()).isEqualTo("ANNULLED_MULTIPLE_MARK");
+        assertThat(doubleMark.get("markedIncludesKey").asBoolean()).isTrue();
+        assertThat(doubleMark.get("answer").isNull()).isTrue();
+        for (int n : new int[] {1, 2, 4, 5})
+            assertThat(item(body, n).get("markedIncludesKey").isNull()).isTrue();
         // Fora do caderno, o gabarito aparece desde o início; anulada pela banca sem letra.
         assertThat(item(body, 2).get("notebook").asString()).isEqualTo("NOT_IN_NOTEBOOK");
         assertThat(item(body, 2).get("answer").toString()).isEqualTo("{\"letter\":\"B\",\"voided\":false}");

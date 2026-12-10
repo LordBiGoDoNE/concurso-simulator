@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import ExamDiagnosisView from './ExamDiagnosisView';
-import { examDiagnosis, examId, jsonResponse } from '../test/exam-fixtures';
+import ExamDiagnosisView, { annulledKeyNote } from './ExamDiagnosisView';
+import { examDiagnosis, examId, jsonResponse, tally } from '../test/exam-fixtures';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -38,6 +38,11 @@ describe('diagnóstico da prova', () => {
       '1 Anuladas pela banca',
     ])
       expect(within(legend).getByText(label.slice(2), { exact: false }).closest('li')).toHaveTextContent(label);
+    expect(
+      within(legend)
+        .getByText(/Anuladas por dupla marcação/)
+        .closest('li'),
+    ).toHaveTextContent('1 Anuladas por dupla marcação; a letra certa estava entre as marcadas');
     expect(screen.getByText(/não conta as questões anuladas pela banca/)).toBeInTheDocument();
     expect(screen.getByText(/3 questões estão pendentes no caderno de erros/)).toBeInTheDocument();
     expect(screen.getByText(/não indica domínio do conteúdo nem prevê aprovação/)).toBeInTheDocument();
@@ -62,6 +67,25 @@ describe('diagnóstico da prova', () => {
       'tabindex',
       '0',
     );
+  });
+
+  it('diz em quantas duplas marcações a letra certa estava entre as marcadas, sem revelar letras', async () => {
+    expect(annulledKeyNote(tally(24, 13, 0, 3, 0, 2))).toBe('em 2 delas a letra certa estava entre as marcadas');
+    expect(annulledKeyNote(tally(0, 0, 0, 2, 0, 2))).toBe('em todas elas a letra certa estava entre as marcadas');
+    expect(annulledKeyNote(tally(0, 0, 0, 2, 0, 0))).toBe('em nenhuma delas a letra certa estava entre as marcadas');
+    expect(annulledKeyNote(tally(0, 0, 0, 1, 0, 0))).toBe('a letra certa não estava entre as marcadas');
+    expect(annulledKeyNote(tally(1, 0, 0, 0, 0))).toBeNull();
+    setup(jsonResponse(examDiagnosis()));
+    await screen.findByRole('heading', { name: 'Prova objetiva sintética de exemplo' });
+    const subjects = screen.getByRole('region', { name: 'Tabela de desempenho por assunto' });
+    const graphs = within(subjects)
+      .getByRole('rowheader', { name: /Leitura de gráficos/ })
+      .closest('tr')!;
+    expect(graphs).toHaveTextContent('1 (1 com a letra certa entre as marcadas)');
+    const crase = within(subjects)
+      .getByRole('rowheader', { name: /P10 — Crase/ })
+      .closest('tr')!;
+    expect(crase).not.toHaveTextContent('letra certa');
   });
 
   it.each([

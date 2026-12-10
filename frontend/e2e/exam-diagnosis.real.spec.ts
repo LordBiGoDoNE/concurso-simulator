@@ -54,6 +54,8 @@ for (const width of [360, 1440])
     const examId = /prova=([0-9a-f-]{36})$/.exec(page.url())![1];
     await expect(page.getByText('25,00% de acerto: 1 de 4 questões avaliadas.')).toBeVisible();
     await expect(page.getByText('Gabarito não oficial: confira com o gabarito da banca').first()).toBeVisible();
+    // Q3 (gráficos): dupla marcação com a letra certa entre as marcadas, ainda pendente.
+    await expect(page.getByText(/Anuladas por dupla marcação; a letra certa estava entre as marcadas/)).toBeVisible();
     expect(await fits(page)).toBe(true);
     await page.screenshot({ path: info.outputPath(`diagnosis-${width}.png`), fullPage: true });
 

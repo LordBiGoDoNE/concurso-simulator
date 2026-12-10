@@ -124,7 +124,11 @@ public final class TakenExam {
                 catalog,
                 questions.stream()
                         .map(q -> new ExamDiagnosis.Evidence(
-                                id, q.subjectKey(), q.outcome(), NotebookStatus.of(q.outcome(), List.of())))
+                                id,
+                                q.subjectKey(),
+                                q.outcome(),
+                                NotebookStatus.of(q.outcome(), List.of()),
+                                q.markedIncludesKey().orElse(false)))
                         .toList());
     }
 }

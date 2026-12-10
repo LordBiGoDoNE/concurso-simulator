@@ -115,7 +115,8 @@ public class JpaTakenExamStore implements TakenExamStore {
         var disciplines =
                 disciplines(owner).stream().filter(d -> keys.contains(d.key())).toList();
         var questionQuery = em.createNativeQuery("select q.exam_id, q.subject_key, q.outcome, q.in_notebook,"
-                + " exists(select 1 from ed_retry r where r.question_id=q.id and r.correct)"
+                + " exists(select 1 from ed_retry r where r.question_id=q.id and r.correct),"
+                + " coalesce(" + ExamRows.MARKED_INCLUDES_KEY + ", false)"
                 + " from ed_question q where q.owner_id=:owner" + questionCondition
                 + " order by q.exam_id, q.number");
         var evidence = ((List<Object[]>) bind(questionQuery, owner, p).getResultList())
@@ -125,7 +126,8 @@ public class JpaTakenExamStore implements TakenExamStore {
                             var status = !(Boolean) r[3]
                                     ? NotebookStatus.NOT_IN_NOTEBOOK
                                     : (Boolean) r[4] ? NotebookStatus.RESOLVED : NotebookStatus.PENDING;
-                            return new ExamDiagnosis.Evidence(uuid(r[0]), (String) r[1], outcome, status);
+                            return new ExamDiagnosis.Evidence(
+                                    uuid(r[0]), (String) r[1], outcome, status, (Boolean) r[5]);
                         })
                         .toList();
         return new ExamEvidence(new ExamCatalog(disciplines, subjects), evidence);

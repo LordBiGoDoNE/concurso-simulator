@@ -10,6 +10,8 @@ export interface TakenExamCounts {
   blank: number;
   /** Dupla marcação (ANNULLED_MULTIPLE_MARK). */
   annulled: number;
+  /** Das duplas marcações, quantas tinham a letra certa entre as marcadas (nunca passa de `annulled`). */
+  annulledIncludingKey: number;
   /** Anulada pela banca (VOIDED_BY_BOARD); fora do denominador. */
   voided: number;
   assessed: number;
@@ -106,6 +108,11 @@ export interface ExamQuestionView {
   alternatives: ExamAlternative[];
   marked: string[];
   outcome: QuestionOutcome;
+  /**
+   * Só em dupla marcação: se a letra certa estava entre as marcadas. Vem também enquanto pendente, sem revelar a
+   * letra; nulo nos demais resultados.
+   */
+  markedIncludesKey: boolean | null;
   notebook: NotebookStatus;
   /** Nulo enquanto a questão está pendente no caderno: o gabarito nunca chega antes da resposta. */
   answer: ExamAnswer | null;
@@ -315,9 +322,19 @@ function instant(v: unknown) {
 }
 
 function counts(v: unknown): TakenExamCounts {
-  const c = row(v, ['correct', 'wrong', 'blank', 'annulled', 'voided', 'assessed', 'percentage']);
-  ['correct', 'wrong', 'blank', 'annulled', 'voided', 'assessed'].forEach((k) => count(c[k]));
+  const c = row(v, [
+    'correct',
+    'wrong',
+    'blank',
+    'annulled',
+    'annulledIncludingKey',
+    'voided',
+    'assessed',
+    'percentage',
+  ]);
+  ['correct', 'wrong', 'blank', 'annulled', 'annulledIncludingKey', 'voided', 'assessed'].forEach((k) => count(c[k]));
   const value = c as unknown as TakenExamCounts;
+  ensure(value.annulledIncludingKey <= value.annulled);
   ensure(value.assessed === value.correct + value.wrong + value.blank + value.annulled);
   if (value.assessed === 0) ensure(value.percentage === null);
   else {
@@ -335,9 +352,9 @@ function counts(v: unknown): TakenExamCounts {
 }
 const total = (c: TakenExamCounts) => c.assessed + c.voided;
 const missed = (c: TakenExamCounts) => c.wrong + c.blank + c.annulled;
-type Tally = Pick<TakenExamCounts, 'correct' | 'wrong' | 'blank' | 'annulled' | 'voided'>;
+type Tally = Pick<TakenExamCounts, 'correct' | 'wrong' | 'blank' | 'annulled' | 'annulledIncludingKey' | 'voided'>;
 const sameCounts = (a: Tally, b: Tally) =>
-  (['correct', 'wrong', 'blank', 'annulled', 'voided'] as const).every((k) => a[k] === b[k]);
+  (['correct', 'wrong', 'blank', 'annulled', 'annulledIncludingKey', 'voided'] as const).every((k) => a[k] === b[k]);
 function sumCounts(list: TakenExamCounts[]): Tally {
   return list.reduce(
     (s, c) => ({
@@ -345,9 +362,10 @@ function sumCounts(list: TakenExamCounts[]): Tally {
       wrong: s.wrong + c.wrong,
       blank: s.blank + c.blank,
       annulled: s.annulled + c.annulled,
+      annulledIncludingKey: s.annulledIncludingKey + c.annulledIncludingKey,
       voided: s.voided + c.voided,
     }),
-    { correct: 0, wrong: 0, blank: 0, annulled: 0, voided: 0 },
+    { correct: 0, wrong: 0, blank: 0, annulled: 0, annulledIncludingKey: 0, voided: 0 },
   );
 }
 
@@ -508,6 +526,7 @@ function questionView(v: unknown): ExamQuestionView {
     'alternatives',
     'marked',
     'outcome',
+    'markedIncludesKey',
     'notebook',
     'answer',
     'resolution',
@@ -551,7 +570,8 @@ function questionView(v: unknown): ExamQuestionView {
   count(q.retryCount);
   if (q.notebook === 'RESOLVED') ensure(Number(q.retryCount) >= 1);
   if (outcome === 'BLANK') ensure(marked.length === 0);
-  if (outcome === 'ANNULLED_MULTIPLE_MARK') ensure(marked.length >= 2);
+  if (outcome === 'ANNULLED_MULTIPLE_MARK') ensure(marked.length >= 2 && typeof q.markedIncludesKey === 'boolean');
+  else ensure(q.markedIncludesKey === null);
   if (outcome === 'CORRECT' || outcome === 'WRONG') ensure(marked.length === 1);
   if (q.notebook === 'PENDING') {
     // O gabarito e a resolução nunca chegam antes de a pessoa responder de novo.
@@ -563,6 +583,7 @@ function questionView(v: unknown): ExamQuestionView {
     else ensure(letters.includes(answer.letter as string));
     if (outcome === 'CORRECT') ensure(marked[0] === answer.letter);
     if (outcome === 'WRONG') ensure(marked[0] !== answer.letter);
+    if (outcome === 'ANNULLED_MULTIPLE_MARK') ensure(q.markedIncludesKey === marked.includes(answer.letter));
     if (q.resolution !== null) textBlock(q.resolution);
   }
   return q as unknown as ExamQuestionView;

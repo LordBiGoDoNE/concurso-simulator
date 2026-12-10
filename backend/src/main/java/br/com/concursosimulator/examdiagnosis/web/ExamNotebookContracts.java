@@ -51,7 +51,8 @@ public final class ExamNotebookContracts {
     /**
      * Questão de prova do dono. {@code notebook}: {@code PENDING}, {@code RESOLVED} ou {@code NOT_IN_NOTEBOOK};
      * {@code answer} e {@code resolution} são nulos enquanto {@code PENDING} (e {@code resolution} também quando a
-     * prova não trouxe resolução).
+     * prova não trouxe resolução). {@code markedIncludesKey}: só em dupla marcação, se a letra certa estava entre as
+     * marcadas, também enquanto pendente (não revela a letra); nulo nos demais resultados.
      */
     public record ExamQuestionView(
             UUID id,
@@ -67,6 +68,7 @@ public final class ExamNotebookContracts {
             List<ExamAlternative> alternatives,
             List<String> marked,
             String outcome,
+            Boolean markedIncludesKey,
             String notebook,
             ExamAnswer answer,
             ExamTextBlock resolution,
@@ -102,6 +104,7 @@ public final class ExamNotebookContracts {
                             .toList(),
                     q.marked().letters().stream().map(Letter::toString).toList(),
                     q.outcome().name(),
+                    q.markedIncludesKey().orElse(null),
                     status.name(),
                     reveals
                             ? new ExamAnswer(

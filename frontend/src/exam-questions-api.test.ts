@@ -108,6 +108,13 @@ describe('lista de questões', () => {
     ['errada com a letra do gabarito', { ...resolvedQuestion(1), marked: ['A'] }],
     ['branco com marcação', { ...examQuestion(4), marked: ['A'] }],
     ['dupla marcação com uma letra', { ...examQuestion(3), marked: ['A'] }],
+    ['dupla marcação sem markedIncludesKey', { ...examQuestion(3), markedIncludesKey: null }],
+    ['markedIncludesKey fora da dupla marcação', { ...examQuestion(1), markedIncludesKey: false }],
+    ['markedIncludesKey ausente', (({ markedIncludesKey: _, ...q }) => q)(examQuestion(1))],
+    [
+      'markedIncludesKey incoerente com o gabarito revelado',
+      { ...resolvedQuestion(3), answer: { letter: 'C', voided: false } },
+    ],
     ['anulada pela banca com letra', { ...examQuestion(5), answer: { letter: 'C', voided: true } }],
     ['marcação fora das alternativas', { ...examQuestion(1), marked: ['F'] }],
     [

@@ -326,7 +326,7 @@ class ExamDomainTests {
     @Test
     void diagnosisCountsOutcomesBySubjectAndDisciplineAndOrdersPriorities() {
         var d = exam().diagnosis();
-        assertThat(d.totals()).isEqualTo(new ExamDiagnosis.Counts(2, 1, 1, 1, 1));
+        assertThat(d.totals()).isEqualTo(new ExamDiagnosis.Counts(2, 1, 1, 1, 1, 1));
         assertThat(d.totals().assessed()).isEqualTo(5);
         assertThat(d.totals().percentage()).isEqualByComparingTo(new BigDecimal("40.00"));
         assertThat(d.examCount()).isEqualTo(1);
@@ -380,6 +380,42 @@ class ExamDomainTests {
                 .isThrownBy(() -> ExamDiagnosis.calculate(
                         catalog,
                         List.of(new ExamDiagnosis.Evidence(a, "fora", CORRECT, NotebookStatus.NOT_IN_NOTEBOOK))));
+    }
+
+    @Test
+    void doubleMarkingTellsWhetherTheKeyWasAmongTheMarkedLettersAndTheDiagnosisCountsIt() {
+        var withKey = question(1, "concordancia", "A", "A", "B");
+        var withoutKey = question(2, "concordancia", "A", "B", "C");
+        assertThat(withKey.markedIncludesKey()).contains(true);
+        assertThat(withoutKey.markedIncludesKey()).contains(false);
+        assertThat(question(3, "crase", "A", "A").markedIncludesKey()).isEmpty();
+        assertThat(question(4, "crase", "A", "B").markedIncludesKey()).isEmpty();
+        assertThat(question(5, "crase", "A").markedIncludesKey()).isEmpty();
+        assertThat(question(6, "estatuto-municipal", null, "A", "B").markedIncludesKey())
+                .isEmpty();
+
+        var a = UUID.randomUUID();
+        var d = ExamDiagnosis.calculate(
+                catalog(),
+                List.of(
+                        new ExamDiagnosis.Evidence(
+                                a, "concordancia", ANNULLED_MULTIPLE_MARK, NotebookStatus.PENDING, true),
+                        new ExamDiagnosis.Evidence(
+                                a, "concordancia", ANNULLED_MULTIPLE_MARK, NotebookStatus.RESOLVED, false),
+                        new ExamDiagnosis.Evidence(a, "crase", ANNULLED_MULTIPLE_MARK, NotebookStatus.PENDING, true),
+                        new ExamDiagnosis.Evidence(a, "crase", WRONG, NotebookStatus.PENDING)));
+        assertThat(d.totals()).isEqualTo(new ExamDiagnosis.Counts(0, 1, 0, 3, 0, 2));
+        assertThat(d.subjects())
+                .extracting(s ->
+                        s.key() + ":" + s.counts().annulled() + "/" + s.counts().annulledIncludingKey())
+                .containsExactly("estatuto-municipal:0/0", "concordancia:2/1", "crase:1/1");
+        assertThat(d.disciplines())
+                .extracting(m -> m.key() + ":" + m.counts().annulledIncludingKey())
+                .containsExactly("legislacao-local:0", "portugues:2");
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new ExamDiagnosis.Evidence(a, "crase", WRONG, NotebookStatus.PENDING, true));
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamDiagnosis.Counts(0, 0, 0, 1, 0, 2));
+        assertThatIllegalArgumentException().isThrownBy(() -> new ExamDiagnosis.Counts(0, -1, 0, 0, 0, 0));
     }
 
     static ExamImage png() {

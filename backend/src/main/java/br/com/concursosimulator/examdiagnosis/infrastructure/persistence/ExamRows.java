@@ -18,6 +18,13 @@ final class ExamRows {
     /** Instantes lidos como texto UTC para não depender do mapeamento de tipos do driver. */
     static final String IMPORTED_AT = "to_char(e.imported_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')";
 
+    /**
+     * Dupla marcação com a letra do gabarito entre as marcadas, derivada de {@code answer_key}/{@code marked} (D5):
+     * espelha {@link ExamQuestion#markedIncludesKey()}.
+     */
+    static final String MARKED_INCLUDES_KEY =
+            "q.outcome='ANNULLED_MULTIPLE_MARK' and strpos(q.marked, q.answer_key) > 0";
+
     static final String SUMMARY_COLUMNS =
             "e.id, e.exam_key, e.title, e.contest, e.board, e.year, e.role, cast(e.applied_on as text),"
                     + " e.canonical_role_id, e.answer_key_source, e.answer_key_note, e.question_count, " + IMPORTED_AT
@@ -26,7 +33,8 @@ final class ExamRows {
                     + " count(*) filter (where q.outcome='BLANK'), count(*) filter (where q.outcome='ANNULLED_MULTIPLE_MARK'),"
                     + " count(*) filter (where q.outcome='VOIDED_BY_BOARD'),"
                     + " count(*) filter (where q.in_notebook and not exists"
-                    + " (select 1 from ed_retry r where r.question_id=q.id and r.correct))";
+                    + " (select 1 from ed_retry r where r.question_id=q.id and r.correct)),"
+                    + " count(*) filter (where " + MARKED_INCLUDES_KEY + ")";
 
     static final String SUMMARY_FROM =
             " from ed_exam e join ed_question q on q.exam_id=e.id and q.owner_id=e.owner_id where e.owner_id=:owner";
@@ -119,7 +127,12 @@ final class ExamRows {
                 AnswerKeySource.valueOf((String) row[9]),
                 (String) row[10]);
         var counts = new ExamDiagnosis.Counts(
-                integer(row[13]), integer(row[14]), integer(row[15]), integer(row[16]), integer(row[17]));
+                integer(row[13]),
+                integer(row[14]),
+                integer(row[15]),
+                integer(row[16]),
+                integer(row[17]),
+                integer(row[19]));
         return new ExamSummary(
                 uuid(row[0]), metadata, Instant.parse((String) row[12]), integer(row[11]), counts, integer(row[18]));
     }

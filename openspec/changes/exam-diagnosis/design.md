@@ -390,9 +390,11 @@ ganham `client_max_body_size 13m` **só** nessa rota.
 **DTOs (decisão do grupo 6):** `ExamContracts` em `examdiagnosis.web`, records fechados
 com mapeadores explícitos:
 
-- `TakenExamCounts{correct, wrong, blank, annulled, voided, assessed, percentage}`:
-  `annulled` é dupla marcação e `voided`, anulada pela banca; `percentage` é nulo sem
-  questão avaliada.
+- `TakenExamCounts{correct, wrong, blank, annulled, annulledIncludingKey, voided,
+  assessed, percentage}`: `annulled` é dupla marcação e `voided`, anulada pela banca;
+  `annulledIncludingKey` conta, entre as duplas marcações, as que tinham a letra certa
+  entre as marcadas (D5; nunca passa de `annulled`); `percentage` é nulo sem questão
+  avaliada.
 - `TakenExamSummary{id, key, title, contest, board, year, role, appliedOn,
   canonicalRoleId, answerKeySource, answerKeyNote, importedAt, questionCount, counts,
   pending}`: os opcionais vêm como `null`.
@@ -414,12 +416,15 @@ fechados com mapeadores explícitos; os opcionais vêm como `null`. No `openapi.
   0, `size` de 1 a 50 (padrão 20).
 - `ExamQuestionView{id, examId, examTitle, answerKeySource, number, theme, page, discipline{key, name,
   canonicalDisciplineId}, subject{key, name, canonicalTopicId}, statement, alternatives[], marked[], outcome,
-  notebook, answer, resolution, retryCount}`:
+  markedIncludesKey, notebook, answer, resolution, retryCount}`:
   - `statement` e `resolution` são `ExamTextBlock{text, images[{sha256, description}]}`; alternativas
     `{letter, text, images}`;
   - `notebook` é `PENDING`, `RESOLVED` ou `NOT_IN_NOTEBOOK`;
   - `answer` é `ExamAnswer{letter, voided}` (letra nula com `voided=true` na anulada pela banca); `answer` e
-    `resolution` vêm nulos enquanto `PENDING`.
+    `resolution` vêm nulos enquanto `PENDING`;
+  - `markedIncludesKey` (D5) só não é nulo em `ANNULLED_MULTIPLE_MARK`: diz se a letra certa estava entre as
+    marcadas, também enquanto `PENDING`, sem revelar qual é. É derivado de `answer_key` e `marked` na leitura,
+    sem coluna nova.
 - `ExamImageContent{sha256, mediaType, description, base64}`: `description` é o texto alternativo.
 - Nova tentativa: corpo `{operationId (UUID do cliente), chosenLetter}`; resposta `{questionId, operationId,
   chosenLetter, correct, correctLetter, resolution, notebook, answeredAt, replayed}`, sempre com a letra correta e a

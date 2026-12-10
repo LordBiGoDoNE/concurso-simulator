@@ -158,12 +158,22 @@ describe('ExamQuestionCard', () => {
     expect(within(card).getByText(/P10 — Crase · Crase antes de palavra feminina · página 2/)).toBeInTheDocument();
   });
 
-  it('dupla marcação pendente não diz se a letra certa estava entre as marcadas', () => {
+  it('dupla marcação pendente diz se a letra certa estava entre as marcadas, sem revelar a letra', () => {
     api();
     render(<ExamQuestionCard question={view(examQuestion(3))} onAccessLost={lost} />);
-    expect(screen.getByText(/você marcou A e B: a dupla marcação anulou/)).toBeInTheDocument();
-    expect(screen.queryByText(/letra certa/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/você marcou A e B: a dupla marcação anulou .* A letra certa estava entre as marcadas\./),
+    ).toBeInTheDocument();
     expect(screen.getAllByText('Sua marcação')).toHaveLength(2);
+    expect(screen.queryByText('Gabarito')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Gabarito: /)).not.toBeInTheDocument();
+    expect(screen.getByText(/Gabarito e resolução ficam ocultos/)).toBeInTheDocument();
+    cleanup();
+    render(<ExamQuestionCard question={view(examQuestion(3, { markedIncludesKey: false }))} onAccessLost={lost} />);
+    expect(screen.getByText(/A letra certa não estava entre as marcadas\./)).toBeInTheDocument();
+    cleanup();
+    render(<ExamQuestionCard question={view(examQuestion(1))} onAccessLost={lost} />);
+    expect(screen.queryByText(/letra certa/)).not.toBeInTheDocument();
   });
 
   it('resolvida mostra gabarito, selo, resolução e se a letra certa estava entre as marcadas', async () => {
@@ -178,7 +188,7 @@ describe('ExamQuestionCard', () => {
     cleanup();
     render(
       <ExamQuestionCard
-        question={view(resolvedQuestion(3, { answer: { letter: 'C', voided: false } }))}
+        question={view(resolvedQuestion(3, { answer: { letter: 'C', voided: false }, markedIncludesKey: false }))}
         onAccessLost={lost}
       />,
     );

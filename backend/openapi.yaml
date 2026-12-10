@@ -1850,13 +1850,17 @@ components:
     TakenExamCounts:
       type: object
       additionalProperties: false
-      description: Totais por resultado; assessed exclui as anuladas pela banca (voided); percentage é nulo sem questão avaliada.
-      required: [correct, wrong, blank, annulled, voided, assessed, percentage]
+      description: >-
+        Totais por resultado; assessed exclui as anuladas pela banca (voided); percentage é nulo sem questão avaliada.
+        annulledIncludingKey conta, entre as duplas marcações (annulled), as que tinham a letra certa entre as
+        marcadas; nunca passa de annulled.
+      required: [correct, wrong, blank, annulled, annulledIncludingKey, voided, assessed, percentage]
       properties:
         correct: {type: integer, minimum: 0}
         wrong: {type: integer, minimum: 0}
         blank: {type: integer, minimum: 0}
         annulled: {type: integer, minimum: 0, description: Dupla marcação (ANNULLED_MULTIPLE_MARK)}
+        annulledIncludingKey: {type: integer, minimum: 0, description: Duplas marcações com a letra certa entre as marcadas}
         voided: {type: integer, minimum: 0, description: Anulada pela banca (VOIDED_BY_BOARD)}
         assessed: {type: integer, minimum: 0}
         percentage: {type: [number, 'null'], minimum: 0, maximum: 100, multipleOf: 0.01}
@@ -2009,8 +2013,9 @@ components:
       description: >-
         Questão de prova do dono, com a prova de origem, a marcação e o resultado original. answer e resolution são
         nulos enquanto notebook=PENDING; resolution também é nula quando a prova não trouxe resolução. retryCount
-        conta as novas tentativas.
-      required: [id, examId, examTitle, answerKeySource, number, theme, page, discipline, subject, statement, alternatives, marked, outcome, notebook, answer, resolution, retryCount]
+        conta as novas tentativas. markedIncludesKey só não é nulo em ANNULLED_MULTIPLE_MARK: diz se a letra certa
+        estava entre as marcadas, também enquanto PENDING, sem revelar qual é.
+      required: [id, examId, examTitle, answerKeySource, number, theme, page, discipline, subject, statement, alternatives, marked, outcome, markedIncludesKey, notebook, answer, resolution, retryCount]
       properties:
         id: {type: string, format: uuid}
         examId: {type: string, format: uuid}
@@ -2025,6 +2030,7 @@ components:
         alternatives: {type: array, minItems: 2, maxItems: 10, items: {$ref: '#/components/schemas/ExamAlternative'}}
         marked: {type: array, uniqueItems: true, maxItems: 10, items: {type: string, pattern: '^[A-Z]$'}}
         outcome: {type: string, enum: [CORRECT, WRONG, BLANK, ANNULLED_MULTIPLE_MARK, VOIDED_BY_BOARD]}
+        markedIncludesKey: {type: [boolean, 'null']}
         notebook: {type: string, enum: [PENDING, RESOLVED, NOT_IN_NOTEBOOK]}
         answer: {oneOf: [{$ref: '#/components/schemas/ExamAnswer'}, {enum: [null]}]}
         resolution: {oneOf: [{$ref: '#/components/schemas/ExamTextBlock'}, {enum: [null]}]}

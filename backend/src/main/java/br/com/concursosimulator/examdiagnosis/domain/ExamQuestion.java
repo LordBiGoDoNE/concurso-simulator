@@ -158,4 +158,14 @@ public final class ExamQuestion {
     public QuestionOutcome outcome() {
         return outcome;
     }
+
+    /**
+     * Em dupla marcação, se a letra do gabarito estava entre as marcadas (D5); vazio nos demais resultados. Não revela
+     * qual é a letra.
+     */
+    public Optional<Boolean> markedIncludesKey() {
+        return outcome == QuestionOutcome.ANNULLED_MULTIPLE_MARK
+                ? Optional.of(marked.letters().contains(answerKey.letter()))
+                : Optional.empty();
+    }
 }

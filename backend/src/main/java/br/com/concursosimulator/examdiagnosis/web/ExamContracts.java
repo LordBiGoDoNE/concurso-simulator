@@ -18,12 +18,29 @@ import java.util.UUID;
 public final class ExamContracts {
     private ExamContracts() {}
 
-    /** Totais por resultado; {@code percentage} sobre as questões não anuladas pela banca, nulo sem nenhuma. */
+    /**
+     * Totais por resultado; {@code percentage} sobre as questões não anuladas pela banca, nulo sem nenhuma. {@code
+     * annulledIncludingKey}: das duplas marcações ({@code annulled}), quantas tinham a letra certa entre as marcadas.
+     */
     public record TakenExamCounts(
-            int correct, int wrong, int blank, int annulled, int voided, int assessed, BigDecimal percentage) {
+            int correct,
+            int wrong,
+            int blank,
+            int annulled,
+            int annulledIncludingKey,
+            int voided,
+            int assessed,
+            BigDecimal percentage) {
         static TakenExamCounts from(ExamDiagnosis.Counts c) {
             return new TakenExamCounts(
-                    c.correct(), c.wrong(), c.blank(), c.annulled(), c.voided(), c.assessed(), c.percentage());
+                    c.correct(),
+                    c.wrong(),
+                    c.blank(),
+                    c.annulled(),
+                    c.annulledIncludingKey(),
+                    c.voided(),
+                    c.assessed(),
+                    c.percentage());
         }
     }
 

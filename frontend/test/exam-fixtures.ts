@@ -1,16 +1,24 @@
 // Dados sintéticos de Minhas provas, espelhando skills/taken-exam-extraction/examples/taken-exam-package.json:
 // Q1 crase errada, Q2 porcentagem correta, Q3 gráficos com dupla marcação, Q4 lei orgânica em branco e Q5
-// porcentagem anulada pela banca. Nenhuma prova real.
+// porcentagem anulada pela banca. Nenhuma prova real. Na Q3 a letra certa (B) está entre as marcadas.
 export const examId = '70000000-0000-4000-8000-000000000001';
 export const otherExamId = '70000000-0000-4000-8000-000000000002';
 
-const tally = (correct: number, wrong: number, blank: number, annulled: number, voided: number) => {
+export const tally = (
+  correct: number,
+  wrong: number,
+  blank: number,
+  annulled: number,
+  voided: number,
+  annulledIncludingKey = annulled,
+) => {
   const assessed = correct + wrong + blank + annulled;
   return {
     correct,
     wrong,
     blank,
     annulled,
+    annulledIncludingKey,
     voided,
     assessed,
     percentage: assessed === 0 ? null : Math.round((correct * 10000) / assessed) / 100,
@@ -174,6 +182,7 @@ const base = (number: number) => ({
   page: (number + 1) as number | null,
   retryCount: 0,
   resolution: null as unknown,
+  markedIncludesKey: null as boolean | null,
 });
 /** As cinco questões do pacote de exemplo, como o servidor as devolve (pendentes sem gabarito nem resolução). */
 export const examQuestions = (): Record<number, Record<string, unknown>> => ({
@@ -216,6 +225,7 @@ export const examQuestions = (): Record<number, Record<string, unknown>> => ({
     alternatives: alternatives(['1', '2', '3', '4']),
     marked: ['A', 'B'],
     outcome: 'ANNULLED_MULTIPLE_MARK',
+    markedIncludesKey: true,
     notebook: 'PENDING',
     answer: null,
   },

@@ -104,7 +104,9 @@ com o JSON Schema `taken-exam-package.v1.schema.json` ao lado. Resumo (D3):
   (`qb_*`) não muda.
 - **Resultado (D5):** calculado pelo servidor a partir do gabarito e das marcações:
   `CORRECT`, `WRONG`, `BLANK`, `ANNULLED_MULTIPLE_MARK` (duas ou mais letras) ou
-  `VOIDED_BY_BOARD`. A anulada pela banca fica fora da porcentagem e do caderno.
+  `VOIDED_BY_BOARD`. A anulada pela banca fica fora da porcentagem e do caderno. Na
+  dupla marcação, a questão e o diagnóstico informam se a letra certa estava entre as
+  marcadas (`markedIncludesKey` e `annulledIncludingKey`), sem revelar a letra.
 - **Caderno de erros (D5):** `WRONG`, `BLANK` e `ANNULLED_MULTIPLE_MARK` ficam
   **pendentes** até a primeira nova tentativa correta. Enquanto pendente, a API omite
   gabarito e resolução. Nova tentativa é idempotente por `operationId`; ela não muda o

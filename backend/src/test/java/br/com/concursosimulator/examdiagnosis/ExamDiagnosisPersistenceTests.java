@@ -138,7 +138,7 @@ class ExamDiagnosisPersistenceTests {
         assertThat(summary.id()).isEqualTo(EXAM);
         assertThat(summary.metadata()).isEqualTo(exam.metadata());
         assertThat(summary.importedAt()).isEqualTo(NOW);
-        assertThat(summary.counts()).isEqualTo(new ExamDiagnosis.Counts(2, 1, 1, 1, 1));
+        assertThat(summary.counts()).isEqualTo(new ExamDiagnosis.Counts(2, 1, 1, 1, 1, 1));
         assertThat(summary.pending()).isEqualTo(3);
         assertThat(exams.summary(OWNER, EXAM)).contains(summary);
         assertThat(exams.<Optional<ExamSummary>>transaction(s -> s.byDigest(OWNER, new PackageDigest(DIGEST))))
@@ -410,6 +410,38 @@ class ExamDiagnosisPersistenceTests {
                 table,
                 referenced,
                 columns);
+    }
+
+    @Test
+    void doubleMarkingWithTheKeyIsDerivedFromTheStoredKeyAndMarking() {
+        var id = UUID.fromString("00000000-0000-4000-8000-0000000000e3");
+        var annulled = List.of(
+                ExamFixtures.question(1, "crase", "A", "A", "B"),
+                ExamFixtures.question(2, "crase", "A", "B", "C"),
+                ExamFixtures.question(3, "crase", "C", "B", "C", "D"));
+        var exam = TakenExam.create(
+                id,
+                OWNER,
+                metadata("prova-duplas"),
+                new PackageDigest("c".repeat(64)),
+                NOW,
+                new ExamCatalog(
+                        catalog().disciplines().subList(0, 1),
+                        catalog().subjects().subList(1, 2)),
+                annulled,
+                List.of());
+        store(exam);
+
+        var expected = new ExamDiagnosis.Counts(0, 0, 0, 3, 0, 2);
+        assertThat(exams.summary(OWNER, id).orElseThrow().counts()).isEqualTo(expected);
+        var diagnosis = exams.examEvidence(OWNER, id).orElseThrow().diagnosis();
+        assertThat(diagnosis.totals())
+                .isEqualTo(expected)
+                .isEqualTo(exam.diagnosis().totals());
+        assertThat(diagnosis.subjects()).isEqualTo(exam.diagnosis().subjects());
+        assertThat(questions.questions(OWNER, QuestionFilter.NONE, 0, 50).items())
+                .extracting(r -> r.question().markedIncludesKey().orElseThrow())
+                .containsExactly(true, false, true);
     }
 
     @Test

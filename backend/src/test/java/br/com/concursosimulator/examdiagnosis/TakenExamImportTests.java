@@ -109,7 +109,7 @@ class TakenExamImportTests {
         var summary = first.summary();
         assertThat(summary.metadata().key()).isEqualTo("exemplo-prefeitura-2026-auxiliar");
         assertThat(summary.importedAt()).isEqualTo(Instant.parse("2026-12-09T12:00:00.123456Z"));
-        assertThat(summary.counts()).isEqualTo(new ExamDiagnosis.Counts(1, 1, 1, 1, 1));
+        assertThat(summary.counts()).isEqualTo(new ExamDiagnosis.Counts(1, 1, 1, 1, 1, 1));
         assertThat(summary.pending()).isEqualTo(3);
 
         var replay = exams.importExam(OWNER, example());

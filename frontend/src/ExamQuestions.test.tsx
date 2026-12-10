@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ExamImage } from './ExamImage';
+import { ExamPagePhoto, ExamSourcePhotos, noSourceWarning } from './ExamImage';
 import ExamQuestionCard from './ExamQuestionCard';
 import ExamQuestionList from './ExamQuestionList';
 import type { ExamQuestionView } from './exam-diagnosis-api';
@@ -11,15 +11,19 @@ import {
   examQuestions,
   examSummary,
   imageContent,
+  imageContentFor,
   imageDescription,
   imageSha,
   jsonResponse,
+  page2Sha,
+  photo,
   questionId,
   questionPage,
   resolvedQuestion,
 } from '../test/exam-fixtures';
 
-// exam-diagnosis 9.1/9.3: cartão da questão, imagem privada e lista com filtros e paginação (dados sintéticos).
+// exam-diagnosis 9.1/9.3 e 12.x: cartão da questão, foto privada da página e lista com filtros e paginação
+// (dados sintéticos).
 const created: string[] = [];
 const revoked: string[] = [];
 beforeEach(() => {
@@ -50,7 +54,7 @@ function api(handler: Handler = () => undefined) {
     if (custom) return custom;
     if (url.pathname.endsWith('/me/taken-exams')) return jsonResponse({ exams: [examSummary()] });
     if (url.pathname.endsWith('/me/exam-diagnosis')) return jsonResponse(examOverview());
-    if (url.pathname.includes('/images/')) return jsonResponse(imageContent());
+    if (url.pathname.includes('/images/')) return jsonResponse(imageContentFor(url));
     if (url.pathname.endsWith('/me/exam-questions')) return jsonResponse(questionPage(Object.values(examQuestions())));
     throw new Error('unexpected request ' + input);
   });
@@ -64,17 +68,12 @@ function api(handler: Handler = () => undefined) {
 const lost = () => false;
 const view = (q: Record<string, unknown>) => q as unknown as ExamQuestionView;
 
-describe('ExamImage', () => {
-  it('cria a Blob URL com a descrição como texto alternativo e a revoga ao desmontar', async () => {
+describe('ExamPagePhoto', () => {
+  it('cria a Blob URL com a descrição como texto alternativo, rótulo da página, e a revoga ao desmontar', async () => {
     const { fetchMock } = api();
-    const { unmount } = render(
-      <ExamImage
-        questionId={questionId(3)}
-        image={{ sha256: imageSha, description: imageDescription }}
-        onAccessLost={lost}
-      />,
-    );
-    expect(screen.getByText(`Carregando a imagem. Descrição: ${imageDescription}`)).toBeInTheDocument();
+    const { unmount } = render(<ExamPagePhoto questionId={questionId(3)} photo={photo(3)} onAccessLost={lost} />);
+    expect(screen.getByText('Página 3')).toBeInTheDocument();
+    expect(screen.getByText('Carregando a foto. Foto da página 3 da prova.')).toBeInTheDocument();
     const image = await screen.findByRole('img', { name: imageDescription });
     expect(image).toHaveAttribute('src', 'blob:teste/1');
     expect(String(fetchMock.mock.calls[0][0])).toMatch(`/exam-questions/${questionId(3)}/images/${imageSha}`);
@@ -83,32 +82,43 @@ describe('ExamImage', () => {
     expect(revoked).toEqual(['blob:teste/1']);
   });
 
-  it('revoga a URL anterior ao trocar de imagem e cancela a leitura pendente', async () => {
-    const other = 'b'.repeat(64);
+  it('amplia e reduz a foto para leitura', async () => {
+    api();
+    render(<ExamPagePhoto questionId={questionId(3)} photo={photo(3)} onAccessLost={lost} />);
+    await screen.findByRole('img', { name: imageDescription });
+    const zoom = screen.getByRole('button', { name: 'Ampliar a foto da página 3' });
+    expect(zoom).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(zoom);
+    const reduce = screen.getByRole('button', { name: 'Reduzir a foto da página 3' });
+    expect(reduce).toHaveAttribute('aria-expanded', 'true');
+    expect(reduce.closest('figure')).toHaveClass('exam-page-photo-expanded');
+    fireEvent.click(reduce);
+    expect(screen.getByRole('button', { name: 'Ampliar a foto da página 3' }).closest('figure')).not.toHaveClass(
+      'exam-page-photo-expanded',
+    );
+  });
+
+  it('revoga a URL anterior ao trocar de foto e cancela a leitura pendente', async () => {
     let release!: () => void;
     const { fetchMock } = api();
-    const { rerender } = render(
-      <ExamImage
-        questionId={questionId(3)}
-        image={{ sha256: imageSha, description: 'Primeira.' }}
-        onAccessLost={lost}
-      />,
-    );
+    const { rerender } = render(<ExamPagePhoto questionId={questionId(3)} photo={photo(3)} onAccessLost={lost} />);
     await screen.findByRole('img', { name: imageDescription });
     fetchMock.mockImplementationOnce(
       (_input: string, init: RequestInit = {}) =>
         new Promise<Response>((resolve, reject) => {
-          release = () => resolve(jsonResponse(imageContent({ sha256: other, description: 'Segunda.' })));
+          release = () =>
+            resolve(jsonResponse(imageContent({ sha256: page2Sha, description: 'Foto da página 2 da prova' })));
           init.signal?.addEventListener('abort', () => reject(new DOMException('x', 'AbortError')));
         }),
     );
-    rerender(
-      <ExamImage questionId={questionId(3)} image={{ sha256: other, description: 'Segunda.' }} onAccessLost={lost} />,
-    );
+    rerender(<ExamPagePhoto questionId={questionId(1)} photo={photo(2)} onAccessLost={lost} />);
     expect(revoked).toEqual(['blob:teste/1']);
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     await act(async () => release());
-    expect(await screen.findByRole('img', { name: 'Segunda.' })).toHaveAttribute('src', 'blob:teste/2');
+    expect(await screen.findByRole('img', { name: 'Foto da página 2 da prova' })).toHaveAttribute(
+      'src',
+      'blob:teste/2',
+    );
   });
 
   it('falha mostra a descrição e permite tentar de novo; 404 sai pela perda de acesso', async () => {
@@ -116,29 +126,47 @@ describe('ExamImage', () => {
     api((url) =>
       url.pathname.includes('/images/') && status !== 200 ? jsonResponse({ error: 'X' }, status) : undefined,
     );
-    render(
-      <ExamImage
-        questionId={questionId(3)}
-        image={{ sha256: imageSha, description: imageDescription }}
-        onAccessLost={lost}
-      />,
-    );
-    expect(await screen.findByText(/Serviço indisponível agora\. .*Descrição da imagem:/)).toBeInTheDocument();
+    render(<ExamPagePhoto questionId={questionId(3)} photo={photo(3)} onAccessLost={lost} />);
+    expect(await screen.findByText(/Serviço indisponível agora\. .*Foto da página 3 da prova\./)).toBeInTheDocument();
     status = 200;
-    fireEvent.click(screen.getByRole('button', { name: 'Carregar a imagem de novo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Carregar a foto de novo' }));
     expect(await screen.findByRole('img', { name: imageDescription })).toBeInTheDocument();
     expect(created).toHaveLength(1);
 
     status = 404;
     const onLost = vi.fn(() => true);
+    render(<ExamPagePhoto questionId={questionId(4)} photo={photo(3)} onAccessLost={onLost} />);
+    await waitFor(() => expect(onLost).toHaveBeenCalledWith(expect.anything(), 'image'));
+  });
+});
+
+describe('ExamSourcePhotos', () => {
+  it('sem nenhuma foto mostra o aviso de sem fonte e não pede imagem', () => {
+    const { fetchMock } = api();
+    render(<ExamSourcePhotos question={view(examQuestion(4))} onAccessLost={lost} />);
+    expect(screen.getByRole('note')).toHaveTextContent(noSourceWarning);
+    expect(noSourceWarning).toBe('Sem foto da página de origem: confira a transcrição com a prova.');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('questão em várias páginas mostra as fotos que vieram e lista as páginas sem foto', async () => {
+    api();
+    render(<ExamSourcePhotos question={view(examQuestion(3))} onAccessLost={lost} />);
+    expect(await screen.findByRole('img', { name: 'Foto da página 3 da prova' })).toBeInTheDocument();
+    expect(screen.getByText('Sem foto da página 4.')).toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    cleanup();
+    api();
     render(
-      <ExamImage
-        questionId={questionId(4)}
-        image={{ sha256: imageSha, description: 'Outra.' }}
-        onAccessLost={onLost}
+      <ExamSourcePhotos
+        question={view(examQuestion(3, { photos: [photo(3), { ...photo(4), sha256: 'c'.repeat(64) }] }))}
+        onAccessLost={lost}
       />,
     );
-    await waitFor(() => expect(onLost).toHaveBeenCalledWith(expect.anything(), 'image'));
+    expect(await screen.findAllByRole('img')).toHaveLength(2);
+    expect(screen.getByText('Página 3')).toBeInTheDocument();
+    expect(screen.getByText('Página 4')).toBeInTheDocument();
+    expect(screen.queryByText(/Sem foto/)).not.toBeInTheDocument();
   });
 });
 
@@ -158,12 +186,35 @@ describe('ExamQuestionCard', () => {
     expect(within(card).getByText(/P10 — Crase · Crase antes de palavra feminina · página 2/)).toBeInTheDocument();
   });
 
-  it('dupla marcação pendente não diz se a letra certa estava entre as marcadas', () => {
+  it('pendente mostra a foto da página de origem: é a prova com a marcação, não o gabarito', async () => {
+    api();
+    render(<ExamQuestionCard question={view(examQuestion(1))} onAccessLost={lost} />);
+    expect(await screen.findByRole('img', { name: 'Foto da página 2 da prova' })).toBeInTheDocument();
+    expect(screen.getByText('Página 2')).toBeInTheDocument();
+    expect(screen.queryByText(/^Gabarito: /)).not.toBeInTheDocument();
+    cleanup();
+    api();
+    render(<ExamQuestionCard question={view(examQuestion(4))} onAccessLost={lost} />);
+    expect(screen.getByText(noSourceWarning)).toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('dupla marcação pendente diz se a letra certa estava entre as marcadas, sem revelar a letra', () => {
     api();
     render(<ExamQuestionCard question={view(examQuestion(3))} onAccessLost={lost} />);
-    expect(screen.getByText(/você marcou A e B: a dupla marcação anulou/)).toBeInTheDocument();
-    expect(screen.queryByText(/letra certa/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/você marcou A e B: a dupla marcação anulou .* A letra certa estava entre as marcadas\./),
+    ).toBeInTheDocument();
     expect(screen.getAllByText('Sua marcação')).toHaveLength(2);
+    expect(screen.queryByText('Gabarito')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Gabarito: /)).not.toBeInTheDocument();
+    expect(screen.getByText(/Gabarito e resolução ficam ocultos/)).toBeInTheDocument();
+    cleanup();
+    render(<ExamQuestionCard question={view(examQuestion(3, { markedIncludesKey: false }))} onAccessLost={lost} />);
+    expect(screen.getByText(/A letra certa não estava entre as marcadas\./)).toBeInTheDocument();
+    cleanup();
+    render(<ExamQuestionCard question={view(examQuestion(1))} onAccessLost={lost} />);
+    expect(screen.queryByText(/letra certa/)).not.toBeInTheDocument();
   });
 
   it('resolvida mostra gabarito, selo, resolução e se a letra certa estava entre as marcadas', async () => {
@@ -178,7 +229,7 @@ describe('ExamQuestionCard', () => {
     cleanup();
     render(
       <ExamQuestionCard
-        question={view(resolvedQuestion(3, { answer: { letter: 'C', voided: false } }))}
+        question={view(resolvedQuestion(3, { answer: { letter: 'C', voided: false }, markedIncludesKey: false }))}
         onAccessLost={lost}
       />,
     );

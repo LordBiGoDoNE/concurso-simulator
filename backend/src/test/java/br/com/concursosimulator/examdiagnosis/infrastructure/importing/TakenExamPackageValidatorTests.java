@@ -6,11 +6,14 @@ import static org.assertj.core.api.Assertions.*;
 import br.com.concursosimulator.examdiagnosis.application.port.TakenExamPackageReader.InvalidPackage;
 import br.com.concursosimulator.examdiagnosis.application.port.TakenExamPackageReader.Reason;
 import br.com.concursosimulator.examdiagnosis.domain.ExamText;
+import br.com.concursosimulator.examdiagnosis.domain.PagePhoto;
 import br.com.concursosimulator.examdiagnosis.domain.QuestionOutcome;
+import br.com.concursosimulator.examdiagnosis.domain.SourcePhoto;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.time.Instant;
 import java.util.*;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
@@ -59,7 +62,13 @@ class TakenExamPackageValidatorTests {
                     "images",
                     ((List<Map<String, Object>>) reduced.get("images"))
                             .stream()
-                                    .map(i -> Map.of("mediaType", i.get("mediaType"), "sha256", i.get("sha256")))
+                                    .map(i -> Map.of(
+                                            "mediaType",
+                                            i.get("mediaType"),
+                                            "page",
+                                            i.get("page"),
+                                            "sha256",
+                                            i.get("sha256")))
                                     .toList());
             assertThat(TakenExamPackageValidator.canonical(reduced)).isEqualTo(canonical);
         }
@@ -70,7 +79,12 @@ class TakenExamPackageValidatorTests {
         var pkg = validator.read(file("examples/taken-exam-package.json"));
         assertThat(pkg.metadata().key()).isEqualTo("exemplo-prefeitura-2026-auxiliar");
         assertThat(pkg.questions()).hasSize(5);
-        assertThat(pkg.images()).hasSize(1);
+        assertThat(pkg.photos()).extracting(PagePhoto::page).containsExactly(2, 3);
+        var exam = pkg.toExam(UUID.randomUUID(), UUID.randomUUID(), Instant.EPOCH, number -> UUID.randomUUID());
+        assertThat(exam.questions())
+                .extracting(q -> q.sourcePages() + "="
+                        + q.photos().stream().map(SourcePhoto::page).toList())
+                .containsExactly("[2]=[2]", "[3]=[3]", "[3, 4]=[3]", "[4]=[]", "[4]=[]");
         assertThat(pkg.questions())
                 .extracting(q -> QuestionOutcome.of(q.answerKey(), q.marked()))
                 .containsExactly(
@@ -142,13 +156,20 @@ class TakenExamPackageValidatorTests {
         refused(mutated(m -> exam(m).put("appliedOn", "2026-02-30")), INVALID_CONTENT);
         refused(mutated(m -> exam(m).put("canonicalRoleId", "inexistente")), INVALID_CONTENT);
         refused(mutated(m -> subject(m, 0).put("canonicalTopicId", "M04")), INVALID_CONTENT);
-        refused(mutated(m -> block(question(m, 0), "statement").put("text", "Linha\r\nseguinte")), INVALID_CONTENT);
-        refused(mutated(m -> block(question(m, 0), "statement").put("text", "x".repeat(20_001))), INVALID_CONTENT);
+        refused(mutated(m -> question(m, 0).put("statement", "Linha\r\nseguinte")), INVALID_CONTENT);
+        refused(mutated(m -> question(m, 0).put("statement", "x".repeat(20_001))), INVALID_CONTENT);
+        refused(mutated(m -> question(m, 0).put("statement", " ")), INVALID_CONTENT);
+        refused(mutated(m -> alternative(m, 0, 0).put("text", "")), INVALID_CONTENT);
+        refused(mutated(m -> question(m, 2).put("sourcePages", List.of(3, 3))), INVALID_CONTENT);
+        refused(mutated(m -> question(m, 2).put("sourcePages", List.of(4, 3))), INVALID_CONTENT);
+        refused(mutated(m -> question(m, 2).put("sourcePages", List.of(2, 3))), INVALID_CONTENT);
+        refused(mutated(m -> question(m, 2).put("sourcePages", List.of())), INVALID_CONTENT);
+        refused(mutated(m -> question(m, 2).remove("page")), INVALID_CONTENT);
         refused(mutated(m -> question(m, 1).put("number", 1)), INVALID_CONTENT);
         refused(mutated(m -> question(m, 0).put("subjectKey", "nao-declarado")), INVALID_CONTENT);
         refused(mutated(m -> questions(m).remove(3)), INVALID_CONTENT); // lei-organica fica sem questão
         refused(mutated(m -> question(m, 1).put("declaredOutcome", "WRONG")), OUTCOME_MISMATCH);
-        refused(mutated(m -> block(question(m, 0), "statement").put("text", "Veja <b>isto</b>")), MARKUP);
+        refused(mutated(m -> question(m, 0).put("statement", "Veja <b>isto</b>")), MARKUP);
         refused(mutated(m -> exam(m).put("title", "<script>alert(1)</script>")), MARKUP);
     }
 
@@ -159,14 +180,39 @@ class TakenExamPackageValidatorTests {
         refused(mutated(m -> image(m).put("mediaType", "image/svg+xml")), INVALID_IMAGE);
         refused(mutated(m -> image(m).put("base64", image(m).get("base64") + "\n")), INVALID_IMAGE);
         refused(mutated(m -> image(m).put("base64", "%%%")), INVALID_IMAGE);
-        refused(mutated(m -> images(m).add(new LinkedHashMap<>(image(m)))), INVALID_IMAGE);
-        refused(mutated(m -> images(m).clear()), INVALID_IMAGE); // referência sem imagem
+        refused(mutated(m -> images(m).add(new LinkedHashMap<>(image(m)))), INVALID_IMAGE); // página e foto repetidas
+        refused(mutated(m -> image(m, 1).put("page", 2)), INVALID_IMAGE); // duas fotos da página 2
+        refused(mutated(m -> image(m, 1).put("page", 9)), INVALID_IMAGE); // foto sem questão na página
+        refused(mutated(m -> image(m, 1).put("page", 0)), INVALID_IMAGE);
         refused(
                 mutated(m -> {
-                    var statement = block(question(m, 2), "statement");
-                    statement.put("images", List.of());
+                    image(m, 1).put("sha256", image(m).get("sha256"));
+                    image(m, 1).put("base64", image(m).get("base64"));
                 }),
-                INVALID_IMAGE); // imagem sem referência
+                INVALID_IMAGE); // a mesma foto em duas páginas
+        refused(mutated(m -> image(m).remove("page")), UNEXPECTED_STRUCTURE);
+        refused(mutated(m -> image(m).put("description", "Foto")), UNEXPECTED_STRUCTURE);
+        refused(
+                mutated(m -> question(m, 0).put("statement", Map.of("text", "x", "images", List.of()))),
+                UNEXPECTED_STRUCTURE);
+        refused(mutated(m -> alternative(m, 0, 0).put("images", List.of())), UNEXPECTED_STRUCTURE);
+    }
+
+    @Test
+    void pagePhotosAreOptionalAndFollowSourcePages() throws Exception {
+        // Sem nenhuma foto: válido; todas as questões ficam sem fonte.
+        var without = validator.read(mutated(m -> images(m).clear()));
+        assertThat(without.photos()).isEmpty();
+        // A foto da página 4 passa a ser usada pela questão 3 (sourcePages [3, 4]) e pelas questões 4 e 5.
+        var page4 = validator.read(mutated(m -> image(m, 1).put("page", 4)));
+        var exam = page4.toExam(UUID.randomUUID(), UUID.randomUUID(), Instant.EPOCH, number -> UUID.randomUUID());
+        assertThat(exam.questions())
+                .extracting(q -> q.photos().stream().map(SourcePhoto::page).toList())
+                .containsExactly(List.of(2), List.of(), List.of(4), List.of(4), List.of(4));
+        // A página entra no digest: mudar só a página da foto muda o pacote.
+        assertThat(page4.digest())
+                .isNotEqualTo(
+                        validator.read(file("examples/taken-exam-package.json")).digest());
     }
 
     /** Corpus compartilhado com {@code scripts/tests/test_taken_exam_package.py}: mesmos casos, mesma decisão. */
@@ -202,7 +248,7 @@ class TakenExamPackageValidatorTests {
         assertThat(divergent).as("casos com decisão diferente da do script").isEmpty();
     }
 
-    /** Mesmo laço do teste Python: um caractere sozinho num bloco sem imagem é aceito sse não é branco nem controle. */
+    /** Mesmo laço do teste Python: um caractere sozinho num texto obrigatório é aceito sse não é branco nem controle. */
     @Test
     @SuppressWarnings("unchecked")
     void blankTextSetIsTheOneSharedWithThePythonScript() throws Exception {
@@ -216,7 +262,7 @@ class TakenExamPackageValidatorTests {
             if (Character.isSurrogate(c)) continue;
             boolean accepted;
             try {
-                new ExamText(String.valueOf(c), List.of());
+                new ExamText(String.valueOf(c));
                 accepted = true;
             } catch (IllegalArgumentException refused) {
                 accepted = false;
@@ -264,8 +310,8 @@ class TakenExamPackageValidatorTests {
     }
 
     @SuppressWarnings("unchecked")
-    static Map<String, Object> block(Map<String, Object> question, String name) {
-        return (Map<String, Object>) question.get(name);
+    static Map<String, Object> alternative(Map<String, Object> m, int question, int index) {
+        return (Map<String, Object>) ((List<Object>) question(m, question).get("alternatives")).get(index);
     }
 
     @SuppressWarnings("unchecked")
@@ -275,6 +321,11 @@ class TakenExamPackageValidatorTests {
 
     @SuppressWarnings("unchecked")
     static Map<String, Object> image(Map<String, Object> m) {
-        return (Map<String, Object>) images(m).getFirst();
+        return image(m, 0);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> image(Map<String, Object> m, int index) {
+        return (Map<String, Object>) images(m).get(index);
     }
 }

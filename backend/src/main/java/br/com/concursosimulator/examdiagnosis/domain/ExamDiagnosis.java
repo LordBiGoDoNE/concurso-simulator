@@ -11,8 +11,12 @@ import java.util.*;
  * ordenação de prioridade de subject-review/v1 (proporção de erros desc, quantidade desc, chave asc).
  */
 public final class ExamDiagnosis {
-    /** Evidência de uma questão. */
-    public record Evidence(UUID examId, String subjectKey, QuestionOutcome outcome, NotebookStatus status) {
+    /**
+     * Evidência de uma questão. {@code markedIncludesKey}: em dupla marcação, se a letra certa estava entre as
+     * marcadas; sempre {@code false} nos demais resultados.
+     */
+    public record Evidence(
+            UUID examId, String subjectKey, QuestionOutcome outcome, NotebookStatus status, boolean markedIncludesKey) {
         public Evidence {
             Objects.requireNonNull(examId);
             Objects.requireNonNull(subjectKey);
@@ -20,19 +24,36 @@ public final class ExamDiagnosis {
             Objects.requireNonNull(status);
             if ((status == NotebookStatus.NOT_IN_NOTEBOOK) == outcome.inNotebook())
                 throw new IllegalArgumentException("Situação do caderno incoerente com o resultado");
+            if (markedIncludesKey && outcome != QuestionOutcome.ANNULLED_MULTIPLE_MARK)
+                throw new IllegalArgumentException("Letra certa entre as marcadas só existe em dupla marcação");
+        }
+
+        /** Evidência sem a letra certa entre as marcadas. */
+        public Evidence(UUID examId, String subjectKey, QuestionOutcome outcome, NotebookStatus status) {
+            this(examId, subjectKey, outcome, status, false);
         }
     }
 
-    public record Counts(int correct, int wrong, int blank, int annulled, int voided) {
-        public static final Counts ZERO = new Counts(0, 0, 0, 0, 0);
+    /** {@code annulledIncludingKey}: das duplas marcações, quantas tinham a letra certa entre as marcadas. */
+    public record Counts(int correct, int wrong, int blank, int annulled, int voided, int annulledIncludingKey) {
+        public static final Counts ZERO = new Counts(0, 0, 0, 0, 0, 0);
 
-        Counts add(QuestionOutcome outcome) {
+        public Counts {
+            if (correct < 0 || wrong < 0 || blank < 0 || annulled < 0 || voided < 0 || annulledIncludingKey < 0)
+                throw new IllegalArgumentException("Contagem negativa");
+            if (annulledIncludingKey > annulled)
+                throw new IllegalArgumentException("Duplas marcações com a letra certa acima das duplas marcações");
+        }
+
+        Counts add(QuestionOutcome outcome, boolean markedIncludesKey) {
+            int k = annulledIncludingKey;
             return switch (outcome) {
-                case CORRECT -> new Counts(correct + 1, wrong, blank, annulled, voided);
-                case WRONG -> new Counts(correct, wrong + 1, blank, annulled, voided);
-                case BLANK -> new Counts(correct, wrong, blank + 1, annulled, voided);
-                case ANNULLED_MULTIPLE_MARK -> new Counts(correct, wrong, blank, annulled + 1, voided);
-                case VOIDED_BY_BOARD -> new Counts(correct, wrong, blank, annulled, voided + 1);
+                case CORRECT -> new Counts(correct + 1, wrong, blank, annulled, voided, k);
+                case WRONG -> new Counts(correct, wrong + 1, blank, annulled, voided, k);
+                case BLANK -> new Counts(correct, wrong, blank + 1, annulled, voided, k);
+                case ANNULLED_MULTIPLE_MARK ->
+                    new Counts(correct, wrong, blank, annulled + 1, voided, markedIncludesKey ? k + 1 : k);
+                case VOIDED_BY_BOARD -> new Counts(correct, wrong, blank, annulled, voided + 1, k);
             };
         }
 
@@ -113,10 +134,11 @@ public final class ExamDiagnosis {
         for (var e : evidence) {
             if (catalog.subject(e.subjectKey()).isEmpty())
                 throw new IllegalArgumentException("Evidência de assunto fora do catálogo: " + e.subjectKey());
-            subjectCounts.merge(e.subjectKey(), Counts.ZERO.add(e.outcome()), ExamDiagnosis::sum);
+            subjectCounts.merge(
+                    e.subjectKey(), Counts.ZERO.add(e.outcome(), e.markedIncludesKey()), ExamDiagnosis::sum);
             subjectExams.computeIfAbsent(e.subjectKey(), k -> new HashSet<>()).add(e.examId());
             exams.add(e.examId());
-            totals = totals.add(e.outcome());
+            totals = totals.add(e.outcome(), e.markedIncludesKey());
             if (e.status() == NotebookStatus.PENDING) {
                 subjectPending.merge(e.subjectKey(), 1, Integer::sum);
                 pending++;
@@ -149,7 +171,8 @@ public final class ExamDiagnosis {
                 a.wrong() + b.wrong(),
                 a.blank() + b.blank(),
                 a.annulled() + b.annulled(),
-                a.voided() + b.voided());
+                a.voided() + b.voided(),
+                a.annulledIncludingKey() + b.annulledIncludingKey());
     }
 
     public Counts totals() {

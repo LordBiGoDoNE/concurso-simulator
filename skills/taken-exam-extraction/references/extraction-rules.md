@@ -41,16 +41,25 @@
   sem vínculo.
 - `theme`: o tema específico da questão, em poucas palavras (opcional).
 
-## Imagens
+## Fotos das páginas
 
-- Inclua imagem quando a questão depende dela (figura, gráfico, tirinha, tabela desenhada,
-  mapa). Tabela que é só texto pode ser transcrita como texto.
-- Recorte só a área da figura. Sem recorte possível, use a página inteira.
-- PNG para desenhos e gráficos; JPEG para fotos. Até 1 MiB cada (reduza para ~1200 px de
-  largura se passar) e 8 MiB no total.
-- `description`: descreva o que a imagem mostra e os dados necessários para resolver, como
-  se a pessoa não pudesse vê-la.
-- Imagem de alternativa vai no bloco da alternativa; de resolução, no bloco da resolução.
+- As imagens do pacote são as **fotos originais das páginas** da prova que a pessoa
+  enviou: a página inteira, como ela está, com as marcações da pessoa. É a fonte da verdade
+  que o app mostra junto da transcrição. Não recorte figuras: elas aparecem na foto.
+- Uma foto por página (`page` único). Inclua só páginas com questão; capa, instruções e
+  folha de respostas sem questão ficam de fora (foto sem questão é recusada).
+- `page` da questão: a página onde ela começa. Questão que continua em outras páginas:
+  `sourcePages` com todas, em ordem crescente, começando em `page` (até 10).
+- A foto é opcional. Sem a foto, a questão aparece com o aviso "Sem foto da página de
+  origem: confira a transcrição com a prova".
+- Não edite o conteúdo: sem apagar, retocar, desenhar ou escrever o gabarito. Girar para a
+  posição de leitura e reduzir o tamanho são permitidos.
+- PNG ou JPEG, até 1 MiB por foto, 8 MiB no total e 120 fotos. Para reduzir: lado maior
+  com cerca de 1600 px e JPEG com qualidade 75–85; confira se o texto e as marcações
+  continuam legíveis. PDF: converta a página em imagem (`pdftoppm -r 150 -jpeg`).
+- Figura, gráfico, tirinha ou tabela desenhada: o texto da questão traz uma descrição curta
+  entre colchetes, com os dados necessários para resolver (`[Figura: …]`). Tabela que é só
+  texto pode ser transcrita como texto.
 
 ## Privacidade e direito autoral
 

@@ -65,7 +65,10 @@ class ExamNotebookHttpTests {
     static final String QUESTIONS = "/api/v1/me/exam-questions";
     static final String DIAGNOSIS = "/api/v1/me/exam-diagnosis";
     static final String PLAN = "/api/v1/me/exam-study-plan";
-    static final String IMAGE_SHA = "8eae38ecc70b636df05d49c8219141183ae722b15b4972af88177fda152c2f24";
+    /** Foto sintética da página 3 do exemplo da skill (questões 2 e 3; a 3 atravessa as páginas 3 e 4). */
+    static final String IMAGE_SHA = "f0e33ab2ba55d38e134dbdafeeb7747d8b63ac3ec034ac4b20ce52be7fe27f48";
+
+    static final String PAGE_2_SHA = "b06f221e25c370ea819f9d10f9b29a9c4e0638b41cff2428c68e9600ec955af2";
     static final List<String> PRIVATE_TABLES = List.of(
             "ed_exam", "ed_question", "ed_image", "ed_question_image", "ed_discipline", "ed_subject", "ed_retry");
 
@@ -130,17 +133,30 @@ class ExamNotebookHttpTests {
             assertThat(item(body, n).get("resolution").isNull()).isTrue();
         }
         assertThat(page.body()).doesNotContain("Resolução gerada por IA");
+        // Dupla marcação pendente: diz que a letra certa estava entre as marcadas, sem revelar qual é.
+        var doubleMark = item(body, 3);
+        assertThat(doubleMark.get("outcome").asString()).isEqualTo("ANNULLED_MULTIPLE_MARK");
+        assertThat(doubleMark.get("markedIncludesKey").asBoolean()).isTrue();
+        assertThat(doubleMark.get("answer").isNull()).isTrue();
+        for (int n : new int[] {1, 2, 4, 5})
+            assertThat(item(body, n).get("markedIncludesKey").isNull()).isTrue();
         // Fora do caderno, o gabarito aparece desde o início; anulada pela banca sem letra.
         assertThat(item(body, 2).get("notebook").asString()).isEqualTo("NOT_IN_NOTEBOOK");
         assertThat(item(body, 2).get("answer").toString()).isEqualTo("{\"letter\":\"B\",\"voided\":false}");
         assertThat(item(body, 5).get("answer").toString()).isEqualTo("{\"letter\":null,\"voided\":true}");
-        assertThat(item(body, 3)
-                        .get("statement")
-                        .get("images")
-                        .get(0)
-                        .get("sha256")
-                        .asString())
-                .isEqualTo(IMAGE_SHA);
+        // Fotos das páginas de origem aparecem também nas pendentes: são a prova com as marcações, não o gabarito.
+        assertThat(item(body, 3).get("statement").asString()).contains("[Figura: gráfico de barras");
+        assertThat(item(body, 3).get("sourcePages").toString()).isEqualTo("[3,4]");
+        assertThat(item(body, 3).get("photos").toString())
+                .isEqualTo("[{\"page\":3,\"sha256\":\"" + IMAGE_SHA
+                        + "\",\"description\":\"Foto da página 3 da prova\"}]");
+        assertThat(wrong.get("sourcePages").toString()).isEqualTo("[2]");
+        assertThat(wrong.get("photos").get(0).get("sha256").asString()).isEqualTo(PAGE_2_SHA);
+        // Questões 4 e 5 (página 4) não têm foto: sem fonte para conferir.
+        for (int n : new int[] {4, 5}) {
+            assertThat(item(body, n).get("sourcePages").toString()).isEqualTo("[4]");
+            assertThat(item(body, n).get("photos")).isEmpty();
+        }
         var qid = wrong.get("id").asString();
         var single = send("GET", QUESTIONS + "/" + qid, a, null);
         conforms(single, QUESTIONS + "/{questionId}", "get", 200);
@@ -154,7 +170,7 @@ class ExamNotebookHttpTests {
         assertThat(outcome.get("correct").asBoolean()).isFalse();
         assertThat(outcome.get("correctLetter").asString()).isEqualTo("A");
         assertThat(outcome.get("chosenLetter").asString()).isEqualTo("C");
-        assertThat(outcome.get("resolution").get("text").asString()).startsWith("Resolução gerada por IA");
+        assertThat(outcome.get("resolution").asString()).startsWith("Resolução gerada por IA");
         assertThat(outcome.get("notebook").asString()).isEqualTo("PENDING");
         assertThat(outcome.get("replayed").asBoolean()).isFalse();
         assertThat(outcome.get("answeredAt").asString()).isEqualTo(NOW.toString());
@@ -172,7 +188,7 @@ class ExamNotebookHttpTests {
         var resolved = json.readTree(send("GET", QUESTIONS + "/" + qid, a, null).body());
         assertThat(resolved.get("notebook").asString()).isEqualTo("RESOLVED");
         assertThat(resolved.get("answer").toString()).isEqualTo("{\"letter\":\"A\",\"voided\":false}");
-        assertThat(resolved.get("resolution").get("text").asString()).startsWith("Resolução gerada por IA");
+        assertThat(resolved.get("resolution").asString()).startsWith("Resolução gerada por IA");
         assertThat(resolved.get("outcome").asString()).isEqualTo("WRONG");
         assertThat(resolved.get("retryCount").asInt()).isEqualTo(2);
 
@@ -253,11 +269,16 @@ class ExamNotebookHttpTests {
         conforms(image, QUESTIONS + "/{questionId}/images/{sha256}", "get", 200);
         var content = json.readTree(image.body());
         assertThat(content.get("mediaType").asString()).isEqualTo("image/png");
-        assertThat(content.get("description").asString()).startsWith("Gráfico de barras sintético");
+        assertThat(content.get("description").asString()).isEqualTo("Foto da página 3 da prova");
         var bytes = Base64.getDecoder().decode(content.get("base64").asString());
         assertThat(ExamImage.sha256Of(bytes)).isEqualTo(IMAGE_SHA);
 
-        // A imagem existe na prova, mas a questão 1 não a referencia.
+        // A mesma foto serve à questão 2, da mesma página.
+        assertThat(send("GET", image(questionId(owner, 2), IMAGE_SHA), owner, null)
+                        .statusCode())
+                .isEqualTo(200);
+        // A foto existe na prova, mas a questão 1 (página 2) não está ligada a ela; a 4 (página 4) não tem foto.
+        ErrorResponses.assertError(send("GET", image(questionId(owner, 4), IMAGE_SHA), owner, null), 404, "NOT_FOUND");
         var unrelated = send("GET", image(questionId(owner, 1), IMAGE_SHA), owner, null);
         ErrorResponses.assertError(unrelated, 404, "NOT_FOUND");
         conforms(unrelated, QUESTIONS + "/{questionId}/images/{sha256}", "get", 404);

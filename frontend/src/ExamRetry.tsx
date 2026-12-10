@@ -11,7 +11,7 @@ import {
 import { AnswerKeyBadge, type ExamAccessLost } from './ExamDiagnosisView';
 import { originalMark, questionContext } from './ExamQuestionCard';
 import { ExamSelect } from './ExamQuestionList';
-import { ExamText } from './ExamImage';
+import { ExamSourcePhotos, ExamText } from './ExamImage';
 import { useExamCatalog, type ExamCatalog } from './useExamCatalog';
 import './styles/attempt.css';
 import './styles/exam-questions.css';
@@ -367,7 +367,7 @@ export default function ExamRetry({
           </h4>
           <p className="exam-meta">{questionContext(item)}</p>
           <p className="exam-meta">{originalMark(item)}</p>
-          <ExamText questionId={item.id} block={item.statement} onAccessLost={onAccessLost} />
+          <ExamText text={item.statement} />
           <fieldset className="attempt-options" disabled={locked}>
             <legend>Escolha uma alternativa</legend>
             {item.alternatives.map((alternative) => {
@@ -391,7 +391,7 @@ export default function ExamRetry({
                   </span>
                   <span>
                     <span className="sr-only">{alternative.letter}. </span>
-                    <ExamText questionId={item.id} block={alternative} onAccessLost={onAccessLost} />
+                    <ExamText text={alternative.text} />
                     {outcome && (correct || chosen) && (
                       <span className="exam-alternative-tags">
                         {chosen && <span className="exam-tag">Sua resposta</span>}
@@ -437,13 +437,18 @@ export default function ExamRetry({
               <AnswerKeyBadge source={item.answerKeySource} />
               <h5>Resolução</h5>
               {outcome.resolution ? (
-                <ExamText questionId={item.id} block={outcome.resolution} onAccessLost={onAccessLost} />
+                <ExamText text={outcome.resolution} />
               ) : (
                 <p className="exam-meta">A prova importada não trouxe resolução para esta questão.</p>
               )}
+              <h5>Sua prova</h5>
+              <ExamSourcePhotos question={item} onAccessLost={onAccessLost} />
             </div>
           ) : (
-            <p className="exam-hidden-key">O gabarito e a resolução aparecem depois que você responder.</p>
+            <p className="exam-hidden-key">
+              O gabarito, a resolução e a foto da página da prova (com a sua marcação original) aparecem depois que você
+              responder.
+            </p>
           )}
           <div className="actions exam-actions">
             {outcome || (phase.kind === 'failed' && phase.voided) ? (

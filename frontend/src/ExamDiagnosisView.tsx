@@ -35,19 +35,31 @@ export const missedCount = (c: TakenExamCounts) => c.wrong + c.blank + c.annulle
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const day = (value: string) => value.split('-').reverse().join('/');
 
+/** Das duplas marcações, em quantas a letra certa estava entre as marcadas (D5); nulo sem dupla marcação. */
+export function annulledKeyNote(counts: TakenExamCounts) {
+  if (counts.annulled === 0) return null;
+  const n = counts.annulledIncludingKey;
+  if (counts.annulled === 1)
+    return n === 1 ? 'a letra certa estava entre as marcadas' : 'a letra certa não estava entre as marcadas';
+  if (n === 0) return 'em nenhuma delas a letra certa estava entre as marcadas';
+  if (n === counts.annulled) return 'em todas elas a letra certa estava entre as marcadas';
+  return `em ${n} delas a letra certa estava entre as marcadas`;
+}
+
 export function CountsLegend({ counts }: { counts: TakenExamCounts }) {
-  const items: [string, number][] = [
-    ['Corretas', counts.correct],
-    ['Erradas', counts.wrong],
-    ['Em branco', counts.blank],
-    ['Anuladas por dupla marcação', counts.annulled],
-    ['Anuladas pela banca', counts.voided],
+  const items: [string, number, string | null][] = [
+    ['Corretas', counts.correct, null],
+    ['Erradas', counts.wrong, null],
+    ['Em branco', counts.blank, null],
+    ['Anuladas por dupla marcação', counts.annulled, annulledKeyNote(counts)],
+    ['Anuladas pela banca', counts.voided, null],
   ];
   return (
     <ul className="exam-counts">
-      {items.map(([label, value]) => (
+      {items.map(([label, value, note]) => (
         <li key={label}>
           <strong>{value}</strong> {label}
+          {note && `; ${note}`}
         </li>
       ))}
     </ul>
@@ -61,7 +73,12 @@ function CountCells({ counts }: { counts: TakenExamCounts }) {
       <td>{counts.correct}</td>
       <td>{counts.wrong}</td>
       <td>{counts.blank}</td>
-      <td>{counts.annulled}</td>
+      <td>
+        {counts.annulled}
+        {counts.annulled > 0 && (
+          <span className="exam-meta"> ({counts.annulledIncludingKey} com a letra certa entre as marcadas)</span>
+        )}
+      </td>
       <td>{counts.voided}</td>
       <td>{formatPercentage(counts.percentage)}</td>
     </>

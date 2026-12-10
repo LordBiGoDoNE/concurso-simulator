@@ -6,7 +6,7 @@
 - `npm run typecheck`: `tsc` sobre `src` e `test` (`tsconfig.json`) e sobre `e2e`, configs do Playwright e `vite.config.ts` (`tsconfig.node.json`).
 - `npm run format:check` / `npm run format`: Prettier (120 colunas), verificado no CI; JSON gerados e CSS ficam fora (`.prettierignore`). Depois de `npm run format`, rode `npm run lint`: o Prettier pode quebrar um efeito em várias linhas, e um `eslint-disable-next-line react-hooks/exhaustive-deps` precisa ficar logo acima do array de dependências. Commits só de formatação ficam em `../.git-blame-ignore-revs`.
 - Requisições à API passam por `src/http-client.ts` (URL base única de `VITE_API_URL`, timeout e escopo de abort); cada módulo (`identity-api`, `attempt-api`, `question-api`, `status-api`) mantém credenciais, mensagens e mapeamento de erros. O lint recusa `fetch` fora do cliente (exceção: `native-lesson.ts`, que carrega documentos estáticos de aula).
-- Suítes Playwright com backend real (PostgreSQL isolado e OIDC local), todas no CI: `test:identity`, `test:parameterized`, `test:admin` e `test:topic-practice` (no CI só o projeto `chromium`; localmente também `edge`). Fora do CI, as fixtures Gradle rodam com `--offline`.
+- Suítes Playwright com backend real (PostgreSQL isolado e OIDC local), todas no CI: `test:identity`, `test:parameterized`, `test:admin`, `test:topic-practice` e `test:exam-diagnosis` (no CI só o projeto `chromium`; localmente também `edge`). Fora do CI, as fixtures Gradle rodam com `--offline`.
 - `npm run test:coverage`: Vitest com cobertura V8, só como relatório em `coverage/` (fora do versionamento), sem limite mínimo.
 
 ## Primeira experiência do estudante — implementação local
@@ -144,6 +144,25 @@ São 14 cenários reais no comando, incluindo ausência de download do renderer 
 A apresentação está no código inicial; o validador corretivo permanece em módulo tardio.
 Todos os chunks ficam sem payloads de fixtures. A inspeção do entry inicial e
 JSON/DOM ativos continua proibindo contrato/material corretivo antecipado.
+
+## Minhas provas (exam-diagnosis)
+
+Área `#/provas`, só para conta conectada: importação do pacote `taken-exam-package/v1`
+(`ExamImport`, leitura local com `FileReader`, até 12 MiB, resumo e confirmação),
+diagnóstico, Questões de provas, Refazer erradas e plano (`StudyPlanView`). Nada é
+gravado em storage; troca de identidade e 401/403/404 limpam os dados privados. O zip
+da skill de extração fica em `public/downloads/taken-exam-extraction.zip`, gerado por
+`python -I scripts/build_skill_bundle.py` (a partir da raiz). Uso, privacidade, limites
+e backups em [Minhas provas](../docs/exam-diagnosis.md).
+
+`npm run test:exam-diagnosis` (config `playwright.exam-diagnosis.config.ts`) roda
+`e2e/exam-diagnosis.real.spec.ts` com backend real: a fixture Gradle
+`examDiagnosisBrowserFixture` sobe PostgreSQL efêmero e a API sem Google, cria duas
+contas por cenário e semeia um acervo sintético. Requer Docker, JDK 25 e Chromium, com
+as portas 5384 (UI), 19184 (API) e 19185 (controle) livres. O teste importa o pacote de
+exemplo da skill e percorre diagnóstico → Refazer erradas → plano → prática e simulado
+de reforço, confere que a segunda conta não vê a prova, em 360 px e 1440 px. No CI, é o
+job `exam-diagnosis-browser`.
 
 ## Tokens visuais e tema (focus-visual-refresh)
 

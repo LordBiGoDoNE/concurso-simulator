@@ -18,6 +18,13 @@ final class ExamRows {
     /** Instantes lidos como texto UTC para não depender do mapeamento de tipos do driver. */
     static final String IMPORTED_AT = "to_char(e.imported_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')";
 
+    /**
+     * Dupla marcação com a letra do gabarito entre as marcadas, derivada de {@code answer_key}/{@code marked} (D5):
+     * espelha {@link ExamQuestion#markedIncludesKey()}.
+     */
+    static final String MARKED_INCLUDES_KEY =
+            "q.outcome='ANNULLED_MULTIPLE_MARK' and strpos(q.marked, q.answer_key) > 0";
+
     static final String SUMMARY_COLUMNS =
             "e.id, e.exam_key, e.title, e.contest, e.board, e.year, e.role, cast(e.applied_on as text),"
                     + " e.canonical_role_id, e.answer_key_source, e.answer_key_note, e.question_count, " + IMPORTED_AT
@@ -26,7 +33,8 @@ final class ExamRows {
                     + " count(*) filter (where q.outcome='BLANK'), count(*) filter (where q.outcome='ANNULLED_MULTIPLE_MARK'),"
                     + " count(*) filter (where q.outcome='VOIDED_BY_BOARD'),"
                     + " count(*) filter (where q.in_notebook and not exists"
-                    + " (select 1 from ed_retry r where r.question_id=q.id and r.correct))";
+                    + " (select 1 from ed_retry r where r.question_id=q.id and r.correct)),"
+                    + " count(*) filter (where " + MARKED_INCLUDES_KEY + ")";
 
     static final String SUMMARY_FROM =
             " from ed_exam e join ed_question q on q.exam_id=e.id and q.owner_id=e.owner_id where e.owner_id=:owner";
@@ -35,49 +43,41 @@ final class ExamRows {
 
     private ExamRows() {}
 
-    record Ref(String sha256, String description) {}
+    record Option(String letter, String text) {}
 
-    record Block(String text, List<Ref> images) {}
+    record Photo(int page, String sha256) {}
 
-    record Option(String letter, String text, List<Ref> images) {}
-
-    /** Conteúdo da questão gravado em {@code ed_question.payload}. */
-    record Payload(String theme, Integer page, Block statement, List<Option> alternatives, Block resolution) {}
+    /**
+     * Conteúdo da questão gravado em {@code ed_question.payload}: textos puros, páginas de origem e as fotos dessas
+     * páginas (página → SHA-256). A ligação que autoriza servir a foto fica em {@code ed_question_image}.
+     */
+    record Payload(
+            String theme,
+            Integer page,
+            List<Integer> sourcePages,
+            String statement,
+            List<Option> alternatives,
+            String resolution,
+            List<Photo> photos) {}
 
     static String payload(ExamQuestion q) {
         var options = q.alternatives().stream()
-                .map(a -> new Option(a.letter().toString(), a.content().text(), refs(a.content())))
+                .map(a -> new Option(a.letter().toString(), a.content().text()))
                 .toList();
         return JSON.writeValueAsString(new Payload(
                 q.theme().orElse(null),
                 q.page().orElse(null),
-                block(q.statement()),
+                q.sourcePages(),
+                q.statement().text(),
                 options,
-                q.resolution().map(ExamRows::block).orElse(null)));
-    }
-
-    private static Block block(ExamText text) {
-        return new Block(text.text(), refs(text));
-    }
-
-    private static List<Ref> refs(ExamText text) {
-        return text.images().stream()
-                .map(i -> new Ref(i.sha256(), i.description()))
-                .toList();
-    }
-
-    private static ExamText text(Block block) {
-        return new ExamText(
-                block.text(),
-                block.images().stream()
-                        .map(r -> new ImageRef(r.sha256(), r.description()))
-                        .toList());
+                q.resolution().map(ExamText::text).orElse(null),
+                q.photos().stream().map(p -> new Photo(p.page(), p.sha256())).toList()));
     }
 
     static ExamQuestion question(UUID id, int number, String subjectKey, String answerKey, String marked, String json) {
         var payload = JSON.readValue(json, Payload.class);
         var alternatives = payload.alternatives().stream()
-                .map(o -> new Alternative(Letter.of(o.letter()), text(new Block(o.text(), o.images()))))
+                .map(o -> new Alternative(Letter.of(o.letter()), new ExamText(o.text())))
                 .toList();
         return ExamQuestion.create(
                 id,
@@ -85,12 +85,17 @@ final class ExamRows {
                 subjectKey,
                 payload.theme(),
                 payload.page(),
-                text(payload.statement()),
+                // Gravadas as páginas efetivas: vazia (sem página) volta a ser "não declarada".
+                payload.sourcePages().isEmpty() ? null : payload.sourcePages(),
+                new ExamText(payload.statement()),
                 alternatives,
                 answerKey == null ? AnswerKey.voided() : AnswerKey.of(Letter.of(answerKey)),
                 new MarkedAnswer(
                         marked.chars().mapToObj(c -> new Letter((char) c)).toList()),
-                payload.resolution() == null ? null : text(payload.resolution()),
+                payload.resolution() == null ? null : new ExamText(payload.resolution()),
+                payload.photos().stream()
+                        .map(p -> new SourcePhoto(p.page(), p.sha256()))
+                        .toList(),
                 null);
     }
 
@@ -119,7 +124,12 @@ final class ExamRows {
                 AnswerKeySource.valueOf((String) row[9]),
                 (String) row[10]);
         var counts = new ExamDiagnosis.Counts(
-                integer(row[13]), integer(row[14]), integer(row[15]), integer(row[16]), integer(row[17]));
+                integer(row[13]),
+                integer(row[14]),
+                integer(row[15]),
+                integer(row[16]),
+                integer(row[17]),
+                integer(row[19]));
         return new ExamSummary(
                 uuid(row[0]), metadata, Instant.parse((String) row[12]), integer(row[11]), counts, integer(row[18]));
     }

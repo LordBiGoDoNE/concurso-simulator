@@ -19,6 +19,7 @@ import {
   imageContent,
   imageSha,
   jsonResponse,
+  photo,
   questionId,
   questionPage,
   resolvedQuestion,
@@ -100,7 +101,7 @@ describe('lista de questões', () => {
 
   it.each([
     ['gabarito em pendente', { ...examQuestion(1), answer: { letter: 'A', voided: false } }],
-    ['resolução em pendente', { ...examQuestion(1), resolution: { text: 'Resolução.', images: [] } }],
+    ['resolução em pendente', { ...examQuestion(1), resolution: 'Resolução.' }],
     ['resolvida sem gabarito', { ...resolvedQuestion(1), answer: null }],
     ['resolvida sem tentativa', { ...resolvedQuestion(1), retryCount: 0 }],
     ['correta no caderno', { ...examQuestion(2), notebook: 'PENDING', answer: null }],
@@ -108,17 +109,54 @@ describe('lista de questões', () => {
     ['errada com a letra do gabarito', { ...resolvedQuestion(1), marked: ['A'] }],
     ['branco com marcação', { ...examQuestion(4), marked: ['A'] }],
     ['dupla marcação com uma letra', { ...examQuestion(3), marked: ['A'] }],
+    ['dupla marcação sem markedIncludesKey', { ...examQuestion(3), markedIncludesKey: null }],
+    ['markedIncludesKey fora da dupla marcação', { ...examQuestion(1), markedIncludesKey: false }],
+    ['markedIncludesKey ausente', (({ markedIncludesKey: _, ...q }) => q)(examQuestion(1))],
+    [
+      'markedIncludesKey incoerente com o gabarito revelado',
+      { ...resolvedQuestion(3), answer: { letter: 'C', voided: false } },
+    ],
     ['anulada pela banca com letra', { ...examQuestion(5), answer: { letter: 'C', voided: true } }],
     ['marcação fora das alternativas', { ...examQuestion(1), marked: ['F'] }],
     [
       'letras repetidas',
       { ...examQuestion(1), alternatives: (examQuestion(1).alternatives as any[]).map((a) => ({ ...a, letter: 'A' })) },
     ],
+    ['enunciado em bloco com imagens (formato antigo)', { ...examQuestion(1), statement: { text: 'x', images: [] } }],
+    ['enunciado vazio', { ...examQuestion(1), statement: '  ' }],
     [
-      'imagem sem descrição',
-      { ...examQuestion(3), statement: { text: 'x', images: [{ sha256: imageSha, description: ' ' }] } },
+      'alternativa vazia',
+      {
+        ...examQuestion(1),
+        alternatives: [
+          { letter: 'A', text: ' ' },
+          { letter: 'B', text: 'B' },
+        ],
+      },
     ],
-    ['enunciado vazio', { ...examQuestion(1), statement: { text: '  ', images: [] } }],
+    [
+      'alternativa com imagens',
+      {
+        ...examQuestion(1),
+        alternatives: [
+          { letter: 'A', text: 'A', images: [] },
+          { letter: 'B', text: 'B' },
+        ],
+      },
+    ],
+    ['foto sem descrição', { ...examQuestion(3), photos: [{ page: 3, sha256: imageSha, description: ' ' }] }],
+    [
+      'foto fora das páginas de origem',
+      { ...examQuestion(1), photos: [{ page: 3, sha256: imageSha, description: 'Foto' }] },
+    ],
+    ['duas fotos da mesma página', { ...examQuestion(3), photos: [photo(3), { ...photo(3), sha256: 'c'.repeat(64) }] }],
+    ['fotos fora de ordem', { ...examQuestion(3), photos: [{ ...photo(4), sha256: 'c'.repeat(64) }, photo(3)] }],
+    ['mesma foto em duas páginas', { ...examQuestion(3), photos: [photo(3), { ...photo(4), sha256: imageSha }] }],
+    ['páginas de origem fora de ordem', { ...examQuestion(3), sourcePages: [4, 3] }],
+    ['páginas de origem que não começam em page', { ...examQuestion(3), sourcePages: [2, 3] }],
+    ['páginas de origem sem page', { ...examQuestion(4), page: null }],
+    ['fotos ausentes', (({ photos: _, ...q }) => q)(examQuestion(1))],
+    ['sourcePages ausente', (({ sourcePages: _, ...q }) => q)(examQuestion(1))],
     ['campo extra', { ...examQuestion(1), correctLetter: 'A' }],
     [
       'assunto canônico desconhecido',

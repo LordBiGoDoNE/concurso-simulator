@@ -180,8 +180,8 @@ export default function ExamImport({
             <dd>{shown.preview.role}</dd>
             <dt>Questões</dt>
             <dd>{shown.preview.questions}</dd>
-            <dt>Imagens</dt>
-            <dd>{shown.preview.images}</dd>
+            <dt>Fotos das páginas</dt>
+            <dd>{shown.preview.photos === 0 ? 'nenhuma (as questões ficam sem fonte)' : shown.preview.photos}</dd>
             <dt>Arquivo</dt>
             <dd>
               {shown.name} ({formatMiB(shown.size)} MiB)

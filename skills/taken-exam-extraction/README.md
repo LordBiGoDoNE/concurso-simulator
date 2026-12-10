@@ -15,7 +15,7 @@ taken-exam-extraction/
   references/package-format.md           contrato do JSON
   references/taken-exam-package.v1.schema.json
   references/catalog.md | catalog.json   IDs canônicos de disciplinas, assuntos e cargos
-  references/extraction-rules.md         transcrição, marcações, gabarito, imagens
+  references/extraction-rules.md         transcrição, marcações, gabarito, fotos das páginas
   references/taken-exam-digest-vectors.json
   references/taken-exam-parity-cases.json  casos de borda aceitos/recusados (script e app)
   scripts/taken_exam_package.py          build e validate (Python 3.10+, só biblioteca padrão)
@@ -66,8 +66,10 @@ python -I scripts/taken_exam_package.py build provas-privadas/minha-prova --out 
 python -I scripts/taken_exam_package.py validate provas-privadas/minha-prova/pacote.json
 ```
 
-`build` lê `exam.json` da pasta, embute as imagens e confere tudo. `validate` confere um
-pacote pronto. Os dois mostram o resumo (questões, resultado e digest).
+`build` lê `exam.json` da pasta, embute as fotos das páginas (`images`: `{"page", "path"}`)
+e confere tudo. `validate` confere um pacote pronto. Os dois mostram o resumo (questões,
+fotos, questões sem foto, resultado e digest). Foto acima de 1 MiB é recusada com a
+orientação para reduzir sem editar o conteúdo.
 
 Depois: **Minhas provas → Importar prova**, logado com sua conta.
 

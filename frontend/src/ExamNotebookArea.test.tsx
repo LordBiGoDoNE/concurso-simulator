@@ -7,7 +7,7 @@ import {
   examOverview,
   examQuestions,
   examSummary,
-  imageContent,
+  imageContentFor,
   jsonResponse,
   questionPage,
 } from '../test/exam-fixtures';
@@ -42,7 +42,7 @@ function api() {
     if (path.endsWith('/me/taken-exams')) return jsonResponse({ exams: own ? [examSummary()] : [] });
     if (path.endsWith(`/me/taken-exams/${examId}`)) return jsonResponse(examDiagnosis());
     if (path.endsWith('/me/exam-diagnosis')) return jsonResponse(examOverview());
-    if (path.includes('/images/')) return jsonResponse(imageContent());
+    if (path.includes('/images/')) return jsonResponse(imageContentFor(url));
     if (path.endsWith('/me/exam-questions')) {
       if (state.hold)
         await new Promise<void>((resolve, reject) => {

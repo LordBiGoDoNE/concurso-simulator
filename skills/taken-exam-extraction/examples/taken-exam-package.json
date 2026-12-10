@@ -59,30 +59,23 @@
       "subjectKey": "crase",
       "theme": "Crase antes de palavra feminina",
       "page": 2,
-      "statement": {
-        "text": "Assinale a frase em que o acento indicativo de crase está empregado corretamente.",
-        "images": []
-      },
+      "statement": "Assinale a frase em que o acento indicativo de crase está empregado corretamente.",
       "alternatives": [
         {
           "letter": "A",
-          "text": "Entreguei o ofício à diretora da escola.",
-          "images": []
+          "text": "Entreguei o ofício à diretora da escola."
         },
         {
           "letter": "B",
-          "text": "Começou à chover durante a reunião.",
-          "images": []
+          "text": "Começou à chover durante a reunião."
         },
         {
           "letter": "C",
-          "text": "Fiquei frente à frente com o problema.",
-          "images": []
+          "text": "Fiquei frente à frente com o problema."
         },
         {
           "letter": "D",
-          "text": "Refiro-me à você, servidor recém-chegado.",
-          "images": []
+          "text": "Refiro-me à você, servidor recém-chegado."
         }
       ],
       "answer": {
@@ -92,39 +85,29 @@
         "B"
       ],
       "declaredOutcome": "WRONG",
-      "resolution": {
-        "text": "Resolução gerada por IA: há crase em \"à diretora\" porque o verbo entregar pede a preposição a e diretora admite o artigo a. Nas demais, não há artigo (verbo, palavra repetida, pronome de tratamento).",
-        "images": []
-      }
+      "resolution": "Resolução gerada por IA: há crase em \"à diretora\" porque o verbo entregar pede a preposição a e diretora admite o artigo a. Nas demais, não há artigo (verbo, palavra repetida, pronome de tratamento)."
     },
     {
       "number": 2,
       "subjectKey": "porcentagem",
       "page": 3,
-      "statement": {
-        "text": "Um material de escritório custava R$ 80,00 e teve aumento de 15%. Qual é o novo preço?",
-        "images": []
-      },
+      "statement": "Um material de escritório custava R$ 80,00 e teve aumento de 15%. Qual é o novo preço?",
       "alternatives": [
         {
           "letter": "A",
-          "text": "R$ 90,00",
-          "images": []
+          "text": "R$ 90,00"
         },
         {
           "letter": "B",
-          "text": "R$ 92,00",
-          "images": []
+          "text": "R$ 92,00"
         },
         {
           "letter": "C",
-          "text": "R$ 95,00",
-          "images": []
+          "text": "R$ 95,00"
         },
         {
           "letter": "D",
-          "text": "R$ 96,00",
-          "images": []
+          "text": "R$ 96,00"
         }
       ],
       "answer": {
@@ -139,35 +122,27 @@
       "number": 3,
       "subjectKey": "graficos",
       "page": 3,
-      "statement": {
-        "text": "O gráfico mostra o número de atendimentos por dia em uma semana. Em quantos dias houve mais atendimentos que no dia anterior?",
-        "images": [
-          {
-            "description": "Gráfico de barras sintético com cinco dias úteis; as barras sobem de segunda a quarta e descem na quinta e na sexta.",
-            "sha256": "8eae38ecc70b636df05d49c8219141183ae722b15b4972af88177fda152c2f24"
-          }
-        ]
-      },
+      "sourcePages": [
+        3,
+        4
+      ],
+      "statement": "O gráfico mostra o número de atendimentos por dia em uma semana. Em quantos dias houve mais atendimentos que no dia anterior?\n[Figura: gráfico de barras com cinco dias úteis; as barras sobem de segunda a quarta e descem na quinta e na sexta.]",
       "alternatives": [
         {
           "letter": "A",
-          "text": "1",
-          "images": []
+          "text": "1"
         },
         {
           "letter": "B",
-          "text": "2",
-          "images": []
+          "text": "2"
         },
         {
           "letter": "C",
-          "text": "3",
-          "images": []
+          "text": "3"
         },
         {
           "letter": "D",
-          "text": "4",
-          "images": []
+          "text": "4"
         }
       ],
       "answer": {
@@ -183,30 +158,23 @@
       "number": 4,
       "subjectKey": "lei-organica",
       "page": 4,
-      "statement": {
-        "text": "Segundo a Lei Orgânica fictícia deste exemplo, quem promulga as emendas à Lei Orgânica?",
-        "images": []
-      },
+      "statement": "Segundo a Lei Orgânica fictícia deste exemplo, quem promulga as emendas à Lei Orgânica?",
       "alternatives": [
         {
           "letter": "A",
-          "text": "O Prefeito.",
-          "images": []
+          "text": "O Prefeito."
         },
         {
           "letter": "B",
-          "text": "A Mesa da Câmara Municipal.",
-          "images": []
+          "text": "A Mesa da Câmara Municipal."
         },
         {
           "letter": "C",
-          "text": "O Tribunal de Contas.",
-          "images": []
+          "text": "O Tribunal de Contas."
         },
         {
           "letter": "D",
-          "text": "O Secretário de Governo.",
-          "images": []
+          "text": "O Secretário de Governo."
         }
       ],
       "answer": {
@@ -219,30 +187,23 @@
       "number": 5,
       "subjectKey": "porcentagem",
       "page": 4,
-      "statement": {
-        "text": "Questão que a banca anulou neste exemplo sintético.",
-        "images": []
-      },
+      "statement": "Questão que a banca anulou neste exemplo sintético.",
       "alternatives": [
         {
           "letter": "A",
-          "text": "10%",
-          "images": []
+          "text": "10%"
         },
         {
           "letter": "B",
-          "text": "20%",
-          "images": []
+          "text": "20%"
         },
         {
           "letter": "C",
-          "text": "30%",
-          "images": []
+          "text": "30%"
         },
         {
           "letter": "D",
-          "text": "40%",
-          "images": []
+          "text": "40%"
         }
       ],
       "answer": {
@@ -256,9 +217,16 @@
   ],
   "images": [
     {
-      "sha256": "8eae38ecc70b636df05d49c8219141183ae722b15b4972af88177fda152c2f24",
+      "page": 2,
+      "sha256": "b06f221e25c370ea819f9d10f9b29a9c4e0638b41cff2428c68e9600ec955af2",
       "mediaType": "image/png",
-      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAASElEQVR42pXLyQ0AIAgEQMqhWHrGh8YDOZZkvkMs2kIq3A6tswJ+TgDPE5BjQ3mckB8/JCcM0cmCe4rwnzqYA4X7oGGfRphnADSmsxAA8LOyAAAAAElFTkSuQmCC"
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAALQAAADwCAAAAACMbxGUAAABdklEQVR42u3dQQ6CMBAFUI7tSbguKtEuDBCj0M60rwuixsVblD+dRup0SzimpOgl2YCGho6Gnt6jvN38fNn5PnT36IPr3oAeB13m6MfrTVy4GxH6+jl9PL/bzmbomOjoFRHaehoaGhoaGhr6AD1HGNDQJ6KlBzR018UFGroNWnpAQ4/RuUBDV0VLD2jokbbFoKEroaUHNHSfxQUauilaekBD9965QEM3QEsPaOgeiws0dGO09ICGzl9coKHDoaUHNPTwz7lAQ5+Plh7Q0NDQ0NCWppc2wNDQ0gMaWnE5PWSgob9HSw9o6H6LCzR0M7T0gIYepXOBXtHlTOkpE/p5FvZ6HnYa9ENb0InSA7oa+kWGvrq4VEiPv8MFuhl6fl6a7o9ZmkJDQ0NDQ9v3iNXhQkNLD2hoxcVRztAOzYaGVlzi/1gdGlp6QEOPU1ygoQOipQc09AidCzR0ZbT0gIb2L9jQ0G5EaGhoaGhoaGhoaOhf0PlGSvQd+pc5i/sNJDUAAAAASUVORK5CYII="
+    },
+    {
+      "page": 3,
+      "sha256": "f0e33ab2ba55d38e134dbdafeeb7747d8b63ac3ec034ac4b20ce52be7fe27f48",
+      "mediaType": "image/png",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAALQAAADwCAAAAACMbxGUAAABc0lEQVR42u3cQQ6CMBAF0B7bk3hdjEZZqBCJoZ3pvFkQNCzeov3TloR2SVgtKXpJVtDQ0NHQ7VXrz6//LxvPQ0+P3rluFXQd9DpG3+6/4sJNROjzx/T++A46EaGHoqN3RGjraWhoaGhoaOgd9HVcQUOfgpYe0NCVmgs0dCe09ICGnqe5QEOHQUsPaOgpdy7Q0GPR0gMaesLmAg09Gi09oKFrv9A/EDzQ0NIDGrpqc4GGDoGWHtDQtXYu0NBd0NIDGtrOBRraRISG1lxGLV+hoX9HSw9o6ImbCzT0KLT0gIauvHOBhj4JLT2goSs0F2jozmjpAT0fuo36qPQ/6dHu7oc9boZAQx+ciM/ZmCs9EqLX4QEN/bk0vV+6H4CkPMuDToG2noaGnuRYDBo6Elp6QENDQ0NDe2N76voFGlp6QEPXbC7Q0EHQ0gMaeprmAg0dBy09oKELHItBQ/dGSw9oaGhoaGhoaGhoaGhoaOhNdL5Kib4BJcBlBYNCoUMAAAAASUVORK5CYII="
     }
   ]
 }

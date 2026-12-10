@@ -20,28 +20,21 @@ import java.util.stream.Collectors;
 /**
  * Contrato JSON das questões de provas, do caderno de erros, do diagnóstico consolidado e do plano (D5–D7, D9). Records
  * web fechados com mapeadores explícitos; nenhum componente usa tipo de {@code domain}/{@code application}. Opcionais
- * vêm como {@code null}. Gabarito e resolução vêm nulos enquanto a questão está pendente no caderno.
+ * vêm como {@code null}. Gabarito e resolução vêm nulos enquanto a questão está pendente no caderno; as fotos das
+ * páginas de origem vêm sempre (são a prova com as marcações da pessoa, já expostas em {@code marked}, e não o gabarito).
  */
 public final class ExamNotebookContracts {
     private ExamNotebookContracts() {}
 
     // --- Questões de provas ------------------------------------------------------------------------------------------
 
-    /** Referência a uma imagem da questão; os bytes vêm de {@code /images/{sha256}}. */
-    public record ExamImageRef(String sha256, String description) {}
+    /**
+     * Foto original de uma página de origem da questão, fonte da verdade da transcrição; os bytes vêm de {@code
+     * /images/{sha256}}. {@code description} é o texto alternativo ("Foto da página N da prova").
+     */
+    public record ExamSourcePhoto(int page, String sha256, String description) {}
 
-    /** Bloco de texto: enunciado ou resolução. */
-    public record ExamTextBlock(String text, List<ExamImageRef> images) {
-        static ExamTextBlock from(ExamText t) {
-            return new ExamTextBlock(
-                    t.text(),
-                    t.images().stream()
-                            .map(i -> new ExamImageRef(i.sha256(), i.description()))
-                            .toList());
-        }
-    }
-
-    public record ExamAlternative(String letter, String text, List<ExamImageRef> images) {}
+    public record ExamAlternative(String letter, String text) {}
 
     /** Gabarito: a letra, ou {@code voided=true} com letra nula para questão anulada pela banca. */
     public record ExamAnswer(String letter, boolean voided) {}
@@ -53,7 +46,8 @@ public final class ExamNotebookContracts {
     /**
      * Questão de prova do dono. {@code notebook}: {@code PENDING}, {@code RESOLVED} ou {@code NOT_IN_NOTEBOOK};
      * {@code answer} e {@code resolution} são nulos enquanto {@code PENDING} (e {@code resolution} também quando a
-     * prova não trouxe resolução).
+     * prova não trouxe resolução). {@code markedIncludesKey}: só em dupla marcação, se a letra certa estava entre as
+     * marcadas, também enquanto pendente (não revela a letra); nulo nos demais resultados.
      */
     public record ExamQuestionView(
             UUID id,
@@ -63,15 +57,18 @@ public final class ExamNotebookContracts {
             int number,
             String theme,
             Integer page,
+            List<Integer> sourcePages,
+            List<ExamSourcePhoto> photos,
             ExamQuestionDiscipline discipline,
             ExamQuestionSubject subject,
-            ExamTextBlock statement,
+            String statement,
             List<ExamAlternative> alternatives,
             List<String> marked,
             String outcome,
+            Boolean markedIncludesKey,
             String notebook,
             ExamAnswer answer,
-            ExamTextBlock resolution,
+            String resolution,
             int retryCount) {
         static ExamQuestionView from(QuestionRecord r) {
             var q = r.question();
@@ -87,6 +84,10 @@ public final class ExamNotebookContracts {
                     q.number(),
                     q.theme().orElse(null),
                     q.page().orElse(null),
+                    q.sourcePages(),
+                    q.photos().stream()
+                            .map(p -> new ExamSourcePhoto(p.page(), p.sha256(), p.description()))
+                            .toList(),
                     new ExamQuestionDiscipline(
                             d.key(),
                             d.name(),
@@ -95,15 +96,14 @@ public final class ExamNotebookContracts {
                             s.key(),
                             s.name(),
                             s.canonical() == null ? null : s.canonical().id()),
-                    ExamTextBlock.from(q.statement()),
+                    q.statement().text(),
                     q.alternatives().stream()
-                            .map(a -> {
-                                var block = ExamTextBlock.from(a.content());
-                                return new ExamAlternative(a.letter().toString(), block.text(), block.images());
-                            })
+                            .map(a -> new ExamAlternative(
+                                    a.letter().toString(), a.content().text()))
                             .toList(),
                     q.marked().letters().stream().map(Letter::toString).toList(),
                     q.outcome().name(),
+                    q.markedIncludesKey().orElse(null),
                     status.name(),
                     reveals
                             ? new ExamAnswer(
@@ -113,7 +113,7 @@ public final class ExamNotebookContracts {
                                             .orElse(null),
                                     q.answerKey().isVoided())
                             : null,
-                    reveals ? q.resolution().map(ExamTextBlock::from).orElse(null) : null,
+                    reveals ? q.resolution().map(ExamText::text).orElse(null) : null,
                     r.retries().size());
         }
     }
@@ -125,7 +125,7 @@ public final class ExamNotebookContracts {
         }
     }
 
-    /** Imagem referenciada pela questão do dono, em Base64 (D9); {@code description} é o texto alternativo. */
+    /** Foto de página ligada à questão do dono, em Base64 (D9); {@code description} é o texto alternativo. */
     public record ExamImageContent(String sha256, String mediaType, String description, String base64) {
         static ExamImageContent from(ImageContent c) {
             var image = c.image();
@@ -154,7 +154,7 @@ public final class ExamNotebookContracts {
             String chosenLetter,
             boolean correct,
             String correctLetter,
-            ExamTextBlock resolution,
+            String resolution,
             String notebook,
             Instant answeredAt,
             boolean replayed) {
@@ -167,7 +167,7 @@ public final class ExamNotebookContracts {
                     retry.chosen().toString(),
                     retry.correct(),
                     q.answerKey().correctLetter().orElseThrow().toString(),
-                    q.resolution().map(ExamTextBlock::from).orElse(null),
+                    q.resolution().map(ExamText::text).orElse(null),
                     r.record().status().name(),
                     retry.answeredAt(),
                     r.replayed());

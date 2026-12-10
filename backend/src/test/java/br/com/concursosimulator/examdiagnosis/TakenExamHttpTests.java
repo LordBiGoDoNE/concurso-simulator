@@ -118,9 +118,10 @@ class TakenExamHttpTests {
                         counts.get("wrong").asInt(),
                         counts.get("blank").asInt(),
                         counts.get("annulled").asInt(),
+                        counts.get("annulledIncludingKey").asInt(),
                         counts.get("voided").asInt(),
                         counts.get("assessed").asInt()))
-                .containsExactly(1, 1, 1, 1, 1, 4);
+                .containsExactly(1, 1, 1, 1, 1, 1, 4);
         assertThat(counts.get("percentage").asDouble()).isEqualTo(25.0);
         assertThat(exam.get("pending").asInt()).isEqualTo(3);
         var id = exam.get("id").asString();

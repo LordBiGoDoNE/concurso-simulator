@@ -5,7 +5,7 @@ import {
   examOverview,
   examQuestions,
   examSummary,
-  imageContent,
+  imageContentFor,
   imageDescription,
   packageText,
   questionId,
@@ -49,7 +49,7 @@ async function api(page: Page) {
         json: { ...plan, days: plan.days.map((day, i) => ({ ...day, date: addDays(today, i) })) },
       });
     }
-    if (path.includes('/images/')) return route.fulfill({ json: imageContent() });
+    if (path.includes('/images/')) return route.fulfill({ json: imageContentFor(url) });
     if (path.endsWith('/retries') && method === 'POST') {
       const body = route.request().postDataJSON() as { operationId: string; chosenLetter: string };
       retries.push(body);
@@ -151,6 +151,11 @@ for (const colorScheme of ['light', 'dark'] as const)
           .getByRole('region', { name: 'Prova objetiva sintética de exemplo' })
           .getByText('25,00% de acerto: 1 de 4 questões avaliadas.'),
       ).toBeVisible();
+      await expect(
+        page
+          .getByRole('region', { name: 'Prova objetiva sintética de exemplo' })
+          .getByText(/Anuladas por dupla marcação; a letra certa estava entre as marcadas/),
+      ).toBeVisible();
       expect(await contrast(page, '.exam-workspace')).toEqual([]);
       expect(await fits(page)).toBe(true);
       await page.screenshot({ path: info.outputPath(`diagnosis-${colorScheme}-${width}.png`), fullPage: true });
@@ -172,9 +177,29 @@ for (const colorScheme of ['light', 'dark'] as const)
       await page.goto('/#/provas?secao=questoes');
       await expect(page.getByRole('heading', { name: 'Questões de provas', level: 3 })).toBeFocused();
       await expect(page.getByRole('heading', { name: '5 questões encontradas · página 1 de 1' })).toBeVisible();
-      await expect(page.getByRole('img', { name: imageDescription })).toBeVisible();
+      // Fotos das páginas: fonte da verdade, também nas pendentes (questões 1 a 3); 4 e 5 ficam sem fonte.
+      await expect(page.getByRole('img', { name: imageDescription })).toHaveCount(2);
+      await expect(page.getByRole('img', { name: 'Foto da página 2 da prova' })).toBeVisible();
+      await expect(page.getByText('Sem foto da página de origem: confira a transcrição com a prova.')).toHaveCount(2);
+      await expect(page.getByText('Sem foto da página 4.')).toHaveCount(1);
+      const zoom = page.getByRole('button', { name: 'Ampliar a foto da página 2' });
+      await zoom.click();
+      await expect(page.getByRole('button', { name: 'Reduzir a foto da página 2' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+      // Ampliada, a foto fica no tamanho original (180 px de largura no exemplo sintético) e a rolagem fica no quadro.
+      expect(
+        await page
+          .getByRole('img', { name: 'Foto da página 2 da prova' })
+          .evaluate((img: HTMLImageElement) => img.getBoundingClientRect().width >= img.naturalWidth),
+      ).toBe(true);
+      expect(await fits(page)).toBe(true);
+      await page.getByRole('button', { name: 'Reduzir a foto da página 2' }).click();
       await expect(page.getByText('Gabarito: questão anulada pela banca.')).toBeVisible();
       await expect(page.getByText(/Gabarito e resolução ficam ocultos/)).toHaveCount(3);
+      // Dupla marcação pendente: diz que a letra certa estava entre as marcadas, sem mostrar o gabarito.
+      await expect(page.getByText(/A letra certa estava entre as marcadas\./)).toHaveCount(1);
       expect(await contrast(page, '.exam-workspace')).toEqual([]);
       expect(await fits(page)).toBe(true);
       await page.screenshot({ path: info.outputPath(`questions-${colorScheme}-${width}.png`), fullPage: true });
@@ -186,7 +211,9 @@ for (const colorScheme of ['light', 'dark'] as const)
       await page.getByRole('button', { name: 'Refazer erradas' }).click();
       await expect(page).toHaveURL(/#\/provas\?secao=refazer$/);
       await expect(page.getByText('Questão 1 de 3 nesta rodada')).toBeVisible();
-      await expect(page.getByText('O gabarito e a resolução aparecem depois que você responder.')).toBeVisible();
+      await expect(page.getByText(/O gabarito, a resolução e a foto da página da prova/)).toBeVisible();
+      // Antes da resposta, só o texto: nenhuma foto da página.
+      await expect(page.getByRole('img')).toHaveCount(0);
       expect(await contrast(page, '.exam-workspace')).toEqual([]);
       expect(await fits(page)).toBe(true);
       // Teclado: Tab até a primeira alternativa, seta para a segunda (B) e de volta à primeira (A).
@@ -198,6 +225,7 @@ for (const colorScheme of ['light', 'dark'] as const)
       await page.getByRole('button', { name: 'Responder' }).click();
       await expect(page.getByRole('heading', { name: 'Você acertou!' })).toBeFocused();
       await expect(page.getByText('Resposta correta', { exact: true })).toBeVisible();
+      await expect(page.getByRole('img', { name: 'Foto da página 2 da prova' })).toBeVisible();
       expect(retries).toHaveLength(1);
       expect(retries[0]).toMatchObject({ chosenLetter: 'A' });
       expect(retries[0].operationId).toMatch(/^[0-9a-f-]{36}$/);

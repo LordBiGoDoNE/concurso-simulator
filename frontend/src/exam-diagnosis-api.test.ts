@@ -123,6 +123,8 @@ describe('lista, diagnóstico e exclusão', () => {
       { exams: [examSummary({ answerKeySource: 'OFICIAL' })] },
       { exams: [examSummary({ appliedOn: '2026-02-30' })] },
       { exams: [examSummary({ counts: { ...examSummary().counts, percentage: 30 } })] },
+      { exams: [examSummary({ counts: { ...examSummary().counts, annulledIncludingKey: 2 } })] },
+      { exams: [examSummary({ counts: { ...examSummary().counts, annulledIncludingKey: undefined } })] },
       { exams: [examSummary(), examSummary({ key: 'outra' })] },
       { exams: [], more: true },
     ]) {
@@ -148,12 +150,16 @@ describe('lista, diagnóstico e exclusão', () => {
       assessed: 0,
       percentage: null,
     };
+    // A soma das duplas marcações com a letra certa precisa fechar com a prova e com as disciplinas.
+    const badKeySum = examDiagnosis();
+    badKeySum.diagnosis.subjects[1].counts = { ...badKeySum.diagnosis.subjects[1].counts, annulledIncludingKey: 0 };
     const unknownDiscipline = examDiagnosis();
     unknownDiscipline.diagnosis.subjects[0].disciplineKey = 'historia';
     for (const body of [
       wrongOrder,
       withoutPriority,
       badSum,
+      badKeySum,
       unknownDiscipline,
       examDiagnosis({ id: '70000000-0000-4000-8000-000000000009' }),
     ]) {

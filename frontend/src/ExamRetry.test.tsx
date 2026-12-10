@@ -6,15 +6,15 @@ import {
   examOverview,
   examQuestion,
   examSummary,
-  imageContent,
+  imageContentFor,
   jsonResponse,
   questionId,
   questionPage,
   retryOutcome,
 } from '../test/exam-fixtures';
 
-// exam-diagnosis 9.2/9.3: Refazer erradas com correção do servidor, gabarito só depois da resposta e operationId
-// estável no reenvio (dados sintéticos).
+// exam-diagnosis 9.2/9.3 e 12.x: Refazer erradas com correção do servidor, gabarito e foto da página só depois da
+// resposta e operationId estável no reenvio (dados sintéticos).
 const operations = Array.from({ length: 6 }, (_, i) => `72000000-0000-4000-8000-00000000000${i + 1}`);
 beforeEach(() => {
   let n = 0;
@@ -46,7 +46,7 @@ function api(handler: Handler = () => undefined) {
     if (url.pathname.endsWith('/csrf')) return jsonResponse({ token: 'csrf-test', headerName: 'X-CSRF-TOKEN' });
     if (url.pathname.endsWith('/me/taken-exams')) return jsonResponse({ exams: [examSummary()] });
     if (url.pathname.endsWith('/me/exam-diagnosis')) return jsonResponse(examOverview());
-    if (url.pathname.includes('/images/')) return jsonResponse(imageContent());
+    if (url.pathname.includes('/images/')) return jsonResponse(imageContentFor(url));
     if (url.pathname.endsWith('/me/exam-questions')) return jsonResponse(questionPage(pending(), 0, 50, 3));
     if (retry) {
       const number = [1, 3, 4].find((n) => questionId(n) === retry.question)!;
@@ -70,7 +70,7 @@ const answer = () => fireEvent.click(screen.getByRole('button', { name: 'Respond
 
 describe('Refazer erradas', () => {
   it('percorre as pendentes e só mostra gabarito e resolução depois da resposta', async () => {
-    const { retries, lists } = api();
+    const { retries, lists, fetchMock } = api();
     render(<ExamRetry onExamChange={vi.fn()} onAccessLost={lost} />);
     expect(screen.getByRole('heading', { name: 'Refazer erradas' })).toHaveFocus();
     expect(
@@ -80,10 +80,15 @@ describe('Refazer erradas', () => {
     expect(screen.getByText('Questão 1 de 3 nesta rodada')).toBeInTheDocument();
     expect(screen.getByText('Na prova, você marcou B.')).toBeInTheDocument();
     expect(await screen.findByText(/3/, { selector: 'strong' })).toBeInTheDocument();
-    // Antes de responder: nada de gabarito, resolução ou letra correta.
-    expect(screen.getByText('O gabarito e a resolução aparecem depois que você responder.')).toBeInTheDocument();
+    // Antes de responder: nada de gabarito, resolução, letra correta nem foto da página (ela traz a marcação original).
+    expect(
+      screen.getByText(/O gabarito, a resolução e a foto da página da prova .* aparecem depois que você responder\./),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/resposta correta/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Resolução/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.queryByText('Página 2')).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([input]) => String(input).includes('/images/'))).toBe(false);
     expect(screen.getByRole('button', { name: 'Responder' })).toBeDisabled();
 
     choose('A');
@@ -95,9 +100,13 @@ describe('Refazer erradas', () => {
     expect(screen.getByText('Resposta correta')).toBeInTheDocument();
     expect(screen.getByText('Gabarito não oficial: confira com o gabarito da banca')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Escolha uma alternativa' })).toBeDisabled();
+    // Depois da resposta: a foto da página de origem, com a marcação original.
+    expect(await screen.findByRole('img', { name: 'Foto da página 2 da prova' })).toBeInTheDocument();
+    expect(screen.getByText('Página 2')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Próxima questão' }));
     expect(screen.getByRole('heading', { name: 'Questão 3 · Prova objetiva sintética de exemplo' })).toHaveFocus();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByText(/você marcou A e B: a dupla marcação/)).toBeInTheDocument();
     expect(screen.queryByText('Você acertou!')).not.toBeInTheDocument();
     choose('C');
@@ -108,11 +117,19 @@ describe('Refazer erradas', () => {
     ).toBeInTheDocument();
     // Nova tentativa: novo operationId.
     expect(retries[1]).toEqual({ question: questionId(3), operationId: operations[1], chosenLetter: 'C' });
+    // Questão em duas páginas: foto da página 3 e aviso da página 4 sem foto.
+    expect(await screen.findByRole('img', { name: 'Foto da página 3 da prova' })).toBeInTheDocument();
+    expect(screen.getByText('Sem foto da página 4.')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Próxima questão' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Pular esta questão' }));
+    // Questão 4 sem foto: depois de responder, o aviso de sem fonte.
+    choose('B');
+    answer();
+    expect(await screen.findByRole('heading', { name: 'Você acertou!' })).toBeInTheDocument();
+    expect(screen.getByText('Sem foto da página de origem: confira a transcrição com a prova.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ver o resumo da rodada' }));
     expect(screen.getByRole('heading', { name: 'Rodada concluída' })).toHaveFocus();
-    expect(screen.getByText('1 acerto, 1 erro e 1 questão pulada em 3 questões.')).toBeInTheDocument();
+    expect(screen.getByText('2 acertos, 1 erro e 0 questões puladas em 3 questões.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Continuar com as próximas pendentes' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Começar nova rodada' }));
     expect(

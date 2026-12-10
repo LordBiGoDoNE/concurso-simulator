@@ -115,7 +115,8 @@ public class JpaTakenExamStore implements TakenExamStore {
         var disciplines =
                 disciplines(owner).stream().filter(d -> keys.contains(d.key())).toList();
         var questionQuery = em.createNativeQuery("select q.exam_id, q.subject_key, q.outcome, q.in_notebook,"
-                + " exists(select 1 from ed_retry r where r.question_id=q.id and r.correct)"
+                + " exists(select 1 from ed_retry r where r.question_id=q.id and r.correct),"
+                + " coalesce(" + ExamRows.MARKED_INCLUDES_KEY + ", false)"
                 + " from ed_question q where q.owner_id=:owner" + questionCondition
                 + " order by q.exam_id, q.number");
         var evidence = ((List<Object[]>) bind(questionQuery, owner, p).getResultList())
@@ -125,7 +126,8 @@ public class JpaTakenExamStore implements TakenExamStore {
                             var status = !(Boolean) r[3]
                                     ? NotebookStatus.NOT_IN_NOTEBOOK
                                     : (Boolean) r[4] ? NotebookStatus.RESOLVED : NotebookStatus.PENDING;
-                            return new ExamDiagnosis.Evidence(uuid(r[0]), (String) r[1], outcome, status);
+                            return new ExamDiagnosis.Evidence(
+                                    uuid(r[0]), (String) r[1], outcome, status, (Boolean) r[5]);
                         })
                         .toList();
         return new ExamEvidence(new ExamCatalog(disciplines, subjects), evidence);
@@ -262,14 +264,14 @@ public class JpaTakenExamStore implements TakenExamStore {
                     .setParameter("questions", exam.questions().size())
                     .setParameter("importedAt", exam.importedAt())
                     .executeUpdate();
-            for (var image : exam.images())
+            for (var photo : exam.photos())
                 em.createNativeQuery("insert into ed_image(exam_id,owner_id,sha256,media_type,content)"
                                 + " values (:exam,:owner,:sha,:type,:content)")
                         .setParameter("exam", exam.id())
                         .setParameter("owner", exam.owner())
-                        .setParameter("sha", image.sha256())
-                        .setParameter("type", image.mediaType().value())
-                        .setParameter("content", image.bytes())
+                        .setParameter("sha", photo.image().sha256())
+                        .setParameter("type", photo.image().mediaType().value())
+                        .setParameter("content", photo.image().bytes())
                         .executeUpdate();
             for (var q : exam.questions()) {
                 em.createNativeQuery(
@@ -292,16 +294,15 @@ public class JpaTakenExamStore implements TakenExamStore {
                         .setParameter("outcome", q.outcome().name())
                         .setParameter("payload", payload(q))
                         .executeUpdate();
-                var descriptions = new LinkedHashMap<String, String>();
-                imageRefs(q).forEach(r -> descriptions.putIfAbsent(r.sha256(), r.description()));
-                descriptions.forEach((sha, description) -> em.createNativeQuery(
-                                "insert into ed_question_image(question_id,exam_id,sha256,description)"
-                                        + " values (:question,:exam,:sha,:description)")
-                        .setParameter("question", q.id())
-                        .setParameter("exam", exam.id())
-                        .setParameter("sha", sha)
-                        .setParameter("description", description)
-                        .executeUpdate());
+                // Ligação questão → foto da página: autoriza servir a foto só a quem é dono da questão.
+                for (var photo : q.photos())
+                    em.createNativeQuery("insert into ed_question_image(question_id,exam_id,sha256,description)"
+                                    + " values (:question,:exam,:sha,:description)")
+                            .setParameter("question", q.id())
+                            .setParameter("exam", exam.id())
+                            .setParameter("sha", photo.sha256())
+                            .setParameter("description", photo.description())
+                            .executeUpdate();
             }
         }
 
@@ -323,13 +324,5 @@ public class JpaTakenExamStore implements TakenExamStore {
                     .executeUpdate();
             return true;
         }
-    }
-
-    /** Referências de imagem da questão em ordem de aparição; a primeira descrição de cada imagem vale. */
-    private static List<ImageRef> imageRefs(ExamQuestion q) {
-        var refs = new ArrayList<ImageRef>(q.statement().images());
-        q.alternatives().forEach(a -> refs.addAll(a.content().images()));
-        q.resolution().ifPresent(r -> refs.addAll(r.images()));
-        return refs;
     }
 }

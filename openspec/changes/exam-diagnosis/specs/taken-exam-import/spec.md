@@ -8,14 +8,22 @@ O app SHALL aceitar provas realizadas somente no formato `taken-exam-package/v1`
 gerado fora do app.
 
 - **Conteúdo:** metadados da prova, origem do gabarito, disciplinas e assuntos da
-  prova, questões com alternativas, gabarito (letra ou anulada), marcações da pessoa
-  e imagens PNG/JPEG em Base64 com descrição.
+  prova, questões com enunciado e alternativas em texto simples, gabarito (letra ou
+  anulada), marcações da pessoa e, opcionalmente, as fotos originais das páginas da
+  prova (PNG/JPEG em Base64, uma por página), fonte da verdade de cada questão.
+- **Páginas da questão:** `page` e, para a questão em várias páginas, `sourcePages`
+  (crescente, começando em `page`). A questão se liga às fotos das páginas dela.
+- **Fotos opcionais:** um pacote sem fotos SHALL ser aceito.
 - **Validação:** o servidor SHALL validar o pacote inteiro antes de gravar.
 - **Recusas:** o servidor MUST recusar com 400 `INVALID_PACKAGE`, sem gravar nada,
   quando o pacote tiver:
   - campo extra ou duplicado;
   - gabarito ou marcação fora das alternativas;
-  - imagem sem referência ou referência sem imagem;
+  - foto de página sem questão, duas fotos da mesma página ou a mesma foto em duas
+    páginas;
+  - `sourcePages` fora de ordem, repetida ou que não começa em `page`;
+  - imagem ou referência de imagem dentro do enunciado, das alternativas ou da
+    resolução, ou texto vazio;
   - mídia diferente do declarado;
   - Base64 não canônico;
   - hash divergente;
@@ -23,14 +31,29 @@ gerado fora do app.
   - limites excedidos.
 
 #### Scenario: Pacote válido
-- **WHEN** a conta envia um pacote válido com 40 questões e 10 imagens
+- **WHEN** a conta envia um pacote válido com 40 questões e as fotos das 10 páginas da prova
 - **THEN** recebe 201 com o resumo da prova importada
 - **AND** a prova aparece na lista de Minhas provas
 
 #### Scenario: Pacote inconsistente
-- **WHEN** o pacote declara a marcação "F" numa questão com alternativas de A a E, ou uma imagem cujo SHA-256 não confere
+- **WHEN** o pacote declara a marcação "F" numa questão com alternativas de A a E, ou uma foto cujo SHA-256 não confere
 - **THEN** recebe 400 `INVALID_PACKAGE` com o motivo genérico
 - **AND** nenhuma prova, questão, imagem ou entrada de catálogo é gravada
+
+#### Scenario: Pacote com fotos das páginas
+- **WHEN** o pacote traz as fotos das páginas 2 e 3 e a questão 3 declara `sourcePages` [3, 4]
+- **THEN** a importação é aceita
+- **AND** a questão 3 fica ligada à foto da página 3, com o texto alternativo "Foto da página 3 da prova"
+- **AND** as questões da página 4 ficam sem foto
+
+#### Scenario: Pacote sem fotos
+- **WHEN** o pacote não traz nenhuma foto de página
+- **THEN** a importação é aceita e as questões ficam sem fonte
+
+#### Scenario: Foto inválida, repetida ou de página repetida
+- **WHEN** o pacote traz uma foto de página sem questão, duas fotos da página 2 ou a mesma foto para as páginas 2 e 3
+- **THEN** recebe 400 `INVALID_PACKAGE` com o motivo `INVALID_IMAGE`
+- **AND** nada é gravado
 
 #### Scenario: Resultado declarado divergente
 - **WHEN** uma questão declara `declaredOutcome` CORRECT, mas a marcação difere do gabarito
@@ -42,7 +65,7 @@ A importação e todas as leituras de provas SHALL exigir conta autenticada.
 
 - **Rejeições:** visitante, sessão expirada e conta inativa MUST receber 401 antes do
   controller. CSRF ausente ou inválido MUST receber 403.
-- **Privacidade:** provas, questões e imagens importadas SHALL ser visíveis somente
+- **Privacidade:** provas, questões e fotos das páginas importadas SHALL ser visíveis somente
   ao dono e MUST NOT entrar:
   - no acervo de questões;
   - nos simulados;
@@ -148,7 +171,7 @@ para conferir com o gabarito da banca.
 O dono SHALL poder excluir definitivamente uma prova, depois de confirmar na
 interface.
 
-- **O que é apagado:** questões, imagens e novas tentativas da prova, mais as
+- **O que é apagado:** questões, fotos das páginas e novas tentativas da prova, mais as
   entradas de catálogo que nenhuma outra prova usa.
 - **Sem efeito colateral:** a exclusão MUST NOT afetar outras provas ou contas.
 

@@ -75,9 +75,13 @@ class ExamDiagnosisPersistenceTests {
         return new ExamImage(ExamImage.sha256Of(bytes), ExamImage.MediaType.PNG, bytes);
     }
 
-    /** Prova sintética das fixtures com uma figura no enunciado da questão 2 e resolução na questão 3. */
+    /**
+     * Prova sintética das fixtures com a foto da página 3: a questão 2 atravessa as páginas 3 e 4 (só a 3 tem foto) e a
+     * questão 3 também está na página 3, com resolução. As demais questões não têm página (sem fonte).
+     */
     static TakenExam exam(UUID id, UUID owner, String key, String digest) {
         var png = png();
+        var page3 = new PagePhoto(3, png);
         var list = new ArrayList<>(questions());
         var two = list.get(1);
         list.set(
@@ -88,11 +92,13 @@ class ExamDiagnosisPersistenceTests {
                         "concordancia",
                         "Concordância verbal",
                         3,
-                        new ExamText("Observe a figura.", List.of(new ImageRef(png.sha256(), "Gráfico de barras"))),
+                        List.of(3, 4),
+                        new ExamText("Observe a figura.\n[Figura: gráfico de barras]"),
                         two.alternatives(),
                         two.answerKey(),
                         two.marked(),
                         text("Resolução da questão 2"),
+                        List.of(page3.source()),
                         QuestionOutcome.WRONG));
         var renumbered = list.stream()
                 .map(q -> q.number() == 2
@@ -102,16 +108,18 @@ class ExamDiagnosisPersistenceTests {
                                 q.number(),
                                 q.subjectKey(),
                                 null,
+                                q.number() == 3 ? 3 : null,
                                 null,
                                 q.statement(),
                                 q.alternatives(),
                                 q.answerKey(),
                                 q.marked(),
                                 q.number() == 3 ? text("Resolução da questão 3") : null,
+                                q.number() == 3 ? List.of(page3.source()) : List.of(),
                                 null))
                 .toList();
         return TakenExam.create(
-                id, owner, metadata(key), new PackageDigest(digest), NOW, catalog(), renumbered, List.of(png));
+                id, owner, metadata(key), new PackageDigest(digest), NOW, catalog(), renumbered, List.of(page3));
     }
 
     static UUID uuid(UUID exam, int number) {
@@ -138,7 +146,7 @@ class ExamDiagnosisPersistenceTests {
         assertThat(summary.id()).isEqualTo(EXAM);
         assertThat(summary.metadata()).isEqualTo(exam.metadata());
         assertThat(summary.importedAt()).isEqualTo(NOW);
-        assertThat(summary.counts()).isEqualTo(new ExamDiagnosis.Counts(2, 1, 1, 1, 1));
+        assertThat(summary.counts()).isEqualTo(new ExamDiagnosis.Counts(2, 1, 1, 1, 1, 1));
         assertThat(summary.pending()).isEqualTo(3);
         assertThat(exams.summary(OWNER, EXAM)).contains(summary);
         assertThat(exams.<Optional<ExamSummary>>transaction(s -> s.byDigest(OWNER, new PackageDigest(DIGEST))))
@@ -164,6 +172,8 @@ class ExamDiagnosisPersistenceTests {
             assertThat(read.subjectKey()).isEqualTo(original.subjectKey());
             assertThat(read.theme()).isEqualTo(original.theme());
             assertThat(read.page()).isEqualTo(original.page());
+            assertThat(read.sourcePages()).isEqualTo(original.sourcePages());
+            assertThat(read.photos()).isEqualTo(original.photos());
             assertThat(read.statement()).isEqualTo(original.statement());
             assertThat(read.alternatives()).isEqualTo(original.alternatives());
             assertThat(read.answerKey()).isEqualTo(original.answerKey());
@@ -174,11 +184,21 @@ class ExamDiagnosisPersistenceTests {
             assertThat(record.answerKeySource()).isEqualTo(AnswerKeySource.UNOFFICIAL);
         }
         assertThat(page.items()).extracting(r -> r.question().number()).containsExactly(1, 2, 3, 4, 5, 6);
+        var two = page.items().get(1).question();
+        assertThat(two.sourcePages()).containsExactly(3, 4);
+        assertThat(two.photos()).containsExactly(new SourcePhoto(3, png().sha256()));
+        assertThat(page.items().get(0).question().photos()).isEmpty(); // sem fonte
 
-        var image = questions.image(OWNER, uuid(EXAM, 2), png().sha256()).orElseThrow();
-        assertThat(image.image().bytes()).isEqualTo(png().bytes());
-        assertThat(image.description()).isEqualTo("Gráfico de barras");
-        // Só pela questão que a referencia, e só para o dono.
+        // A mesma foto de página serve às duas questões da página 3.
+        for (int number : List.of(2, 3)) {
+            var image =
+                    questions.image(OWNER, uuid(EXAM, number), png().sha256()).orElseThrow();
+            assertThat(image.image().bytes()).isEqualTo(png().bytes());
+            assertThat(image.description()).isEqualTo("Foto da página 3 da prova");
+        }
+        assertThat(jdbc.queryForObject("select count(*) from ed_image where exam_id=?", Integer.class, EXAM))
+                .isEqualTo(1);
+        // Só pela questão ligada à foto, e só para o dono.
         assertThat(questions.image(OWNER, uuid(EXAM, 1), png().sha256())).isEmpty();
         assertThat(questions.image(OTHER, uuid(EXAM, 2), png().sha256())).isEmpty();
     }
@@ -410,6 +430,38 @@ class ExamDiagnosisPersistenceTests {
                 table,
                 referenced,
                 columns);
+    }
+
+    @Test
+    void doubleMarkingWithTheKeyIsDerivedFromTheStoredKeyAndMarking() {
+        var id = UUID.fromString("00000000-0000-4000-8000-0000000000e3");
+        var annulled = List.of(
+                ExamFixtures.question(1, "crase", "A", "A", "B"),
+                ExamFixtures.question(2, "crase", "A", "B", "C"),
+                ExamFixtures.question(3, "crase", "C", "B", "C", "D"));
+        var exam = TakenExam.create(
+                id,
+                OWNER,
+                metadata("prova-duplas"),
+                new PackageDigest("c".repeat(64)),
+                NOW,
+                new ExamCatalog(
+                        catalog().disciplines().subList(0, 1),
+                        catalog().subjects().subList(1, 2)),
+                annulled,
+                List.of());
+        store(exam);
+
+        var expected = new ExamDiagnosis.Counts(0, 0, 0, 3, 0, 2);
+        assertThat(exams.summary(OWNER, id).orElseThrow().counts()).isEqualTo(expected);
+        var diagnosis = exams.examEvidence(OWNER, id).orElseThrow().diagnosis();
+        assertThat(diagnosis.totals())
+                .isEqualTo(expected)
+                .isEqualTo(exam.diagnosis().totals());
+        assertThat(diagnosis.subjects()).isEqualTo(exam.diagnosis().subjects());
+        assertThat(questions.questions(OWNER, QuestionFilter.NONE, 0, 50).items())
+                .extracting(r -> r.question().markedIncludesKey().orElseThrow())
+                .containsExactly(true, false, true);
     }
 
     @Test

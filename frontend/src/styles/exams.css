@@ -1,7 +1,6 @@
 /* Minhas provas (exam-diagnosis, grupo 8): lista, importação e diagnóstico. Só tokens. */
 
 .exam-workspace { border: 0; padding: 0; background: transparent; margin-top: 0; }
-.exam-workspace section { overflow-wrap: anywhere; }
 .exam-meta { margin: 6px 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
 .exam-meta:empty { margin: 0; }
 
@@ -49,6 +48,7 @@
 .exam-table table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: .9rem; }
 .exam-table caption { text-align: left; font-weight: 700; padding: 12px 0; }
 .exam-table th, .exam-table td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid var(--line-strong); }
+.exam-table th[scope="col"] { white-space: nowrap; }
 .exam-table th[scope="row"] { min-width: 170px; overflow-wrap: anywhere; font-weight: 500; }
 .exam-table td { font-variant-numeric: tabular-nums; }
 .exam-actions { margin-top: 24px; }

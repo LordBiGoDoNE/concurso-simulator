@@ -166,9 +166,12 @@ export default function ExamDiagnosisView({
   useLayoutEffect(() => {
     if (state.phase === 'ready') heading.current?.focus();
   }, [state.phase]);
+  // O diálogo modal deixa o resto da página inerte: o foco volta ao botão só depois que ele sai do DOM.
+  const wasConfirming = useRef(false);
   useLayoutEffect(() => {
-    if (deleteError) deleteButton.current?.focus();
-  }, [deleteError]);
+    if (wasConfirming.current && !confirming) deleteButton.current?.focus();
+    wasConfirming.current = confirming;
+  }, [confirming, deleteError]);
 
   async function remove(title: string) {
     const controller = new AbortController();
@@ -324,10 +327,7 @@ export default function ExamDiagnosisView({
         <ConfirmExamDelete
           title={exam.title}
           busy={deleting}
-          onCancel={() => {
-            setConfirming(false);
-            deleteButton.current?.focus();
-          }}
+          onCancel={() => setConfirming(false)}
           onConfirm={() => void remove(exam.title)}
         />
       )}

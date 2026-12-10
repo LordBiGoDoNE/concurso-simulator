@@ -480,6 +480,146 @@ paths:
         '404': {$ref: '#/components/responses/AttemptNotFound'}
         '500': {$ref: '#/components/responses/TakenExamInternal'}
         '503': {$ref: '#/components/responses/QuestionUnavailable'}
+  /api/v1/me/exam-questions:
+    get:
+      summary: Listar as questões de todas as provas da própria conta, com filtros e paginação
+      description: >-
+        Somente conta (visitante, sessão expirada e conta inativa 401 antes do controller; ADM com troca de senha
+        pendente 403). Ordem: prova importada mais recente primeiro, depois o número da questão. Filtros opcionais,
+        cada um no máximo uma vez e não vazio; qualquer outro parâmetro, valor fora do formato, page negativa ou size
+        fora de 1–50 é 400 INVALID_REQUEST. Gabarito e resolução vêm nulos nas questões pendentes do caderno. no-store.
+      operationId: listExamQuestions
+      security: [{sessionCookie: []}]
+      parameters:
+        - {in: query, name: examId, required: false, schema: {type: string, format: uuid}}
+        - {in: query, name: disciplineKey, required: false, description: Chave da disciplina da prova, schema: {type: string, pattern: '^[a-z0-9][a-z0-9-]{0,63}$'}}
+        - {in: query, name: subjectKey, required: false, description: Chave do assunto da prova, schema: {type: string, pattern: '^[a-z0-9][a-z0-9-]{0,63}$'}}
+        - {in: query, name: topicId, required: false, description: Assunto canônico (P01–S11), schema: {type: string}}
+        - {in: query, name: outcome, required: false, schema: {type: string, enum: [CORRECT, WRONG, BLANK, ANNULLED_MULTIPLE_MARK, VOIDED_BY_BOARD]}}
+        - {in: query, name: notebook, required: false, schema: {type: string, enum: [PENDING, RESOLVED, NOT_IN_NOTEBOOK]}}
+        - {in: query, name: page, required: false, schema: {type: integer, minimum: 0, default: 0}}
+        - {in: query, name: size, required: false, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
+      responses:
+        '200': {description: Página de questões do dono; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/ExamQuestionPage'}}}}
+        '400': {$ref: '#/components/responses/QuestionInvalid'}
+        '401': {$ref: '#/components/responses/AttemptUnauthenticated'}
+        '403': {$ref: '#/components/responses/TakenExamForbidden'}
+        '500': {$ref: '#/components/responses/TakenExamInternal'}
+        '503': {$ref: '#/components/responses/QuestionUnavailable'}
+  /api/v1/me/exam-questions/{questionId}:
+    parameters:
+      - {in: path, name: questionId, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: Consultar uma questão de prova própria
+      description: >-
+        Outro dono e inexistente são indistinguíveis (404). Gabarito e resolução nulos enquanto a questão está
+        pendente no caderno. Nenhum parâmetro de consulta; no-store.
+      operationId: getExamQuestion
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Questão do dono; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/ExamQuestionView'}}}}
+        '400': {$ref: '#/components/responses/QuestionInvalid'}
+        '401': {$ref: '#/components/responses/AttemptUnauthenticated'}
+        '403': {$ref: '#/components/responses/TakenExamForbidden'}
+        '404': {$ref: '#/components/responses/AttemptNotFound'}
+        '500': {$ref: '#/components/responses/TakenExamInternal'}
+        '503': {$ref: '#/components/responses/QuestionUnavailable'}
+  /api/v1/me/exam-questions/{questionId}/images/{sha256}:
+    parameters:
+      - {in: path, name: questionId, required: true, schema: {type: string, format: uuid}}
+      - {in: path, name: sha256, required: true, schema: {type: string, pattern: '^[0-9a-f]{64}$'}}
+    get:
+      summary: Ler uma imagem referenciada por uma questão de prova própria (JSON com Base64)
+      description: >-
+        Somente se a questão é do dono e referencia a imagem; outro dono, outra prova, imagem não referenciada e
+        inexistente são indistinguíveis (404). JSON em vez de bytes, sem content sniffing; description é o texto
+        alternativo. Nenhum parâmetro de consulta; no-store.
+      operationId: getExamQuestionImage
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Imagem PNG ou JPEG em Base64; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/ExamImageContent'}}}}
+        '400': {$ref: '#/components/responses/QuestionInvalid'}
+        '401': {$ref: '#/components/responses/AttemptUnauthenticated'}
+        '403': {$ref: '#/components/responses/TakenExamForbidden'}
+        '404': {$ref: '#/components/responses/AttemptNotFound'}
+        '500': {$ref: '#/components/responses/TakenExamInternal'}
+        '503': {$ref: '#/components/responses/QuestionUnavailable'}
+  /api/v1/me/exam-questions/{questionId}/retries:
+    parameters:
+      - {in: path, name: questionId, required: true, schema: {type: string, format: uuid}}
+    post:
+      summary: Registrar nova tentativa numa questão de prova própria e receber a correção
+      description: >-
+        A correção é do servidor e devolve sempre a letra correta e a resolução, com a situação atual no caderno
+        (RESOLVED depois do primeiro acerto). Idempotente por operationId na conta: o reenvio com a mesma questão e a
+        mesma letra devolve 200 com a tentativa original (replayed=true) sem gravar outra; o mesmo operationId com
+        outra questão ou letra é 409 CONFLICT. Letra fora das alternativas 400; questão anulada pela banca 409
+        QUESTION_VOIDED; outro dono 404, sem efeito. O resultado original da prova não muda. CSRF obrigatório;
+        nenhum parâmetro de consulta; no-store.
+      operationId: retryExamQuestion
+      security: [{sessionCookie: []}]
+      parameters:
+        - {in: header, name: X-CSRF-TOKEN, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ExamRetryRequest'}
+      responses:
+        '201': {description: Tentativa registrada (replayed=false); no-store, content: {application/json: {schema: {$ref: '#/components/schemas/ExamRetryOutcome'}}}}
+        '200': {description: Mesma operação reenviada (replayed=true); nada é gravado; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/ExamRetryOutcome'}}}}
+        '400': {$ref: '#/components/responses/QuestionInvalid'}
+        '401': {$ref: '#/components/responses/AttemptUnauthenticated'}
+        '403': {$ref: '#/components/responses/TakenExamForbidden'}
+        '404': {$ref: '#/components/responses/AttemptNotFound'}
+        '409': {description: operationId já usado com outra questão ou letra (CONFLICT) ou questão anulada pela banca (QUESTION_VOIDED); nada é gravado; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/ExamRetryConflict'}}}}
+        '415':
+          description: Corpo que não é application/json; nada é gravado; no-store
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: false, required: [error], properties: {error: {type: string, const: UNSUPPORTED_MEDIA_TYPE}}}
+        '500': {$ref: '#/components/responses/TakenExamInternal'}
+        '503': {$ref: '#/components/responses/QuestionUnavailable'}
+  /api/v1/me/exam-diagnosis:
+    get:
+      summary: Diagnóstico consolidado de todas as provas da própria conta, com o progresso do caderno de erros
+      description: >-
+        Somente as provas do dono; sem provas, totais zerados. Mesma prioridade do diagnóstico da prova. Não afirma
+        domínio nem prevê aprovação. Nenhum parâmetro de consulta; no-store.
+      operationId: getExamDiagnosisOverview
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Diagnóstico consolidado; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/ExamDiagnosisOverview'}}}}
+        '400': {$ref: '#/components/responses/QuestionInvalid'}
+        '401': {$ref: '#/components/responses/AttemptUnauthenticated'}
+        '403': {$ref: '#/components/responses/TakenExamForbidden'}
+        '500': {$ref: '#/components/responses/TakenExamInternal'}
+        '503': {$ref: '#/components/responses/QuestionUnavailable'}
+  /api/v1/me/exam-study-plan:
+    get:
+      summary: Plano de ação exam-study-plan/v1 até a data da próxima prova
+      description: >-
+        Calculado a cada consulta com todas as provas da conta e o caderno atual; nada é gravado. Hoje é a data do
+        servidor em America/Sao_Paulo. examDate (AAAA-MM-DD) de amanhã até 180 dias; minutesPerDay de 30 a 720 em
+        múltiplos de 15; ambos obrigatórios e únicos. Entrada ausente, repetida, fora do formato ou da faixa e
+        parâmetro desconhecido são 400 INVALID_REQUEST; conta sem provas é 409 NO_EXAM_DATA. no-store.
+      operationId: getExamStudyPlan
+      security: [{sessionCookie: []}]
+      parameters:
+        - {in: query, name: examDate, required: true, schema: {type: string, format: date}}
+        - {in: query, name: minutesPerDay, required: true, schema: {type: integer, minimum: 30, maximum: 720, multipleOf: 15}}
+      responses:
+        '200': {description: Plano determinístico; no-store, content: {application/json: {schema: {$ref: '#/components/schemas/StudyPlan'}}}}
+        '400': {$ref: '#/components/responses/QuestionInvalid'}
+        '401': {$ref: '#/components/responses/AttemptUnauthenticated'}
+        '403': {$ref: '#/components/responses/TakenExamForbidden'}
+        '409':
+          description: Conta sem provas importadas; no-store
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: false, required: [error], properties: {error: {type: string, const: NO_EXAM_DATA}}}
+        '500': {$ref: '#/components/responses/TakenExamInternal'}
+        '503': {$ref: '#/components/responses/QuestionUnavailable'}
   /api/v1/admin/question-imports/preview:
     post:
       summary: Conferir pacote administrativo sem persistir rascunhos ou arquivos
@@ -1816,6 +1956,216 @@ components:
           minItems: 1
           maxItems: 20
           items: {type: string, pattern: '^(discipline|subject):[a-z0-9][a-z0-9-]{0,63}$'}
+    ExamImageRef:
+      type: object
+      additionalProperties: false
+      required: [sha256, description]
+      properties:
+        sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+        description: {type: string, description: Texto alternativo da imagem}
+    ExamTextBlock:
+      type: object
+      additionalProperties: false
+      required: [text, images]
+      properties:
+        text: {type: string}
+        images: {type: array, maxItems: 8, items: {$ref: '#/components/schemas/ExamImageRef'}}
+    ExamAlternative:
+      type: object
+      additionalProperties: false
+      required: [letter, text, images]
+      properties:
+        letter: {type: string, pattern: '^[A-Z]$'}
+        text: {type: string}
+        images: {type: array, maxItems: 8, items: {$ref: '#/components/schemas/ExamImageRef'}}
+    ExamAnswer:
+      type: object
+      additionalProperties: false
+      description: Gabarito; letra nula com voided=true para questão anulada pela banca.
+      required: [letter, voided]
+      properties:
+        letter: {type: [string, 'null'], pattern: '^[A-Z]$'}
+        voided: {type: boolean}
+    ExamQuestionDiscipline:
+      type: object
+      additionalProperties: false
+      required: [key, name, canonicalDisciplineId]
+      properties:
+        key: {type: string}
+        name: {type: string}
+        canonicalDisciplineId: {type: [string, 'null'], enum: [portugues, matematica-raciocinio, informatica, conhecimentos-administrativos, conhecimentos-escolares, null]}
+    ExamQuestionSubject:
+      type: object
+      additionalProperties: false
+      description: Sem canonicalTopicId, o assunto não tem link de aula ou prática.
+      required: [key, name, canonicalTopicId]
+      properties:
+        key: {type: string}
+        name: {type: string}
+        canonicalTopicId: {type: [string, 'null']}
+    ExamQuestionView:
+      type: object
+      additionalProperties: false
+      description: >-
+        Questão de prova do dono, com a prova de origem, a marcação e o resultado original. answer e resolution são
+        nulos enquanto notebook=PENDING; resolution também é nula quando a prova não trouxe resolução. retryCount
+        conta as novas tentativas.
+      required: [id, examId, examTitle, answerKeySource, number, theme, page, discipline, subject, statement, alternatives, marked, outcome, notebook, answer, resolution, retryCount]
+      properties:
+        id: {type: string, format: uuid}
+        examId: {type: string, format: uuid}
+        examTitle: {type: string}
+        answerKeySource: {type: string, enum: [OFFICIAL_FINAL, OFFICIAL_PRELIMINARY, UNOFFICIAL]}
+        number: {type: integer, minimum: 1, maximum: 999}
+        theme: {type: [string, 'null']}
+        page: {type: [integer, 'null'], minimum: 1, maximum: 9999}
+        discipline: {$ref: '#/components/schemas/ExamQuestionDiscipline'}
+        subject: {$ref: '#/components/schemas/ExamQuestionSubject'}
+        statement: {$ref: '#/components/schemas/ExamTextBlock'}
+        alternatives: {type: array, minItems: 2, maxItems: 10, items: {$ref: '#/components/schemas/ExamAlternative'}}
+        marked: {type: array, uniqueItems: true, maxItems: 10, items: {type: string, pattern: '^[A-Z]$'}}
+        outcome: {type: string, enum: [CORRECT, WRONG, BLANK, ANNULLED_MULTIPLE_MARK, VOIDED_BY_BOARD]}
+        notebook: {type: string, enum: [PENDING, RESOLVED, NOT_IN_NOTEBOOK]}
+        answer: {oneOf: [{$ref: '#/components/schemas/ExamAnswer'}, {enum: [null]}]}
+        resolution: {oneOf: [{$ref: '#/components/schemas/ExamTextBlock'}, {enum: [null]}]}
+        retryCount: {type: integer, minimum: 0}
+    ExamQuestionPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, total]
+      properties:
+        items: {type: array, maxItems: 50, items: {$ref: '#/components/schemas/ExamQuestionView'}}
+        page: {type: integer, minimum: 0}
+        size: {type: integer, minimum: 1, maximum: 50}
+        total: {type: integer, minimum: 0}
+    ExamImageContent:
+      type: object
+      additionalProperties: false
+      required: [sha256, mediaType, description, base64]
+      properties:
+        sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+        mediaType: {type: string, enum: [image/png, image/jpeg]}
+        description: {type: string, description: Texto alternativo}
+        base64: {type: string, pattern: '^[A-Za-z0-9+/]*={0,2}$'}
+    ExamRetryRequest:
+      type: object
+      additionalProperties: false
+      required: [operationId, chosenLetter]
+      properties:
+        operationId: {type: string, format: uuid, description: Gerado pelo cliente e reaproveitado ao repetir o envio}
+        chosenLetter: {type: string, pattern: '^[A-Z]$'}
+    ExamRetryOutcome:
+      type: object
+      additionalProperties: false
+      description: >-
+        Correção da nova tentativa: letra correta e resolução (nula se a prova não trouxe) sempre presentes;
+        notebook é a situação atual da questão no caderno.
+      required: [questionId, operationId, chosenLetter, correct, correctLetter, resolution, notebook, answeredAt, replayed]
+      properties:
+        questionId: {type: string, format: uuid}
+        operationId: {type: string, format: uuid}
+        chosenLetter: {type: string, pattern: '^[A-Z]$'}
+        correct: {type: boolean}
+        correctLetter: {type: string, pattern: '^[A-Z]$'}
+        resolution: {oneOf: [{$ref: '#/components/schemas/ExamTextBlock'}, {enum: [null]}]}
+        notebook: {type: string, enum: [PENDING, RESOLVED, NOT_IN_NOTEBOOK]}
+        answeredAt: {type: string, format: date-time}
+        replayed: {type: boolean}
+    ExamRetryConflict:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error: {type: string, enum: [CONFLICT, QUESTION_VOIDED]}
+    ExamNotebookSubject:
+      type: object
+      additionalProperties: false
+      required: [key, pending, resolved]
+      properties:
+        key: {type: string}
+        pending: {type: integer, minimum: 0}
+        resolved: {type: integer, minimum: 0}
+    ExamNotebookProgress:
+      type: object
+      additionalProperties: false
+      description: >-
+        Caderno de erros; subjects lista só os assuntos com questão no caderno, na ordem de prioridade do diagnóstico
+        (a de prioritySubjectKeys: proporção de erros desc, quantidade desc e chave asc).
+      required: [pending, resolved, subjects]
+      properties:
+        pending: {type: integer, minimum: 0}
+        resolved: {type: integer, minimum: 0}
+        subjects: {type: array, items: {$ref: '#/components/schemas/ExamNotebookSubject'}}
+    ExamDiagnosisOverview:
+      type: object
+      additionalProperties: false
+      required: [diagnosis, notebook]
+      properties:
+        diagnosis: {$ref: '#/components/schemas/ExamDiagnosisMetrics'}
+        notebook: {$ref: '#/components/schemas/ExamNotebookProgress'}
+    StudyPlanSubject:
+      type: object
+      additionalProperties: false
+      description: >-
+        q questões não anuladas pela banca, m erros + brancos + duplas marcações, p pendentes no caderno, r provas em
+        que o assunto aparece; priority é frequência × taxa de erro × presença, exibida com 3 casas (a ordenação usa
+        o valor exato). class FOCUS quando m > 0. minutes é o tempo da fase principal.
+      required: [rank, key, name, disciplineKey, canonicalTopicId, q, m, p, r, priority, class, minutes]
+      properties:
+        rank: {type: integer, minimum: 1}
+        key: {type: string}
+        name: {type: string}
+        disciplineKey: {type: string}
+        canonicalTopicId: {type: [string, 'null']}
+        q: {type: integer, minimum: 0}
+        m: {type: integer, minimum: 0}
+        p: {type: integer, minimum: 0}
+        r: {type: integer, minimum: 0}
+        priority: {type: string, pattern: '^[0-9]+\.[0-9]{3}$'}
+        class: {type: string, enum: [FOCUS, MAINTENANCE]}
+        minutes: {type: integer, minimum: 0}
+    StudyPlanMock:
+      type: object
+      additionalProperties: false
+      description: Simulado de reforço; roleId nulo quando nenhuma prova tem cargo canônico (a pessoa escolhe no composer).
+      required: [roleId, topicIds, questionCount]
+      properties:
+        roleId: {type: [string, 'null'], enum: [assistente-administrativo, secretario-de-escola, null]}
+        topicIds: {type: array, maxItems: 8, uniqueItems: true, items: {type: string}}
+        questionCount: {type: integer, minimum: 10, maximum: 40}
+    StudyPlanItem:
+      type: object
+      additionalProperties: false
+      description: subjectKey e canonicalTopicId nulos nas atividades gerais; mock só em MOCK_EXAM.
+      required: [activity, subjectKey, canonicalTopicId, minutes, mock]
+      properties:
+        activity: {type: string, enum: [LESSON, PRACTICE, NOTEBOOK, STUDY, MOCK_EXAM, MOCK_REVIEW, LIGHT_REVIEW]}
+        subjectKey: {type: [string, 'null']}
+        canonicalTopicId: {type: [string, 'null']}
+        minutes: {type: integer, minimum: 1}
+        mock: {oneOf: [{$ref: '#/components/schemas/StudyPlanMock'}, {enum: [null]}]}
+    StudyPlanDay:
+      type: object
+      additionalProperties: false
+      required: [date, kind, minutes, items]
+      properties:
+        date: {type: string, format: date}
+        kind: {type: string, enum: [STUDY, MOCK_EXAM, MOCK_REVIEW, LIGHT_REVIEW]}
+        minutes: {type: integer, minimum: 0, maximum: 720}
+        items: {type: array, items: {$ref: '#/components/schemas/StudyPlanItem'}}
+    StudyPlan:
+      type: object
+      additionalProperties: false
+      description: Plano exam-study-plan/v1 (D7), determinístico; days vai de hoje até a véspera da prova.
+      required: [policy, today, examDate, minutesPerDay, horizon, subjects, days]
+      properties:
+        policy: {type: string, const: exam-study-plan/v1}
+        today: {type: string, format: date}
+        examDate: {type: string, format: date}
+        minutesPerDay: {type: integer, minimum: 30, maximum: 720, multipleOf: 15}
+        horizon: {type: integer, minimum: 1, maximum: 180}
+        subjects: {type: array, items: {$ref: '#/components/schemas/StudyPlanSubject'}}
+        days: {type: array, minItems: 1, maxItems: 180, items: {$ref: '#/components/schemas/StudyPlanDay'}}
     TakenExamPackage:
       description: >-
         Pacote taken-exam-package/v1 (D3), equivalente ao JSON Schema da skill

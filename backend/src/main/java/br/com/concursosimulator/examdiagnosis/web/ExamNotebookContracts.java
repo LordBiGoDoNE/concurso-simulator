@@ -14,6 +14,8 @@ import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Contrato JSON das questões de provas, do caderno de erros, do diagnóstico consolidado e do plano (D5–D7, D9). Records
@@ -184,14 +186,17 @@ public final class ExamNotebookContracts {
 
     /** Diagnóstico de todas as provas da conta, com o progresso do caderno de erros. */
     public record ExamDiagnosisOverview(ExamContracts.ExamDiagnosisMetrics diagnosis, ExamNotebookProgress notebook) {
+        /** {@code notebook.subjects} segue {@code d.priorities()}: a mesma prioridade do diagnóstico da prova (D6). */
         static ExamDiagnosisOverview from(ExamDiagnosis d) {
+            var byKey = d.subjects().stream()
+                    .collect(Collectors.toMap(ExamDiagnosis.SubjectMetric::key, Function.identity()));
             return new ExamDiagnosisOverview(
                     ExamContracts.ExamDiagnosisMetrics.from(d),
                     new ExamNotebookProgress(
                             d.pending(),
                             d.resolved(),
-                            d.subjects().stream()
-                                    .filter(s -> s.counts().missed() > 0)
+                            d.priorities().stream()
+                                    .map(byKey::get)
                                     .map(s -> new ExamNotebookSubject(s.key(), s.pending(), s.resolved()))
                                     .toList()));
         }

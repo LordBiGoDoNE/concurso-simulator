@@ -431,10 +431,17 @@ class ExamNotebookHttpTests {
         var notebook = overview.get("notebook");
         assertThat(notebook.get("pending").asInt()).isEqualTo(4);
         assertThat(notebook.get("resolved").asInt()).isEqualTo(2);
+        // Mesma prioridade do diagnóstico (D6): os três empatam em proporção e quantidade; desempata a chave asc.
         assertThat(notebook.get("subjects").toString())
-                .isEqualTo("[{\"key\":\"lei-organica\",\"pending\":2,\"resolved\":0},"
+                .isEqualTo("[{\"key\":\"crase\",\"pending\":0,\"resolved\":2},"
                         + "{\"key\":\"graficos\",\"pending\":2,\"resolved\":0},"
-                        + "{\"key\":\"crase\",\"pending\":0,\"resolved\":2}]");
+                        + "{\"key\":\"lei-organica\",\"pending\":2,\"resolved\":0}]");
+        assertThat(notebook.get("subjects").valueStream().map(s -> s.get("key").asString()))
+                .containsExactlyElementsOf(diagnosis
+                        .get("prioritySubjectKeys")
+                        .valueStream()
+                        .map(k -> k.asString())
+                        .toList());
         // A outra conta só vê a própria prova, sem as tentativas do dono.
         var others = json.readTree(send("GET", DIAGNOSIS, other, null).body());
         assertThat(others.get("diagnosis").get("examCount").asInt()).isEqualTo(1);

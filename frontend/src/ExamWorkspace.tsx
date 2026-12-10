@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CurrentIdentity } from './identity-api';
 import { apiBaseUrl } from './http-client';
-import { examAccessLost, examErrorMessage, examPasswordChangeRequired } from './exam-diagnosis-api';
+import {
+  examAccessLost,
+  examErrorMessage,
+  examPasswordChangeRequired,
+  type TakenExamSummary,
+} from './exam-diagnosis-api';
 import { enabledExamSections, type ExamSection, type StudyRoute } from './study-navigation';
 import type { TopicShortcuts } from './AttemptResult';
 import ExamDiagnosisView, { type ExamAccessLost } from './ExamDiagnosisView';
 import ExamImport from './ExamImport';
+import ExamOverview from './ExamOverview';
 import ExamQuestionList from './ExamQuestionList';
 import ExamRetry from './ExamRetry';
 import StudyPlanView, { type StudyPlanInputs } from './StudyPlanView';
@@ -78,6 +84,7 @@ export default function ExamWorkspace({
   // Entradas do plano e assunto pedido pelo link do caderno: só em memória, limpos ao trocar de identidade (key).
   const [planInputs, setPlanInputs] = useState<StudyPlanInputs | null>(null);
   const [retrySubject, setRetrySubject] = useState('');
+  const [exams, setExams] = useState<TakenExamSummary[] | null>(null);
   const [notice, setNotice] = useState('');
   const [blocked, setBlocked] = useState('');
   const listHeading = useRef<HTMLHeadingElement>(null);
@@ -200,6 +207,7 @@ export default function ExamWorkspace({
           )}
           {/* Lista e importação seguem montadas durante o diagnóstico: um envio em andamento não é interrompido. */}
           <div hidden={!!examId}>
+            <ExamOverview refresh={listRefresh} exams={exams} onAccessLost={lose} shortcuts={shortcuts} />
             <TakenExamList
               refresh={listRefresh}
               headingRef={listHeading}
@@ -208,6 +216,7 @@ export default function ExamWorkspace({
                 onRouteChange({ examId: id });
               }}
               onAccessLost={lose}
+              onLoaded={setExams}
             />
             <ExamImport
               onImported={() => setListRefresh((v) => v + 1)}

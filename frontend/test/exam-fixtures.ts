@@ -304,9 +304,9 @@ export function examOverview() {
       pending: 3,
       resolved: 0,
       subjects: [
-        { key: 'lei-organica', pending: 1, resolved: 0 },
-        { key: 'graficos', pending: 1, resolved: 0 },
         { key: 'crase', pending: 1, resolved: 0 },
+        { key: 'graficos', pending: 1, resolved: 0 },
+        { key: 'lei-organica', pending: 1, resolved: 0 },
       ],
     },
   };
@@ -389,5 +389,20 @@ export function studyPlan(overrides: Record<string, unknown> = {}) {
       },
     ],
     ...overrides,
+  };
+}
+
+/** Consolidado de uma conta sem provas. */
+export function emptyExamOverview() {
+  return {
+    diagnosis: {
+      totals: tally(0, 0, 0, 0, 0),
+      examCount: 0,
+      pending: 0,
+      disciplines: [],
+      subjects: [],
+      prioritySubjectKeys: [],
+    },
+    notebook: { pending: 0, resolved: 0, subjects: [] },
   };
 }

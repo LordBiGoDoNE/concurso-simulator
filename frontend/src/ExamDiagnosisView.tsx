@@ -5,7 +5,9 @@ import {
   readTakenExam,
   type AnswerKeySource,
   type ExamAction,
+  type ExamDiagnosisMetrics,
   type ExamDiagnosisSubject,
+  type ExamNotebookProgress,
   type TakenExamCounts,
   type TakenExamDiagnosis,
 } from './exam-diagnosis-api';
@@ -44,7 +46,7 @@ export function annulledKeyNote(counts: TakenExamCounts) {
   return `em ${n} delas a letra certa estava entre as marcadas`;
 }
 
-function CountsLegend({ counts }: { counts: TakenExamCounts }) {
+export function CountsLegend({ counts }: { counts: TakenExamCounts }) {
   const items: [string, number, string | null][] = [
     ['Corretas', counts.correct, null],
     ['Erradas', counts.wrong, null],
@@ -96,6 +98,128 @@ function StudyLinks({ subject, shortcuts }: { subject: ExamDiagnosisSubject; sho
         Praticar {subject.name} ({topicId})
       </button>
     </span>
+  );
+}
+
+/**
+ * Assuntos prioritários e tabelas por disciplina e por assunto, comuns ao diagnóstico de uma prova e ao consolidado
+ * (D6). Com `notebook` (consolidado), a tabela de assuntos segue a ordem de prioridade, depois os demais na ordem
+ * estável, e mostra pendentes e resolvidas do caderno; `label` distingue as regiões quando há mais de um diagnóstico.
+ */
+export function ExamDiagnosisDetails({
+  diagnosis,
+  shortcuts,
+  notebook,
+  label = '',
+}: {
+  diagnosis: ExamDiagnosisMetrics;
+  shortcuts?: TopicShortcuts;
+  notebook?: ExamNotebookProgress;
+  label?: string;
+}) {
+  const subjects = new Map(diagnosis.subjects.map((s) => [s.key, s]));
+  const disciplineName = new Map(diagnosis.disciplines.map((d) => [d.key, d.name]));
+  const priority = new Map(diagnosis.prioritySubjectKeys.map((key, index) => [key, index]));
+  const rows = notebook
+    ? diagnosis.subjects
+        .map((s, index) => ({ s, index }))
+        .sort((a, b) => (priority.get(a.s.key) ?? Infinity) - (priority.get(b.s.key) ?? Infinity) || a.index - b.index)
+        .map(({ s }) => s)
+    : diagnosis.subjects;
+  const progress = new Map(notebook?.subjects.map((s) => [s.key, s]));
+  const suffix = label ? ` ${label}` : '';
+  return (
+    <>
+      <h4>Assuntos prioritários</h4>
+      <p className="exam-meta">
+        Ordem pela proporção de erros, brancos e duplas marcações, depois pela quantidade. É uma ajuda para revisar: não
+        indica domínio do conteúdo nem prevê aprovação.
+      </p>
+      {diagnosis.prioritySubjectKeys.length ? (
+        <ol className="exam-priorities">
+          {diagnosis.prioritySubjectKeys.map((key) => {
+            const s = subjects.get(key)!;
+            return (
+              <li key={key}>
+                <strong>{s.name}</strong> ({disciplineName.get(s.disciplineKey)}):{' '}
+                {plural(missedCount(s.counts), 'erro, branco ou dupla marcação', 'erros, brancos ou duplas marcações')}{' '}
+                em {plural(s.counts.assessed, 'questão avaliada', 'questões avaliadas')}.
+                <br />
+                <StudyLinks subject={s} shortcuts={shortcuts} />
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p>Nenhum assunto com erro, branco ou dupla marcação {notebook ? 'nas suas provas' : 'nesta prova'}.</p>
+      )}
+
+      <p className="exam-meta">As tabelas podem ser percorridas horizontalmente; com foco nelas, use as setas.</p>
+      <div
+        className="exam-table"
+        role="region"
+        aria-label={`Tabela de desempenho por disciplina${suffix}`}
+        tabIndex={0}
+      >
+        <table>
+          <caption>Desempenho por disciplina{suffix}</caption>
+          <thead>
+            <tr>
+              {['Disciplina', ...countColumns].map((title) => (
+                <th key={title} scope="col">
+                  {title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {diagnosis.disciplines.map((d) => (
+              <tr key={d.key}>
+                <th scope="row">{d.name}</th>
+                <CountCells counts={d.counts} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="exam-table" role="region" aria-label={`Tabela de desempenho por assunto${suffix}`} tabIndex={0}>
+        <table>
+          <caption>
+            Desempenho por assunto{suffix}
+            {notebook && ', na ordem de prioridade do diagnóstico'}
+          </caption>
+          <thead>
+            <tr>
+              {[
+                'Disciplina e assunto',
+                ...countColumns,
+                'Pendentes no caderno',
+                ...(notebook ? ['Resolvidas no caderno'] : []),
+              ].map((title) => (
+                <th key={title} scope="col">
+                  {title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((s) => (
+              <tr key={s.key}>
+                <th scope="row">
+                  {disciplineName.get(s.disciplineKey)}
+                  <br />
+                  {s.canonicalTopicId ? `${s.canonicalTopicId} — ` : ''}
+                  {s.name}
+                </th>
+                <CountCells counts={s.counts} />
+                <td>{notebook ? (progress.get(s.key)?.pending ?? 0) : s.pending}</td>
+                {notebook && <td>{progress.get(s.key)?.resolved ?? 0}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
@@ -225,8 +349,6 @@ export default function ExamDiagnosisView({
       </section>
     );
   const { exam, diagnosis } = state.value;
-  const subjects = new Map(diagnosis.subjects.map((s) => [s.key, s]));
-  const disciplineName = new Map(diagnosis.disciplines.map((d) => [d.key, d.name]));
   return (
     <section className="exam-diagnosis" aria-labelledby="exam-diagnosis-title">
       <h3 id="exam-diagnosis-title" ref={heading} tabIndex={-1}>
@@ -256,81 +378,7 @@ export default function ExamDiagnosisView({
         </p>
       </div>
 
-      <h4>Assuntos prioritários</h4>
-      <p className="exam-meta">
-        Ordem pela proporção de erros, brancos e duplas marcações, depois pela quantidade. É uma ajuda para revisar: não
-        indica domínio do conteúdo nem prevê aprovação.
-      </p>
-      {diagnosis.prioritySubjectKeys.length ? (
-        <ol className="exam-priorities">
-          {diagnosis.prioritySubjectKeys.map((key) => {
-            const s = subjects.get(key)!;
-            return (
-              <li key={key}>
-                <strong>{s.name}</strong> ({disciplineName.get(s.disciplineKey)}):{' '}
-                {plural(missedCount(s.counts), 'erro, branco ou dupla marcação', 'erros, brancos ou duplas marcações')}{' '}
-                em {plural(s.counts.assessed, 'questão avaliada', 'questões avaliadas')}.
-                <br />
-                <StudyLinks subject={s} shortcuts={shortcuts} />
-              </li>
-            );
-          })}
-        </ol>
-      ) : (
-        <p>Nenhum assunto com erro, branco ou dupla marcação nesta prova.</p>
-      )}
-
-      <p className="exam-meta">As tabelas podem ser percorridas horizontalmente; com foco nelas, use as setas.</p>
-      <div className="exam-table" role="region" aria-label="Tabela de desempenho por disciplina" tabIndex={0}>
-        <table>
-          <caption>Desempenho por disciplina</caption>
-          <thead>
-            <tr>
-              {['Disciplina', ...countColumns].map((title) => (
-                <th key={title} scope="col">
-                  {title}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {diagnosis.disciplines.map((d) => (
-              <tr key={d.key}>
-                <th scope="row">{d.name}</th>
-                <CountCells counts={d.counts} />
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="exam-table" role="region" aria-label="Tabela de desempenho por assunto" tabIndex={0}>
-        <table>
-          <caption>Desempenho por assunto</caption>
-          <thead>
-            <tr>
-              {['Disciplina e assunto', ...countColumns, 'Pendentes no caderno'].map((title) => (
-                <th key={title} scope="col">
-                  {title}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {diagnosis.subjects.map((s) => (
-              <tr key={s.key}>
-                <th scope="row">
-                  {disciplineName.get(s.disciplineKey)}
-                  <br />
-                  {s.canonicalTopicId ? `${s.canonicalTopicId} — ` : ''}
-                  {s.name}
-                </th>
-                <CountCells counts={s.counts} />
-                <td>{s.pending}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ExamDiagnosisDetails diagnosis={diagnosis} shortcuts={shortcuts} />
 
       {deleteError && <p role="alert">{deleteError}</p>}
       <div className="actions exam-actions">

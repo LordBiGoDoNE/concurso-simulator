@@ -2094,7 +2094,9 @@ components:
     ExamNotebookProgress:
       type: object
       additionalProperties: false
-      description: Caderno de erros; subjects lista só os assuntos com questão no caderno, na ordem do diagnóstico.
+      description: >-
+        Caderno de erros; subjects lista só os assuntos com questão no caderno, na ordem de prioridade do diagnóstico
+        (a de prioritySubjectKeys: proporção de erros desc, quantidade desc e chave asc).
       required: [pending, resolved, subjects]
       properties:
         pending: {type: integer, minimum: 0}

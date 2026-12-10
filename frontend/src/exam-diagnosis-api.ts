@@ -659,7 +659,7 @@ function retryOutcome(
   return r as unknown as ExamRetryOutcome;
 }
 
-/** Consolidado (D9): o caderno fecha com o diagnóstico, assunto por assunto e na mesma ordem. */
+/** Consolidado (D9): o caderno fecha com o diagnóstico, assunto por assunto e na ordem de prioridade (D6). */
 export function validateDiagnosisOverview(v: unknown): ExamDiagnosisOverview {
   const r = row(v, ['diagnosis', 'notebook']);
   const diagnosis = validateDiagnosisMetrics(r.diagnosis);
@@ -667,7 +667,8 @@ export function validateDiagnosisOverview(v: unknown): ExamDiagnosisOverview {
   ensure(notebook.pending === diagnosis.pending);
   ensure(notebook.resolved === missed(diagnosis.totals) - diagnosis.pending);
   ensure(Array.isArray(notebook.subjects));
-  const expected = diagnosis.subjects.filter((s) => missed(s.counts) > 0);
+  const byKey = new Map(diagnosis.subjects.map((s) => [s.key, s]));
+  const expected = diagnosis.prioritySubjectKeys.map((key) => byKey.get(key)!);
   ensure(notebook.subjects.length === expected.length);
   notebook.subjects.forEach((value, index) => {
     const s = row(value, ['key', 'pending', 'resolved']);

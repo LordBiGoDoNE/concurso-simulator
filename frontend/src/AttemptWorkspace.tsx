@@ -7,10 +7,14 @@ import AttemptHistory from './AttemptHistory';
 import SubjectReviewPanel from './SubjectReviewPanel';
 import type { TopicShortcuts } from './AttemptResult';
 
-import type { DirectedPractice } from './directed-practice';
+import type { ComposerPrefill } from './directed-practice';
 
 export interface AttemptWorkspaceHandle {
-  practice: (selection: DirectedPractice) => boolean;
+  /**
+   * Abre o composer preenchido (prática de um assunto ou simulado de reforço do plano de ação). `false` quando não dá
+   * para trocar agora (operação em andamento) ou a pessoa mantém o simulado aberto.
+   */
+  practice: (selection: ComposerPrefill) => boolean;
 }
 export default function AttemptWorkspace({
   identity,
@@ -31,7 +35,7 @@ export default function AttemptWorkspace({
   onUnavailable: () => void;
   onGuestActive: (active: boolean) => void;
 }) {
-  const [directed, setDirected] = useState<DirectedPractice | null>(null);
+  const [directed, setDirected] = useState<ComposerPrefill | null>(null);
   const [composerVersion, setComposerVersion] = useState(0);
   const [composing, setComposing] = useState(false);
   const [selected, setSelected] = useState<AttemptView | null>(null);
@@ -94,7 +98,7 @@ export default function AttemptWorkspace({
     setMessage('Aguarde a operação da realização terminar antes de trocar de simulado.');
     return false;
   }
-  function practice(selection: DirectedPractice, fromLesson = false): boolean {
+  function practice(selection: ComposerPrefill, fromLesson = false): boolean {
     if (!contextActive || (!reviewActive && !fromLesson) || composing || loading || access !== 'ready') return false;
     if (!canReplaceSelected()) return false;
     if (

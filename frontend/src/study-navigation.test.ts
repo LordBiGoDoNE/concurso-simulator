@@ -69,6 +69,14 @@ describe('área Minhas provas', () => {
     expect(parseStudyRoute('#/provas')).toEqual({ route: { ...emptyLessonLocation, area: 'exams' }, notice: '' });
     expect(routeHash({ ...route, area: 'lessons' })).toBe('#/aulas');
   });
+  it('aceita a seção plano, sem prova', () => {
+    const route = { ...emptyLessonLocation, area: 'exams' as const, examSection: 'plano' as const };
+    expect(routeHash(route)).toBe('#/provas?secao=plano');
+    expect(parseStudyRoute(routeHash(route))).toEqual({ route, notice: '' });
+    const withExam = parseStudyRoute(`#/provas?secao=plano&prova=${examId}`);
+    expect(withExam.notice).not.toBe('');
+    expect(withExam.route).toEqual(route);
+  });
   it.each(['questoes', 'refazer'] as const)('aceita a seção %s, com a prova como filtro', (examSection) => {
     const route = { ...emptyLessonLocation, area: 'exams' as const, examSection, examId };
     expect(routeHash(route)).toBe(`#/provas?secao=${examSection}&prova=${examId}`);
@@ -79,7 +87,6 @@ describe('área Minhas provas', () => {
     '#/provas?prova=7000000A-0000-4000-8000-00000000000B',
     '#/provas?prova=../admin',
     `#/provas?prova=${examId}&prova=${examId}`,
-    '#/provas?secao=plano',
     '#/provas?secao=importar',
     '#/provas?secao=questoes&secao=refazer',
     `#/aulas?prova=${examId}`,

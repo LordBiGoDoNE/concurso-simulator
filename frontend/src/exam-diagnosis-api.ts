@@ -156,6 +156,72 @@ export interface ExamDiagnosisOverview {
   notebook: ExamNotebookProgress;
 }
 
+// --- Plano de ação exam-study-plan/v1 (D7, D9) ---------------------------------------------------------------------
+export type StudyPlanActivity =
+  'LESSON' | 'PRACTICE' | 'NOTEBOOK' | 'STUDY' | 'MOCK_EXAM' | 'MOCK_REVIEW' | 'LIGHT_REVIEW';
+export type StudyPlanDayKind = 'STUDY' | 'MOCK_EXAM' | 'MOCK_REVIEW' | 'LIGHT_REVIEW';
+export const studyPlanActivities: readonly StudyPlanActivity[] = [
+  'LESSON',
+  'PRACTICE',
+  'NOTEBOOK',
+  'STUDY',
+  'MOCK_EXAM',
+  'MOCK_REVIEW',
+  'LIGHT_REVIEW',
+];
+export const studyPlanDayKinds: readonly StudyPlanDayKind[] = ['STUDY', 'MOCK_EXAM', 'MOCK_REVIEW', 'LIGHT_REVIEW'];
+export interface StudyPlanSubject {
+  rank: number;
+  key: string;
+  name: string;
+  disciplineKey: string;
+  canonicalTopicId: string | null;
+  /** Questões não anuladas pela banca. */
+  q: number;
+  /** Erros + brancos + duplas marcações. */
+  m: number;
+  /** Pendentes no caderno. */
+  p: number;
+  /** Provas em que o assunto aparece. */
+  r: number;
+  /** Decimal com 3 casas, só para exibição (a ordem vem do servidor). */
+  priority: string;
+  class: 'FOCUS' | 'MAINTENANCE';
+  /** Minutos da fase principal. */
+  minutes: number;
+}
+export interface StudyPlanMock {
+  /** Nulo quando nenhuma prova tem cargo do app: a pessoa escolhe no composer. */
+  roleId: string | null;
+  /** Assuntos canônicos prioritários, na ordem do ranking. */
+  topicIds: string[];
+  questionCount: number;
+}
+export interface StudyPlanItem {
+  activity: StudyPlanActivity;
+  subjectKey: string | null;
+  canonicalTopicId: string | null;
+  minutes: number;
+  mock: StudyPlanMock | null;
+}
+export interface StudyPlanDay {
+  date: string;
+  kind: StudyPlanDayKind;
+  minutes: number;
+  items: StudyPlanItem[];
+}
+export interface StudyPlan {
+  policy: 'exam-study-plan/v1';
+  today: string;
+  examDate: string;
+  minutesPerDay: number;
+  horizon: number;
+  subjects: StudyPlanSubject[];
+  days: StudyPlanDay[];
+}
+/** Faixas de D7, iguais às do servidor. */
+export const studyPlanLimits = { maxHorizon: 180, minMinutes: 30, maxMinutes: 720, block: 15 } as const;
+
 export const packageRejectionReasons = [
   'TOO_LARGE',
   'MALFORMED_JSON',
@@ -234,6 +300,16 @@ function calendarDate(v: unknown) {
   date.setUTCFullYear(y);
   ensure(date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d);
 }
+/** Datas `AAAA-MM-DD` dos anos 1000–9999, como dia UTC (sem fuso: só a data). */
+const utcDay = (value: string) => {
+  const [y, m, d] = value.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+};
+/** Dias de calendário de `from` até `to`. */
+export const daysBetween = (from: string, to: string) => Math.round((utcDay(to) - utcDay(from)) / 86400000);
+/** Data `AAAA-MM-DD` somada de `days` dias. */
+export const addDays = (value: string, days: number) =>
+  new Date(utcDay(value) + days * 86400000).toISOString().slice(0, 10);
 function instant(v: unknown) {
   ensure(typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v) && Number.isFinite(Date.parse(v)));
 }
@@ -582,6 +658,131 @@ export function validateDiagnosisOverview(v: unknown): ExamDiagnosisOverview {
   return r as unknown as ExamDiagnosisOverview;
 }
 
+const planSubject = (v: unknown, index: number): StudyPlanSubject => {
+  const s = row(v, [
+    'rank',
+    'key',
+    'name',
+    'disciplineKey',
+    'canonicalTopicId',
+    'q',
+    'm',
+    'p',
+    'r',
+    'priority',
+    'class',
+    'minutes',
+  ]);
+  ensure(s.rank === index + 1);
+  key(s.key);
+  text(s.name);
+  key(s.disciplineKey);
+  ensure(s.canonicalTopicId === null || topicIds.includes(s.canonicalTopicId as string));
+  ['q', 'm', 'p', 'r'].forEach((k) => count(s[k]));
+  ensure(Number(s.p) <= Number(s.m) && Number(s.m) <= Number(s.q) && Number(s.r) >= 1);
+  ensure(typeof s.priority === 'string' && /^[0-9]+\.[0-9]{3}$/.test(s.priority));
+  ensure(s.class === (Number(s.m) > 0 ? 'FOCUS' : 'MAINTENANCE'));
+  count(s.minutes);
+  ensure(Number(s.minutes) % studyPlanLimits.block === 0);
+  return s as unknown as StudyPlanSubject;
+};
+/** Atividades de um assunto; as gerais (simulado e correção) não têm assunto; o caderno pode ser geral. */
+const subjectActivities: readonly StudyPlanActivity[] = ['LESSON', 'PRACTICE', 'STUDY', 'LIGHT_REVIEW'];
+
+/**
+ * Plano (D7): datas e horizonte coerentes com o pedido, nenhum dia acima do limite, véspera de revisão leve e
+ * assunto sem canônico nunca com aula, prática ou simulado (o link depende só destes campos).
+ */
+function studyPlan(v: unknown, examDate: string, minutesPerDay: number): StudyPlan {
+  const plan = row(v, ['policy', 'today', 'examDate', 'minutesPerDay', 'horizon', 'subjects', 'days']);
+  ensure(plan.policy === 'exam-study-plan/v1');
+  calendarDate(plan.today);
+  ensure(plan.examDate === examDate && plan.minutesPerDay === minutesPerDay);
+  const horizon = daysBetween(plan.today as string, examDate);
+  ensure(plan.horizon === horizon && horizon >= 1 && horizon <= studyPlanLimits.maxHorizon);
+  ensure(Array.isArray(plan.subjects) && Array.isArray(plan.days) && plan.days.length === horizon);
+  const subjects = new Map(plan.subjects.map(planSubject).map((s) => [s.key, s]));
+  ensure(subjects.size === plan.subjects.length);
+  const canonical = new Set([...subjects.values()].flatMap((s) => (s.canonicalTopicId ? [s.canonicalTopicId] : [])));
+  plan.days.forEach((value, index) => {
+    const day = row(value, ['date', 'kind', 'minutes', 'items']);
+    ensure(day.date === addDays(plan.today as string, index));
+    ensure(studyPlanDayKinds.includes(day.kind as StudyPlanDayKind));
+    if (index === horizon - 1) ensure(day.kind === 'LIGHT_REVIEW');
+    count(day.minutes);
+    ensure(Number(day.minutes) <= minutesPerDay && Array.isArray(day.items));
+    let sum = 0;
+    for (const entry of day.items) {
+      const item = row(entry, ['activity', 'subjectKey', 'canonicalTopicId', 'minutes', 'mock']);
+      const activity = item.activity as StudyPlanActivity;
+      ensure(studyPlanActivities.includes(activity));
+      count(item.minutes, studyPlanLimits.maxMinutes);
+      ensure(Number(item.minutes) >= 1);
+      sum += Number(item.minutes);
+      if (item.subjectKey === null) {
+        ensure(!subjectActivities.includes(activity) && item.canonicalTopicId === null);
+      } else {
+        const subject = subjects.get(item.subjectKey as string);
+        ensure(subject && activity !== 'MOCK_EXAM' && activity !== 'MOCK_REVIEW');
+        ensure(item.canonicalTopicId === subject.canonicalTopicId);
+      }
+      if (activity === 'LESSON' || activity === 'PRACTICE') ensure(item.canonicalTopicId !== null);
+      if (activity !== 'MOCK_EXAM') {
+        ensure(item.mock === null);
+        continue;
+      }
+      const mock = row(item.mock, ['roleId', 'topicIds', 'questionCount']);
+      ensure(mock.roleId === null || roleIds.includes(mock.roleId as string));
+      ensure(Array.isArray(mock.topicIds) && mock.topicIds.length <= 8);
+      ensure(
+        mock.topicIds.every((t) => canonical.has(t as string)) && new Set(mock.topicIds).size === mock.topicIds.length,
+      );
+      ensure(
+        Number.isSafeInteger(mock.questionCount) &&
+          Number(mock.questionCount) >= 10 &&
+          Number(mock.questionCount) <= 40,
+      );
+    }
+    ensure(sum === day.minutes);
+  });
+  return plan as unknown as StudyPlan;
+}
+
+/** Hoje no fuso do servidor (America/Sao_Paulo), base da faixa de datas aceita (D7). */
+export function todayInSaoPaulo(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+const isCalendarDate = (value: string) => {
+  try {
+    calendarDate(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+/**
+ * Conferência local das entradas do plano, igual à do servidor: prova de amanhã até 180 dias depois de `today`
+ * (America/Sao_Paulo) e de 30 a 720 minutos por dia, em blocos de 15. Devolve a mensagem ou `''`.
+ */
+export function studyPlanInputError(examDate: string, minutesPerDay: number, today: string) {
+  if (!examDate || !isCalendarDate(examDate)) return 'Informe a data da prova (dia, mês e ano).';
+  const horizon = daysBetween(today, examDate);
+  if (horizon < 1) return 'A data da prova precisa ser a partir de amanhã.';
+  if (horizon > studyPlanLimits.maxHorizon) return 'A data da prova pode estar a no máximo 180 dias de hoje.';
+  const { minMinutes, maxMinutes, block } = studyPlanLimits;
+  if (!Number.isSafeInteger(minutesPerDay) || minutesPerDay < minMinutes || minutesPerDay > maxMinutes)
+    return 'O tempo de estudo por dia vai de 30 minutos a 12 horas.';
+  if (minutesPerDay % block !== 0) return 'O tempo de estudo por dia vai em blocos de 15 minutos.';
+  return '';
+}
+
 async function failure(response: Response): Promise<ExamApiError> {
   let body: unknown;
   try {
@@ -768,6 +969,25 @@ export const readExamDiagnosisOverview = (signal: AbortSignal) =>
     ensure(response.status === 200);
     return validateDiagnosisOverview(await response.json());
   });
+/**
+ * Plano calculado a cada consulta (nada é gravado). As entradas são conferidas no formato antes de montar a URL; a
+ * faixa depende do relógio do servidor, que decide (400 `INVALID_REQUEST`). Sem provas: 409 `NO_EXAM_DATA`.
+ */
+export function readStudyPlan(examDate: string, minutesPerDay: number, signal: AbortSignal) {
+  calendarDate(examDate);
+  const { minMinutes, maxMinutes, block } = studyPlanLimits;
+  ensure(
+    Number.isSafeInteger(minutesPerDay) &&
+      minutesPerDay >= minMinutes &&
+      minutesPerDay <= maxMinutes &&
+      minutesPerDay % block === 0,
+  );
+  const query = new URLSearchParams({ examDate, minutesPerDay: String(minutesPerDay) });
+  return request(`/api/v1/me/exam-study-plan?${query.toString()}`, signal, readTimeout, async (response) => {
+    ensure(response.status === 200);
+    return studyPlan(await response.json(), examDate, minutesPerDay);
+  });
+}
 
 const reasonMessages: Record<PackageRejectionReason, string> = {
   TOO_LARGE: 'O pacote passa dos limites de tamanho.',
@@ -803,7 +1023,7 @@ export function examRetryResendable(error: unknown) {
 
 /** Operações de Minhas provas, para escolher o texto de cada falha. */
 export type ExamAction =
-  'import' | 'list' | 'read' | 'delete' | 'questions' | 'question' | 'image' | 'retry' | 'overview';
+  'import' | 'list' | 'read' | 'delete' | 'questions' | 'question' | 'image' | 'retry' | 'overview' | 'plan';
 const questionActions: readonly ExamAction[] = ['questions', 'question', 'image', 'retry'];
 const seconds = (value = 1) => `${value} segundo${value > 1 ? 's' : ''}`;
 
@@ -822,7 +1042,9 @@ export function examErrorMessage(error: unknown, action: ExamAction = 'import'):
           ? 'Não foi possível confirmar a resposta (rede ou tempo esgotado). Reenvie a mesma resposta: se ela já tiver sido registrada, a correção volta sem contar duas vezes.'
           : action === 'image'
             ? 'Não foi possível carregar a imagem agora (rede ou tempo esgotado).'
-            : 'Não foi possível consultar Minhas provas agora (rede ou tempo esgotado). Tente de novo.';
+            : action === 'plan'
+              ? 'Não foi possível montar o plano agora (rede ou tempo esgotado). Tente de novo.'
+              : 'Não foi possível consultar Minhas provas agora (rede ou tempo esgotado). Tente de novo.';
   }
   const { status, code } = error;
   if (status === 401)
@@ -839,11 +1061,15 @@ export function examErrorMessage(error: unknown, action: ExamAction = 'import'):
     return `${error.reason ? reasonMessages[error.reason] : 'O pacote foi recusado.'} Nada foi gravado. Rode o validate da skill para ver o detalhe e gere o pacote de novo.`;
   if (status === 400 && action === 'retry')
     return 'O servidor recusou a resposta: a letra não está entre as alternativas ou o pedido é inválido. Nada foi gravado.';
+  if (status === 400 && action === 'plan')
+    return 'O servidor recusou a data ou o tempo por dia: a prova precisa ser de amanhã até 180 dias depois de hoje (horário de Brasília), com 30 minutos a 12 horas de estudo por dia, em blocos de 15 minutos. Confira e tente de novo.';
   if (status === 400 && action === 'questions')
     return 'O servidor recusou os filtros ou a página pedida. Limpe os filtros e tente de novo.';
   if (status === 400 && (action === 'question' || action === 'image' || action === 'overview'))
     return 'O servidor recusou a consulta. Atualize a página e tente de novo.';
   if (status === 400) return 'O servidor recusou o pedido. Nada foi gravado.';
+  if (status === 409 && code === 'NO_EXAM_DATA')
+    return 'Importe ao menos uma prova em “Provas” para montar o plano de ação: ele é calculado com as suas provas e o caderno de erros.';
   if (status === 409 && code === 'EXAM_ALREADY_IMPORTED')
     return 'Você já importou uma prova com a mesma chave e conteúdo diferente. Para substituí-la, exclua a prova anterior e importe de novo.';
   if (status === 409 && code === 'CATALOG_CONFLICT')

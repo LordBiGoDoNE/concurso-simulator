@@ -97,16 +97,19 @@ function NotebookProgress({ catalog }: { catalog: ExamCatalog }) {
  */
 export default function ExamRetry({
   examId,
+  initialSubjectKey = '',
   onExamChange,
   onAccessLost,
 }: {
   examId?: string;
+  /** Assunto do filtro ao abrir (link do caderno no plano de ação); depois o filtro é só da tela. */
+  initialSubjectKey?: string;
   onExamChange: (examId: string | undefined) => void;
   onAccessLost: ExamAccessLost;
 }) {
   const [refresh, setRefresh] = useState(0);
   const catalog = useExamCatalog(onAccessLost, refresh);
-  const [subjectKey, setSubjectKey] = useState('');
+  const [subjectKey, setSubjectKey] = useState(initialSubjectKey);
   const [restart, setRestart] = useState(0);
   const roundKey = `${examId ?? ''}|${subjectKey}|${restart}`;
   const [round, setRound] = useState<Round | null>(null);

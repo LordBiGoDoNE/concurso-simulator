@@ -66,7 +66,7 @@ function api() {
 const tabs = () => within(screen.getByRole('navigation', { name: 'Seções de Minhas provas' }));
 
 describe('Questões de provas e Refazer erradas em #/provas', () => {
-  it('mostra as abas novas (sem Plano) e abre Questões de provas com foco no título', async () => {
+  it('mostra as abas, com Plano, e abre Questões de provas com foco no título', async () => {
     api();
     window.history.replaceState(null, '', '#/provas');
     render(<App />);
@@ -75,7 +75,7 @@ describe('Questões de provas e Refazer erradas em #/provas', () => {
       tabs()
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual(['Provas', 'Questões de provas', 'Refazer erradas']);
+    ).toEqual(['Provas', 'Questões de provas', 'Refazer erradas', 'Plano']);
     fireEvent.click(tabs().getByRole('button', { name: 'Questões de provas' }));
     expect(window.location.hash).toBe('#/provas?secao=questoes');
     expect(tabs().getByRole('button', { name: 'Questões de provas' })).toHaveAttribute('aria-current', 'page');

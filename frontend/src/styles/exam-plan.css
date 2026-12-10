@@ -1,0 +1,30 @@
+/* Minhas provas (exam-diagnosis, grupo 10): plano de ação. Só tokens. */
+
+.exam-plan h3 { margin: 0 0 6px; font-size: 1.4rem; }
+.exam-plan h4 { margin: 24px 0 8px; font-size: 1.1rem; }
+.exam-plan-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 12px 16px; align-items: end; margin: 16px 0; }
+.exam-plan-form input[type="date"] { width: 100%; min-width: 0; }
+.exam-plan-form > button { justify-self: start; }
+.exam-plan-summary { margin: 16px 0; padding: 20px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--canvas); overflow-wrap: anywhere; }
+.exam-plan-summary p { margin: 0 0 8px; }
+.exam-plan-summary p:last-child { margin: 0; }
+
+/* Cronograma: um cartão por dia; cada atividade em uma linha que quebra no celular. */
+.exam-plan-days { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.exam-plan-day { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--control-border); border-radius: 16px; padding: 16px 20px; min-width: 0; }
+.exam-plan-day-mock { border-left-color: var(--blue); }
+.exam-plan-day-review { border-left-color: var(--teal); }
+.exam-plan-day h5 { margin: 0 0 8px; font-size: 1rem; overflow-wrap: anywhere; }
+.exam-plan-items { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.exam-plan-items li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-top: 8px; border-top: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
+.exam-plan-items li:first-child { padding-top: 0; border-top: 0; }
+.exam-plan-activity { font-weight: 650; }
+.exam-plan-minutes { color: var(--muted); font-variant-numeric: tabular-nums; }
+.exam-plan-items button { min-height: 40px; padding: 8px 14px; font-size: .85rem; white-space: normal; text-align: left; }
+
+@media (max-width: 600px) {
+  .exam-plan-summary { padding: 16px; }
+  .exam-plan-day { padding: 14px 16px; }
+  .exam-plan-items li > button { flex: 1 1 100%; }
+  .exam-plan-form > button { justify-self: stretch; }
+}

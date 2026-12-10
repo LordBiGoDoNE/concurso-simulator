@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { questionCatalog, type Catalog } from './question-api';
 import { AttemptApiError, createAttempt, type AttemptView, type Composition } from './attempt-api';
 
-import type { DirectedPractice } from './directed-practice';
+import { isReinforcement, reinforcementPortions, type ComposerPrefill } from './directed-practice';
 
 export default function AttemptComposer({
   onCreated,
@@ -14,7 +14,8 @@ export default function AttemptComposer({
 }: {
   onCreated: (v: AttemptView) => void;
   onUnavailable: () => void;
-  prefill?: DirectedPractice | null;
+  /** Prática de um assunto ou simulado de reforço do plano de ação (vários assuntos); nada é enviado sem o clique. */
+  prefill?: ComposerPrefill | null;
   active?: boolean;
   onBusy?: (value: boolean) => void;
 }) {
@@ -24,6 +25,8 @@ export default function AttemptComposer({
   const [role, setRole] = useState('');
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [topics, setTopics] = useState<Record<string, string[]>>({});
+  // Disciplinas com assuntos do simulado de reforço começam com a lista de assuntos aberta, para conferir.
+  const [openTopics, setOpenTopics] = useState<string[]>([]);
   const [useParameterizedQuestions, setUseParameterizedQuestions] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -46,21 +49,48 @@ export default function AttemptComposer({
     questionCatalog(controller.signal)
       .then((c) => {
         if (active) {
+          const mock = prefill && isReinforcement(prefill) ? prefill : null;
+          const directed = prefill && !isReinforcement(prefill) ? prefill : null;
+          const portions = mock && reinforcementPortions(mock, c.topics);
           if (
-            prefill &&
-            (!c.roles.some((r) => r.id === prefill.roleId) ||
-              !c.disciplines.some((d) => d.id === prefill.disciplineId) ||
-              !c.topics.some((t) => t.id === prefill.topicId && t.disciplineId === prefill.disciplineId))
+            directed &&
+            (!c.roles.some((r) => r.id === directed.roleId) ||
+              !c.disciplines.some((d) => d.id === directed.disciplineId) ||
+              !c.topics.some((t) => t.id === directed.topicId && t.disciplineId === directed.disciplineId))
+          )
+            throw new Error('Seleção fora do catálogo');
+          if (
+            mock &&
+            (!portions ||
+              new Set(mock.topicIds).size !== mock.topicIds.length ||
+              (mock.roleId && !c.roles.some((r) => r.id === mock.roleId)) ||
+              !Number.isInteger(mock.questionCount) ||
+              mock.questionCount < mock.topicIds.length ||
+              mock.questionCount > 100)
           )
             throw new Error('Seleção fora do catálogo');
           setCatalog(c);
-          setRole(prefill?.roleId || c.roles[0]?.id || '');
+          setRole(mock ? mock.roleId : directed?.roleId || c.roles[0]?.id || '');
           setQuantities(
-            prefill
-              ? Object.fromEntries(c.disciplines.map((d) => [d.id, d.id === prefill.disciplineId ? '1' : '0']))
-              : { [c.disciplines[0]?.id || '']: '5' },
+            portions
+              ? Object.fromEntries(
+                  c.disciplines.map((d) => [
+                    d.id,
+                    String(portions.find((p) => p.disciplineId === d.id)?.quantity ?? 0),
+                  ]),
+                )
+              : directed
+                ? Object.fromEntries(c.disciplines.map((d) => [d.id, d.id === directed.disciplineId ? '1' : '0']))
+                : { [c.disciplines[0]?.id || '']: '5' },
           );
-          setTopics(prefill ? { [prefill.disciplineId]: [prefill.topicId] } : {});
+          setTopics(
+            portions
+              ? Object.fromEntries(portions.map((p) => [p.disciplineId, p.topicIds]))
+              : directed
+                ? { [directed.disciplineId]: [directed.topicId] }
+                : {},
+          );
+          setOpenTopics(portions ? portions.map((p) => p.disciplineId) : []);
           setUseParameterizedQuestions(false);
           focus.current = !!prefill;
         }
@@ -88,12 +118,12 @@ export default function AttemptComposer({
     .map((d) => ({ disciplineId: d.id, quantity: Number(quantities[d.id] || 0), topicIds: topics[d.id] || [] }))
     .filter((d) => d.quantity !== 0);
   const total = portions.reduce((n, d) => n + d.quantity, 0);
-  const valid =
-    !!role &&
+  const quantitiesValid =
     Number.isInteger(total) &&
     total >= 1 &&
     total <= 100 &&
     portions.every((p) => Number.isInteger(p.quantity) && p.quantity > 0 && p.quantity <= 100);
+  const valid = !!role && quantitiesValid;
   async function submit() {
     if (!active || pending.current || !valid || !lifetime.current) return;
     const controller = lifetime.current;
@@ -144,11 +174,27 @@ export default function AttemptComposer({
           <button onClick={() => setRetry((v) => v + 1)}>Tentar composição novamente</button>
         </>
       )}
-      {prefill && (
+      {prefill && !isReinforcement(prefill) && (
         <p>
           Prática direcionada de {prefill.topicId}. Confira cargo, assunto e quantidade antes de iniciar. Não há
           garantia de questão nova.
         </p>
+      )}
+      {prefill && isReinforcement(prefill) && (
+        <div>
+          <p>
+            Simulado de reforço do plano de ação: {prefill.questionCount} questões dos assuntos prioritários{' '}
+            {prefill.topicIds
+              .map((id) => {
+                const title = catalog?.topics.find((t) => t.id === id)?.title;
+                return title ? `${title} (${id})` : id;
+              })
+              .join(', ')}
+            , divididas entre eles. Confira cargo, assuntos e quantidades e ajuste o que quiser antes de iniciar. Não há
+            garantia de questão nova.
+          </p>
+          {!prefill.roleId && <p>Nenhuma das suas provas indica um cargo do app: escolha o cargo do simulado.</p>}
+        </div>
       )}
       {catalog && (
         <form
@@ -173,6 +219,7 @@ export default function AttemptComposer({
                 disabled={busy || !active}
                 onChange={(e) => changeCriteria(() => setRole(e.target.value))}
               >
+                {!role && <option value="">Escolha o cargo</option>}
                 {catalog.roles.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.title}
@@ -202,7 +249,7 @@ export default function AttemptComposer({
                       value={quantities[d.id] || ''}
                       onChange={(e) => changeCriteria(() => setQuantities((v) => ({ ...v, [d.id]: e.target.value })))}
                     />
-                    <details>
+                    <details open={openTopics.includes(d.id) || undefined}>
                       <summary>Assuntos de {d.title} (opcional)</summary>
                       {catalog.topics
                         .filter((t) => t.disciplineId === d.id)
@@ -274,7 +321,8 @@ export default function AttemptComposer({
                 ))}
               </ul>
               <p role="status">
-                Total: {total} questões. {!valid && 'Informe quantidades inteiras que somem de 1 a 100.'}
+                Total: {total} questões. {!role && 'Escolha o cargo do simulado. '}
+                {!quantitiesValid && 'Informe quantidades inteiras que somem de 1 a 100.'}
               </p>
               {message && <p role="alert">{message}</p>}
               <div className="compose-start">

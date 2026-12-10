@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LoginPanel from './LoginPanel';
 import QuestionBrowser from './QuestionBrowser';
-import AttemptWorkspace from './AttemptWorkspace';
+import AttemptWorkspace, { type AttemptWorkspaceHandle } from './AttemptWorkspace';
 import ExamWorkspace, { type ExamRoutePatch } from './ExamWorkspace';
 import LessonPracticeWorkspace, { type PracticeRequest } from './LessonPracticeWorkspace';
 import type { TopicShortcuts } from './AttemptResult';
@@ -9,6 +9,7 @@ import StudyHome from './StudyHome';
 import LessonLibrary, { LessonPagination } from './LessonLibrary';
 import { lessons, lessonSupportsRole } from './study-catalog';
 import type { CurrentIdentity } from './identity-api';
+import type { ReinforcementMock } from './directed-practice';
 import { apiStatus } from './status-api';
 import { useStudyNavigation, locationForRole, type Area } from './study-navigation';
 import ThemeSelect from './ThemeSelect';
@@ -90,6 +91,18 @@ export default function App() {
       },
     }),
     [backToLesson],
+  );
+  // Simulado de reforço do plano de ação: o composer de Simulados abre preenchido e a pessoa confere antes de iniciar.
+  const attempts = useRef<AttemptWorkspaceHandle>(null);
+  const openMock = useCallback(
+    (mock: ReinforcementMock) => {
+      if (!attempts.current?.practice(mock)) return false;
+      // O composer recebe o foco quando carrega o catálogo; o título da área não o retoma.
+      practiceFocus.current = true;
+      updateRoute({ area: 'attempts' });
+      return true;
+    },
+    [updateRoute],
   );
   const lastAccountId = useRef<string | null>(null);
   const changedIdentity = useCallback(
@@ -226,6 +239,7 @@ export default function App() {
           <div hidden={checking || area !== 'attempts'}>
             {identity && (
               <AttemptWorkspace
+                ref={attempts}
                 key={identity.connected ? identity.id : 'visitor'}
                 identity={identity}
                 contextActive={!checking}
@@ -287,6 +301,7 @@ export default function App() {
                 onUnavailable={examUnavailable}
                 onBeforeLogin={beforeLogin}
                 shortcuts={shortcuts}
+                onMock={openMock}
               />
             )}
           </div>

@@ -261,9 +261,9 @@ describe('área Minhas provas', () => {
     expect(calls(`/taken-exams/${examId}`)).toHaveLength(1);
   });
 
-  it('endereço com seção ainda não disponível volta para Provas com aviso', async () => {
+  it('endereço com seção desconhecida volta para Provas com aviso', async () => {
     api();
-    window.history.replaceState(null, '', '#/provas?secao=plano');
+    window.history.replaceState(null, '', '#/provas?secao=importar');
     render(<App />);
     expect(await screen.findByText(/opções desconhecidas/)).toBeInTheDocument();
     expect(window.location.hash).toBe('#/provas');

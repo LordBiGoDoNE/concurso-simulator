@@ -95,3 +95,7 @@ registerTestProcess("administrativeBrowserFixture", "verification",
 registerTestProcess("topicPracticeBrowserFixture", "verification",
     "Isolated topic-practice fixture on ports 19160/19161; never packaged in bootJar",
     "br.com.concursosimulator.mockexam.TopicPracticeBrowserFixture")
+
+registerTestProcess("examDiagnosisBrowserFixture", "verification",
+    "Isolated Minhas provas fixture on ports 19184/19185 for the UI on 5384; never packaged in bootJar",
+    "br.com.concursosimulator.examdiagnosis.ExamDiagnosisBrowserFixture")

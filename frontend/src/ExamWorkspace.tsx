@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CurrentIdentity } from './identity-api';
 import { apiBaseUrl } from './http-client';
 import { examAccessLost, examErrorMessage, examPasswordChangeRequired } from './exam-diagnosis-api';
@@ -8,7 +8,9 @@ import ExamDiagnosisView, { type ExamAccessLost } from './ExamDiagnosisView';
 import ExamImport from './ExamImport';
 import ExamQuestionList from './ExamQuestionList';
 import ExamRetry from './ExamRetry';
+import StudyPlanView, { type StudyPlanInputs } from './StudyPlanView';
 import TakenExamList from './TakenExamList';
+import type { ReinforcementMock } from './directed-practice';
 import './styles/exams.css';
 
 /** Títulos das abas (D10). Só as seções habilitadas em `enabledExamSections` aparecem; "Provas" é a padrão. */
@@ -60,6 +62,7 @@ export default function ExamWorkspace({
   onUnavailable,
   onBeforeLogin,
   shortcuts,
+  onMock,
 }: {
   identity: CurrentIdentity;
   section?: ExamSection;
@@ -68,8 +71,13 @@ export default function ExamWorkspace({
   onUnavailable: (message: string) => void;
   onBeforeLogin?: () => boolean;
   shortcuts?: TopicShortcuts;
+  /** Abre o composer de Simulados com o simulado de reforço do plano; `false` quando não foi aberto. */
+  onMock?: (mock: ReinforcementMock) => boolean;
 }) {
   const [listRefresh, setListRefresh] = useState(0);
+  // Entradas do plano e assunto pedido pelo link do caderno: só em memória, limpos ao trocar de identidade (key).
+  const [planInputs, setPlanInputs] = useState<StudyPlanInputs | null>(null);
+  const [retrySubject, setRetrySubject] = useState('');
   const [notice, setNotice] = useState('');
   const [blocked, setBlocked] = useState('');
   const listHeading = useRef<HTMLHeadingElement>(null);
@@ -95,6 +103,10 @@ export default function ExamWorkspace({
     if (previousExam.current && !examId) listHeading.current?.focus();
     previousExam.current = examId;
   }, [examId]);
+  // O filtro de assunto vindo do plano vale só para a próxima abertura de Refazer erradas.
+  useEffect(() => {
+    if (section !== 'refazer') setRetrySubject('');
+  }, [section]);
 
   if (!identity.connected) return <GuestInvite identity={identity} onBeforeLogin={onBeforeLogin} />;
   const tabs: (ExamSection | undefined)[] = [undefined, ...enabledExamSections];
@@ -128,7 +140,7 @@ export default function ExamWorkspace({
           </button>
         </div>
       )}
-      {/* Grupo 9: Questões de provas e Refazer erradas; o parâmetro `prova` vira o filtro de prova. Grupo 10: plano. */}
+      {/* Questões de provas e Refazer erradas: o parâmetro `prova` vira o filtro de prova. O plano usa todas. */}
       {!blocked && section === 'questoes' && (
         <ExamQuestionList
           examId={examId}
@@ -139,8 +151,25 @@ export default function ExamWorkspace({
       {!blocked && section === 'refazer' && (
         <ExamRetry
           examId={examId}
+          initialSubjectKey={retrySubject}
           onExamChange={(id) => onRouteChange({ examSection: 'refazer', examId: id }, true)}
           onAccessLost={lose}
+        />
+      )}
+      {!blocked && section === 'plano' && (
+        <StudyPlanView
+          inputs={planInputs}
+          onInputsChange={setPlanInputs}
+          onAccessLost={lose}
+          links={{
+            review: shortcuts?.review,
+            practice: shortcuts?.practice,
+            mock: onMock,
+            notebook: (subjectKey) => {
+              setRetrySubject(subjectKey ?? '');
+              onRouteChange({ examSection: 'refazer', examId: undefined });
+            },
+          }}
         />
       )}
       {!blocked && section === undefined && (

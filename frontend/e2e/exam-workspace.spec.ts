@@ -11,11 +11,17 @@ import {
   questionId,
   questionPage,
   retryOutcome,
+  studyPlan,
 } from '../test/exam-fixtures';
 
-// exam-diagnosis 8.x e 9.x: Minhas provas com API simulada (conta conectada, uma prova sintética), em celular de
-// 360 px e desktop, nos dois temas: provas, Questões de provas e Refazer erradas. O fluxo real com backend fica no
-// Playwright do grupo 10.
+/** Datas `AAAA-MM-DD` como no app (o módulo da API depende do Vite e não carrega aqui). */
+const addDays = (value: string, days: number) =>
+  new Date(Date.parse(value) + days * 86400000).toISOString().slice(0, 10);
+const todayInSaoPaulo = () => new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+
+// exam-diagnosis 8.x, 9.x e 10.1: Minhas provas com API simulada (conta conectada, uma prova sintética), em celular
+// de 360 px e desktop, nos dois temas: provas, Questões de provas, Refazer erradas e Plano. O fluxo real com backend
+// fica em exam-diagnosis.real.spec.ts.
 async function api(page: Page) {
   const posts: string[] = [];
   const retries: { operationId: string; chosenLetter: string }[] = [];
@@ -34,6 +40,15 @@ async function api(page: Page) {
     if (path.endsWith('/me/taken-exams')) return route.fulfill({ json: { exams: [examSummary()] } });
     if (path.endsWith(`/me/taken-exams/${examId}`)) return route.fulfill({ json: examDiagnosis() });
     if (path.endsWith('/me/exam-diagnosis')) return route.fulfill({ json: examOverview() });
+    if (path.endsWith('/me/exam-study-plan')) {
+      // O plano sintético de 3 dias, deslocado para a data pedida (hoje do "servidor" = prova − 3 dias).
+      const examDate = url.searchParams.get('examDate')!;
+      const today = addDays(examDate, -3);
+      const plan = studyPlan({ today, examDate });
+      return route.fulfill({
+        json: { ...plan, days: plan.days.map((day, i) => ({ ...day, date: addDays(today, i) })) },
+      });
+    }
     if (path.includes('/images/')) return route.fulfill({ json: imageContent() });
     if (path.endsWith('/retries') && method === 'POST') {
       const body = route.request().postDataJSON() as { operationId: string; chosenLetter: string };
@@ -171,4 +186,28 @@ for (const colorScheme of ['light', 'dark'] as const)
       await expect(
         page.getByRole('heading', { name: 'Questão 3 · Prova objetiva sintética de exemplo' }),
       ).toBeFocused();
+    });
+
+for (const colorScheme of ['light', 'dark'] as const)
+  for (const width of [360, 1440])
+    test(`Plano de ação em ${colorScheme}, ${width}px`, async ({ page }, info) => {
+      await api(page);
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/#/provas?secao=plano');
+      await expect(page.getByRole('heading', { name: 'Plano de ação', level: 3 })).toBeFocused();
+      await page.getByLabel('Data da próxima prova').fill(addDays(todayInSaoPaulo(), 3));
+      await page.getByLabel('Tempo de estudo por dia').selectOption('180');
+      await page.getByRole('button', { name: 'Montar o plano' }).click();
+      await expect(page.getByRole('heading', { name: 'Seu plano até a prova' })).toBeFocused();
+      await expect(page.getByRole('button', { name: 'Abrir o simulado de reforço (40 questões)' })).toBeVisible();
+      await expect(page.getByRole('button', { name: /Lei Orgânica/ })).toHaveText(
+        'Refazer as pendentes de Lei Orgânica do Município',
+      );
+      expect(await contrast(page, '.exam-workspace')).toEqual([]);
+      expect(await fits(page)).toBe(true);
+      await page.screenshot({ path: info.outputPath(`plan-${colorScheme}-${width}.png`), fullPage: true });
+      await page.getByRole('button', { name: 'Abrir o simulado de reforço (40 questões)' }).click();
+      await expect(page).toHaveURL(/#\/simulados$/);
+      await expect(page.getByText(/Simulado de reforço do plano de ação: 40 questões/)).toBeVisible();
     });

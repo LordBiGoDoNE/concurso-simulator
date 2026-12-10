@@ -21,10 +21,10 @@ export interface LessonLocation {
 /** Seções de `#/provas` previstas no design (D10); a lista/diagnóstico/importação é a seção padrão (sem `secao`). */
 export type ExamSection = 'questoes' | 'refazer' | 'plano';
 /**
- * Seções aceitas no endereço. `prova` vale com qualquer seção: sem `secao` abre o diagnóstico; com `questoes` ou
- * `refazer` filtra as questões dessa prova. O grupo 10 habilita `plano` junto com a tela.
+ * Seções aceitas no endereço. Sem `secao`, `prova` abre o diagnóstico; com `questoes` ou `refazer`, filtra as questões
+ * dessa prova. O `plano` usa todas as provas da conta e não aceita `prova`.
  */
-export const enabledExamSections: readonly ExamSection[] = ['questoes', 'refazer'];
+export const enabledExamSections: readonly ExamSection[] = ['questoes', 'refazer', 'plano'];
 export interface StudyRoute extends LessonLocation {
   area: Area;
   /** Somente em `#/provas` (parâmetro `secao`). */
@@ -96,7 +96,7 @@ export function parseStudyRoute(hash: string): { route: StudyRoute; notice: stri
       exam = read('prova');
     if (section && !enabledExamSections.includes(section as ExamSection)) invalid = true;
     else if (section) route.examSection = section as ExamSection;
-    if (exam && !examIdPattern.test(exam)) invalid = true;
+    if (exam && (!examIdPattern.test(exam) || route.examSection === 'plano')) invalid = true;
     else if (exam) route.examId = exam;
   }
   const search = read('busca');

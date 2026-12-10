@@ -1,11 +1,17 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { CurrentIdentity } from './identity-api';
 import { apiBaseUrl } from './http-client';
-import { examAccessLost, examErrorMessage, examPasswordChangeRequired } from './exam-diagnosis-api';
+import {
+  examAccessLost,
+  examErrorMessage,
+  examPasswordChangeRequired,
+  type TakenExamSummary,
+} from './exam-diagnosis-api';
 import { enabledExamSections, type ExamSection, type StudyRoute } from './study-navigation';
 import type { TopicShortcuts } from './AttemptResult';
 import ExamDiagnosisView, { type ExamAccessLost } from './ExamDiagnosisView';
 import ExamImport from './ExamImport';
+import ExamOverview from './ExamOverview';
 import ExamQuestionList from './ExamQuestionList';
 import ExamRetry from './ExamRetry';
 import TakenExamList from './TakenExamList';
@@ -70,6 +76,7 @@ export default function ExamWorkspace({
   shortcuts?: TopicShortcuts;
 }) {
   const [listRefresh, setListRefresh] = useState(0);
+  const [exams, setExams] = useState<TakenExamSummary[] | null>(null);
   const [notice, setNotice] = useState('');
   const [blocked, setBlocked] = useState('');
   const listHeading = useRef<HTMLHeadingElement>(null);
@@ -171,6 +178,7 @@ export default function ExamWorkspace({
           )}
           {/* Lista e importação seguem montadas durante o diagnóstico: um envio em andamento não é interrompido. */}
           <div hidden={!!examId}>
+            <ExamOverview refresh={listRefresh} exams={exams} onAccessLost={lose} shortcuts={shortcuts} />
             <TakenExamList
               refresh={listRefresh}
               headingRef={listHeading}
@@ -179,6 +187,7 @@ export default function ExamWorkspace({
                 onRouteChange({ examId: id });
               }}
               onAccessLost={lose}
+              onLoaded={setExams}
             />
             <ExamImport
               onImported={() => setListRefresh((v) => v + 1)}

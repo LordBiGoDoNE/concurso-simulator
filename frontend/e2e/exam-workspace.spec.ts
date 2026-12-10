@@ -14,7 +14,7 @@ import {
 } from '../test/exam-fixtures';
 
 // exam-diagnosis 8.x e 9.x: Minhas provas com API simulada (conta conectada, uma prova sintética), em celular de
-// 360 px e desktop, nos dois temas: provas, Questões de provas e Refazer erradas. O fluxo real com backend fica no
+// 360 px e desktop, nos dois temas: provas, consolidado, Questões de provas e Refazer erradas. O fluxo real com backend fica no
 // Playwright do grupo 10.
 async function api(page: Page) {
   const posts: string[] = [];
@@ -94,7 +94,25 @@ for (const colorScheme of ['light', 'dark'] as const)
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/#/provas');
       await expect(page.getByText('Prova objetiva sintética de exemplo', { exact: true })).toBeVisible();
-      await expect(page.getByText('Gabarito não oficial: confira com o gabarito da banca')).toBeVisible();
+      await expect(
+        page.getByText('Gabarito não oficial: confira com o gabarito da banca', { exact: true }),
+      ).toBeVisible();
+      // Diagnóstico consolidado (exam-notebook): totais, prioridade e tabelas com o caderno, acima da lista.
+      const overview = page.getByRole('region', { name: 'Diagnóstico consolidado' });
+      await expect(overview.getByRole('heading', { name: 'Diagnóstico consolidado' })).toBeVisible();
+      await expect(overview.getByText('Inclui 1 prova com gabarito não oficial', { exact: false })).toBeVisible();
+      await expect(overview.getByText('25,00% de acerto: 1 de 4 questões avaliadas.')).toBeVisible();
+      await expect(overview.locator('.exam-priorities strong')).toHaveText([
+        'Crase',
+        'Leitura de gráficos',
+        'Lei Orgânica do Município',
+      ]);
+      await expect(
+        overview.getByRole('region', { name: 'Tabela de desempenho por assunto de todas as provas' }),
+      ).toBeVisible();
+      expect(await contrast(page, '.exam-workspace')).toEqual([]);
+      expect(await fits(page)).toBe(true);
+      await page.screenshot({ path: info.outputPath(`overview-${colorScheme}-${width}.png`), fullPage: true });
 
       const text = packageText();
       await page.getByLabel('Pacote da prova (.json, até 12 MiB)').setInputFiles({
@@ -113,7 +131,11 @@ for (const colorScheme of ['light', 'dark'] as const)
       await page.getByRole('button', { name: 'Ver diagnóstico', exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`#/provas\\?prova=${examId}$`));
       await expect(page.getByRole('heading', { name: 'Prova objetiva sintética de exemplo' })).toBeFocused();
-      await expect(page.getByText('25,00% de acerto: 1 de 4 questões avaliadas.')).toBeVisible();
+      await expect(
+        page
+          .getByRole('region', { name: 'Prova objetiva sintética de exemplo' })
+          .getByText('25,00% de acerto: 1 de 4 questões avaliadas.'),
+      ).toBeVisible();
       expect(await contrast(page, '.exam-workspace')).toEqual([]);
       expect(await fits(page)).toBe(true);
       await page.screenshot({ path: info.outputPath(`diagnosis-${colorScheme}-${width}.png`), fullPage: true });

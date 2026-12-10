@@ -50,7 +50,8 @@ function NotebookProgress({ catalog }: { catalog: ExamCatalog }) {
       <p>
         Caderno de erros de todas as suas provas: <strong>{notebook.pending}</strong>{' '}
         {notebook.pending === 1 ? 'pendente' : 'pendentes'} e <strong>{notebook.resolved}</strong>{' '}
-        {notebook.resolved === 1 ? 'resolvida' : 'resolvidas'}.
+        {notebook.resolved === 1 ? 'resolvida' : 'resolvidas'}. O diagnóstico consolidado completo, com acertos e erros
+        por disciplina e assunto, fica em Provas.
       </p>
       {notebook.subjects.length > 0 && (
         <details className="exam-howto">

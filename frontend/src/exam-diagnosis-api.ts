@@ -179,9 +179,15 @@ export class ExamApiError extends Error {
     super('Operação de Minhas provas recusada.');
   }
 }
+/**
+ * Troca de senha pendente do ADM (403 `PASSWORD_CHANGE_REQUIRED`): a sessão continua válida em `/api/v1/me`, então
+ * reconferi-la não muda nada. O conteúdo privado sai da tela e o aviso fica no próprio painel (D2, D10).
+ */
+export const examPasswordChangeRequired = (error: unknown) =>
+  error instanceof ExamApiError && error.status === 403 && error.code === 'PASSWORD_CHANGE_REQUIRED';
 /** Status em que o conteúdo privado sai da tela e a sessão é conferida de novo (D10). */
 export const examAccessLost = (error: unknown) =>
-  error instanceof ExamApiError && [401, 403, 404].includes(error.status);
+  error instanceof ExamApiError && [401, 403, 404].includes(error.status) && !examPasswordChangeRequired(error);
 
 export const answerKeySources: readonly AnswerKeySource[] = ['OFFICIAL_FINAL', 'OFFICIAL_PRELIMINARY', 'UNOFFICIAL'];
 const roleIds = ['assistente-administrativo', 'secretario-de-escola'];

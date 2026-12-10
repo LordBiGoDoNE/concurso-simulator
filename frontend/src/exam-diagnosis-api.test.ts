@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   deleteTakenExam,
   examAccessLost,
+  examPasswordChangeRequired,
   ExamApiError,
   examErrorMessage,
   examErrorRetryable,
@@ -183,6 +184,14 @@ describe('lista, diagnóstico e exclusão', () => {
     stub(jsonResponse({ error: 'X' }, status));
     const error = await readTakenExam(examId, signal()).catch((e: unknown) => e);
     expect(examAccessLost(error)).toBe(true);
+    expect(examErrorRetryable(error)).toBe(false);
+  });
+
+  it('troca de senha pendente não é perda de acesso: a sessão segue válida e não é reconferida', async () => {
+    stub(jsonResponse({ error: 'PASSWORD_CHANGE_REQUIRED' }, 403));
+    const error = await readTakenExam(examId, signal()).catch((e: unknown) => e);
+    expect(examPasswordChangeRequired(error)).toBe(true);
+    expect(examAccessLost(error)).toBe(false);
     expect(examErrorRetryable(error)).toBe(false);
   });
 

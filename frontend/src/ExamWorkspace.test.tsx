@@ -22,6 +22,8 @@ function api({ user = userA, googleEnabled = true }: { user?: string | null; goo
     >,
     listStatus: 200,
     diagnosisStatus: 200,
+    deleteStatus: 204,
+    errorCode: 'X',
   };
   const fetchMock = vi.fn(async (url: string, options?: RequestInit) => {
     if (url.endsWith('/status')) return jsonResponse({ status: 'UP' });
@@ -31,16 +33,19 @@ function api({ user = userA, googleEnabled = true }: { user?: string | null; goo
     if (url.includes('/question-bank/')) return emptyQuestionResponse(url) as unknown as Response;
     if (url.endsWith('/api/v1/me/taken-exams')) {
       if (!state.user) return jsonResponse({ error: 'UNAUTHENTICATED' }, 401);
-      if (state.listStatus !== 200) return jsonResponse({ error: 'X' }, state.listStatus);
+      if (state.listStatus !== 200) return jsonResponse({ error: state.errorCode }, state.listStatus);
       return jsonResponse({ exams: state.exams[state.user] });
     }
     if (url.endsWith(`/api/v1/me/taken-exams/${examId}`)) {
       const own = !!state.user && state.exams[state.user].some((e) => e.id === examId);
-      if (!own || state.diagnosisStatus !== 200) return jsonResponse({ error: 'NOT_FOUND' }, 404);
+      if (!own) return jsonResponse({ error: 'NOT_FOUND' }, 404);
       if (options?.method === 'DELETE') {
+        if (state.deleteStatus !== 204) return jsonResponse({ error: state.errorCode }, state.deleteStatus);
         state.exams[state.user!] = [];
         return jsonResponse(null, 204);
       }
+      if (state.diagnosisStatus === 404) return jsonResponse({ error: 'NOT_FOUND' }, 404);
+      if (state.diagnosisStatus !== 200) return jsonResponse({ error: state.errorCode }, state.diagnosisStatus);
       return jsonResponse(examDiagnosis());
     }
     throw new Error('unexpected request ' + url);
@@ -148,6 +153,80 @@ describe('área Minhas provas', () => {
     render(<App />);
     expect(await screen.findByText(/Sua sessão terminou\. Entre de novo/)).toBeInTheDocument();
     await waitFor(() => expect(calls('/api/v1/me').length).toBeGreaterThanOrEqual(2));
+  });
+
+  const settle = () =>
+    act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+
+  it('troca de senha pendente na lista explica no painel, sem reconferir a sessão nem repetir a consulta', async () => {
+    const { state, calls } = api();
+    state.listStatus = 403;
+    state.errorCode = 'PASSWORD_CHANGE_REQUIRED';
+    window.history.replaceState(null, '', '#/provas');
+    render(<App />);
+    expect(await screen.findByText(/Troque a senha do acesso administrativo/)).toBeInTheDocument();
+    await settle();
+    expect(calls('/taken-exams')).toHaveLength(1);
+    expect(calls('/api/v1/me')).toHaveLength(1);
+    expect(screen.queryByRole('heading', { name: 'Provas importadas' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Importar prova' })).not.toBeInTheDocument();
+    // Depois da troca de senha, uma nova tentativa explícita consulta a lista uma vez.
+    state.listStatus = 200;
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(await screen.findByText('Prova objetiva sintética de exemplo')).toBeInTheDocument();
+    expect(calls('/taken-exams')).toHaveLength(2);
+    expect(calls('/api/v1/me')).toHaveLength(1);
+  });
+
+  it('troca de senha pendente no diagnóstico limpa a prova aberta e explica no painel, sem reconferir', async () => {
+    const { state, calls } = api();
+    state.diagnosisStatus = 403;
+    state.errorCode = 'PASSWORD_CHANGE_REQUIRED';
+    window.history.replaceState(null, '', `#/provas?prova=${examId}`);
+    render(<App />);
+    expect(await screen.findByText(/Troque a senha do acesso administrativo/)).toBeInTheDocument();
+    await settle();
+    expect(window.location.hash).toBe('#/provas');
+    expect(calls(`/taken-exams/${examId}`)).toHaveLength(1);
+    expect(calls('/api/v1/me')).toHaveLength(1);
+    expect(screen.queryByText('Prova objetiva sintética de exemplo')).not.toBeInTheDocument();
+  });
+
+  it('troca de senha pendente na exclusão tira o diagnóstico da tela e explica no painel, sem reconferir', async () => {
+    const { state, calls } = api();
+    state.deleteStatus = 403;
+    state.errorCode = 'PASSWORD_CHANGE_REQUIRED';
+    window.history.replaceState(null, '', `#/provas?prova=${examId}`);
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir prova' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir definitivamente' }));
+    expect(await screen.findByText(/Troque a senha do acesso administrativo/)).toBeInTheDocument();
+    await settle();
+    expect(window.location.hash).toBe('#/provas');
+    expect(calls(`/taken-exams/${examId}`)).toHaveLength(2);
+    expect(calls('/api/v1/me')).toHaveLength(1);
+    expect(screen.queryByText('Prova objetiva sintética de exemplo')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['403 FORBIDDEN', 403, 'FORBIDDEN', /A proteção da sessão recusou/],
+    ['401', 401, 'UNAUTHENTICATED', /Sua sessão terminou/],
+  ])('%s na exclusão reconfere a sessão uma vez e não entra em laço', async (_n, status, code, message) => {
+    const { state, calls } = api();
+    state.deleteStatus = status;
+    state.errorCode = code;
+    window.history.replaceState(null, '', `#/provas?prova=${examId}`);
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir prova' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir definitivamente' }));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    await screen.findByText('Prova objetiva sintética de exemplo');
+    await settle();
+    expect(window.location.hash).toBe('#/provas');
+    expect(calls('/api/v1/me')).toHaveLength(2);
+    expect(calls('/taken-exams')).toHaveLength(2);
   });
 
   it('404 da prova do endereço limpa a tela uma vez, sem repetir a consulta', async () => {

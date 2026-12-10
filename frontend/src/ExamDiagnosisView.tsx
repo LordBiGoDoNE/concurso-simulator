@@ -4,6 +4,7 @@ import {
   examErrorMessage,
   readTakenExam,
   type AnswerKeySource,
+  type ExamAction,
   type ExamDiagnosisSubject,
   type TakenExamCounts,
   type TakenExamDiagnosis,
@@ -12,7 +13,7 @@ import type { TopicShortcuts } from './AttemptResult';
 import { lessons } from './study-catalog';
 import './styles/exams.css';
 
-export type ExamAction = 'import' | 'list' | 'read' | 'delete';
+export type { ExamAction };
 /** Devolve `true` quando a falha tirou o acesso (401/403/404) e a área já foi limpa. */
 export type ExamAccessLost = (error: unknown, action: ExamAction) => boolean;
 

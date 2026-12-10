@@ -45,8 +45,10 @@ O plano SHALL distribuir os dias até a véspera da prova.
   reforço, correção do simulado e revisão leve.
 - **Véspera:** o último dia antes da prova SHALL ser revisão leve, de até 60 minutos,
   sem questão nova.
-- **Simulado de reforço:** com dois dias ou mais, a penúltima data SHALL ter um
-  simulado de reforço com os assuntos canônicos prioritários.
+- **Simulado de reforço:** com dois dias ou mais, o plano SHALL ter um simulado de
+  reforço com os assuntos canônicos prioritários: na penúltima data, com até 13 dias de
+  estudo; com 14 dias ou mais, na antepenúltima data, seguido da correção do simulado
+  na penúltima.
 
 #### Scenario: Uma semana com seis horas por dia
 - **WHEN** faltam 7 dias e a pessoa informa 6 horas por dia

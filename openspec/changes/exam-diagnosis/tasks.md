@@ -181,7 +181,9 @@ Issue: [#308](https://github.com/LordBiGoDoNE/concurso-simulator/issues/308).
 - [ ] 11.2 Teste de ponta a ponta na aplicação empacotada local:
   - converter a prova de Limeira em `provas-privadas/`, fora do Git;
   - importar;
-  - conferir 24 acertos, 2 duplas marcações e os 12 assuntos prioritários;
+  - conferir 24 acertos, 13 erradas, 3 anuladas por dupla marcação (2 com a letra
+    certa entre as marcadas) e os 12 assuntos do diagnóstico original entre os 14
+    prioritários (os 2 a mais vêm das duplas marcações);
   - refazer;
   - conferir o plano.
 - [ ] 11.3 Revisão final, `review.md`, roteiro de teste do usuário (se houver) e o

@@ -19,7 +19,7 @@ describe('leitura local do pacote', () => {
         answerKeySource: 'UNOFFICIAL',
         answerKeyNote: 'Exemplo sintético.',
         questions: 5,
-        images: 0,
+        photos: 0,
       },
     });
   });

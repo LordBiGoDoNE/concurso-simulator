@@ -74,7 +74,7 @@ describe('importação de prova', () => {
       ['Ano', '2026'],
       ['Cargo', 'Auxiliar Administrativo'],
       ['Questões', '5'],
-      ['Imagens', '0'],
+      ['Fotos das páginas', 'nenhuma (as questões ficam sem fonte)'],
     ])
       expect(screen.getByText(term, { selector: 'dt' }).nextElementSibling).toHaveTextContent(value);
     expect(screen.getByText('Gabarito não oficial: confira com o gabarito da banca')).toBeInTheDocument();

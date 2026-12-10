@@ -136,8 +136,8 @@ export function packageText(overrides: Record<string, unknown> = {}) {
     questions: [1, 2, 3, 4, 5].map((number) => ({
       number,
       subjectKey: 'crase',
-      statement: { text: `Enunciado sintético ${number}.`, images: [] },
-      alternatives: ['A', 'B'].map((letter) => ({ letter, text: `Alternativa ${letter}.`, images: [] })),
+      statement: `Enunciado sintético ${number}.`,
+      alternatives: ['A', 'B'].map((letter) => ({ letter, text: `Alternativa ${letter}.` })),
       answer: { letter: 'A' },
       marked: ['A'],
     })),
@@ -152,15 +152,22 @@ export const jsonResponse = (body: unknown, status = 200, headers: Record<string
   });
 
 // --- Questões de provas, imagens, novas tentativas e consolidado (grupo 9) ---------------------------------------
-export const imageSha = '8eae38ecc70b636df05d49c8219141183ae722b15b4972af88177fda152c2f24';
+/** Foto sintética da página 3 do exemplo da skill (questões 2 e 3). */
+export const imageSha = 'f0e33ab2ba55d38e134dbdafeeb7747d8b63ac3ec034ac4b20ce52be7fe27f48';
+/** Foto sintética da página 2 do exemplo da skill (questão 1). */
+export const page2Sha = 'b06f221e25c370ea819f9d10f9b29a9c4e0638b41cff2428c68e9600ec955af2';
 export const imageBase64 =
-  'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAASElEQVR42pXLyQ0AIAgEQMqhWHrGh8YDOZZkvkMs2kIq3A6tswJ+TgDPE5BjQ3mckB8/JCcM0cmCe4rwnzqYA4X7oGGfRphnADSmsxAA8LOyAAAAAElFTkSuQmCC';
-export const imageDescription =
-  'Gráfico de barras sintético com cinco dias úteis; as barras sobem de segunda a quarta e descem na quinta e na sexta.';
+  'iVBORw0KGgoAAAANSUhEUgAAALQAAADwCAAAAACMbxGUAAABc0lEQVR42u3cQQ6CMBAF0B7bk3hdjEZZqBCJoZ3pvFkQNCzeov3TloR2SVgtKXpJVtDQ0NHQ7VXrz6//LxvPQ0+P3rluFXQd9DpG3+6/4sJNROjzx/T++A46EaGHoqN3RGjraWhoaGhoaOgd9HVcQUOfgpYe0NCVmgs0dCe09ICGnqe5QEOHQUsPaOgpdy7Q0GPR0gMaesLmAg09Gi09oKFrv9A/EDzQ0NIDGrpqc4GGDoGWHtDQtXYu0NBd0NIDGtrOBRraRISG1lxGLV+hoX9HSw9o6ImbCzT0KLT0gIauvHOBhj4JLT2goSs0F2jozmjpAT0fuo36qPQ/6dHu7oc9boZAQx+ciM/ZmCs9EqLX4QEN/bk0vV+6H4CkPMuDToG2noaGnuRYDBo6Elp6QENDQ0NDe2N76voFGlp6QEPXbC7Q0EHQ0gMaeprmAg0dBy09oKELHItBQ/dGSw9oaGhoaGhoaGhoaGhoaOhNdL5Kib4BJcBlBYNCoUMAAAAASUVORK5CYII=';
+export const page2Base64 =
+  'iVBORw0KGgoAAAANSUhEUgAAALQAAADwCAAAAACMbxGUAAABdklEQVR42u3dQQ6CMBAFUI7tSbguKtEuDBCj0M60rwuixsVblD+dRup0SzimpOgl2YCGho6Gnt6jvN38fNn5PnT36IPr3oAeB13m6MfrTVy4GxH6+jl9PL/bzmbomOjoFRHaehoaGhoaGhr6AD1HGNDQJ6KlBzR018UFGroNWnpAQ4/RuUBDV0VLD2jokbbFoKEroaUHNHSfxQUauilaekBD9965QEM3QEsPaOgeiws0dGO09ICGzl9coKHDoaUHNPTwz7lAQ5+Plh7Q0NDQ0NCWppc2wNDQ0gMaWnE5PWSgob9HSw9o6H6LCzR0M7T0gIYepXOBXtHlTOkpE/p5FvZ6HnYa9ENb0InSA7oa+kWGvrq4VEiPv8MFuhl6fl6a7o9ZmkJDQ0NDQ9v3iNXhQkNLD2hoxcVRztAOzYaGVlzi/1gdGlp6QEOPU1ygoQOipQc09AidCzR0ZbT0gIb2L9jQ0G5EaGhoaGhoaGhoaOhf0PlGSvQd+pc5i/sNJDUAAAAASUVORK5CYII=';
+export const imageDescription = 'Foto da página 3 da prova';
+export const photo = (page: number) => ({
+  page,
+  sha256: page === 2 ? page2Sha : imageSha,
+  description: `Foto da página ${page} da prova`,
+});
 export const questionId = (n: number) => `71000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-const alternatives = (texts: string[]) =>
-  texts.map((text, i) => ({ letter: String.fromCharCode(65 + i), text, images: [] as unknown[] }));
-const block = (text: string, images: unknown[] = []) => ({ text, images });
+const alternatives = (texts: string[]) => texts.map((text, i) => ({ letter: String.fromCharCode(65 + i), text }));
 const disciplines = {
   portugues: { key: 'portugues', name: 'Língua Portuguesa', canonicalDisciplineId: 'portugues' },
   matematica: { key: 'matematica', name: 'Matemática', canonicalDisciplineId: 'matematica-raciocinio' },
@@ -179,7 +186,9 @@ const base = (number: number) => ({
   answerKeySource: 'UNOFFICIAL',
   number,
   theme: null as string | null,
-  page: (number + 1) as number | null,
+  page: [2, 3, 3, 4, 4][number - 1] as number | null,
+  sourcePages: [[2], [3], [3, 4], [4], [4]][number - 1],
+  photos: [[photo(2)], [photo(3)], [photo(3)], [], []][number - 1] as unknown[],
   retryCount: 0,
   resolution: null as unknown,
   markedIncludesKey: null as boolean | null,
@@ -191,7 +200,7 @@ export const examQuestions = (): Record<number, Record<string, unknown>> => ({
     theme: 'Crase antes de palavra feminina',
     discipline: disciplines.portugues,
     subject: subjects.crase,
-    statement: block('Assinale a frase em que o acento indicativo de crase está empregado corretamente.'),
+    statement: 'Assinale a frase em que o acento indicativo de crase está empregado corretamente.',
     alternatives: alternatives([
       'Entreguei o ofício à diretora da escola.',
       'Começou à chover durante a reunião.',
@@ -207,7 +216,7 @@ export const examQuestions = (): Record<number, Record<string, unknown>> => ({
     ...base(2),
     discipline: disciplines.matematica,
     subject: subjects.porcentagem,
-    statement: block('Um material de escritório custava R$ 80,00 e teve aumento de 15%. Qual é o novo preço?'),
+    statement: 'Um material de escritório custava R$ 80,00 e teve aumento de 15%. Qual é o novo preço?',
     alternatives: alternatives(['R$ 90,00', 'R$ 92,00', 'R$ 95,00', 'R$ 96,00']),
     marked: ['B'],
     outcome: 'CORRECT',
@@ -218,10 +227,8 @@ export const examQuestions = (): Record<number, Record<string, unknown>> => ({
     ...base(3),
     discipline: disciplines.matematica,
     subject: subjects.graficos,
-    statement: block(
-      'O gráfico mostra o número de atendimentos por dia em uma semana. Em quantos dias houve mais atendimentos que no dia anterior?',
-      [{ sha256: imageSha, description: imageDescription }],
-    ),
+    statement:
+      'O gráfico mostra o número de atendimentos por dia em uma semana. Em quantos dias houve mais atendimentos que no dia anterior?\n[Figura: gráfico de barras com cinco dias úteis.]',
     alternatives: alternatives(['1', '2', '3', '4']),
     marked: ['A', 'B'],
     outcome: 'ANNULLED_MULTIPLE_MARK',
@@ -233,7 +240,7 @@ export const examQuestions = (): Record<number, Record<string, unknown>> => ({
     ...base(4),
     discipline: disciplines.legislacao,
     subject: subjects.leiOrganica,
-    statement: block('Segundo a Lei Orgânica fictícia deste exemplo, quem promulga as emendas à Lei Orgânica?'),
+    statement: 'Segundo a Lei Orgânica fictícia deste exemplo, quem promulga as emendas à Lei Orgânica?',
     alternatives: alternatives([
       'O Prefeito.',
       'A Mesa da Câmara Municipal.',
@@ -249,7 +256,7 @@ export const examQuestions = (): Record<number, Record<string, unknown>> => ({
     ...base(5),
     discipline: disciplines.matematica,
     subject: subjects.porcentagem,
-    statement: block('Questão que a banca anulou neste exemplo sintético.'),
+    statement: 'Questão que a banca anulou neste exemplo sintético.',
     alternatives: alternatives(['10%', '20%', '30%', '40%']),
     marked: ['C'],
     outcome: 'VOIDED_BY_BOARD',
@@ -271,7 +278,7 @@ export function resolvedQuestion(number: number, overrides: Record<string, unkno
     notebook: 'RESOLVED',
     retryCount: 1,
     answer: { letter: correctLetters[number], voided: false },
-    resolution: resolutionText[number] ? block(resolutionText[number]) : null,
+    resolution: resolutionText[number] ?? null,
     ...overrides,
   });
 }
@@ -281,6 +288,17 @@ export function questionPage(items: unknown[], page = 0, size = 20, total = item
 export function imageContent(overrides: Record<string, unknown> = {}) {
   return { sha256: imageSha, mediaType: 'image/png', description: imageDescription, base64: imageBase64, ...overrides };
 }
+/** Resposta da rota de foto conforme o SHA-256 pedido na URL (páginas 2 e 3 do exemplo). */
+export function imageContentFor(url: URL) {
+  const sha256 = url.pathname.split('/').pop() ?? '';
+  return imageContent(
+    sha256 === page2Sha
+      ? { sha256, description: 'Foto da página 2 da prova', base64: page2Base64 }
+      : sha256 === imageSha
+        ? {}
+        : { sha256 },
+  );
+}
 export function retryOutcome(number: number, chosenLetter: string, operationId: string, replayed = false) {
   const correct = chosenLetter === correctLetters[number];
   return {
@@ -289,7 +307,7 @@ export function retryOutcome(number: number, chosenLetter: string, operationId: 
     chosenLetter,
     correct,
     correctLetter: correctLetters[number],
-    resolution: resolutionText[number] ? block(resolutionText[number]) : null,
+    resolution: resolutionText[number] ?? null,
     notebook: correct ? 'RESOLVED' : 'PENDING',
     answeredAt: '2026-12-09T13:00:00Z',
     replayed,

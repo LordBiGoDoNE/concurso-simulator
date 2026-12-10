@@ -37,7 +37,15 @@
 .exam-hidden-key { padding: 12px 16px; border: 1px dashed var(--control-border); border-radius: 12px; color: var(--muted); }
 .exam-answer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 
-/* Imagens privadas da questão (Blob URL). */
+/* Fotos privadas das páginas da prova (Blob URL): fonte da verdade da transcrição. */
+.exam-source { margin: 12px 0; }
+.exam-source-missing { padding: 12px 16px; border: 1px dashed var(--control-border); border-radius: 12px; color: var(--muted); }
+.exam-page-photo { margin: 12px 0; }
+.exam-page-photo figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.exam-page-photo-frame { max-width: 100%; overflow: auto; }
+.exam-page-photo .exam-image { max-width: min(100%, 32rem); }
+.exam-page-photo-expanded .exam-page-photo-frame { max-height: 80vh; }
+.exam-page-photo-expanded .exam-image { max-width: none; min-width: 100%; }
 .exam-image { display: block; max-width: 100%; height: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--lesson-figure-plate); }
 .exam-image-placeholder { margin: 12px 0; padding: 12px 16px; border: 1px dashed var(--control-border); border-radius: 8px; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
 .exam-image-placeholder p { margin: 0 0 8px; }

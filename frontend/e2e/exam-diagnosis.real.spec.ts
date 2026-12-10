@@ -1,8 +1,9 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 
 // exam-diagnosis 10.3: Minhas provas com backend real e PostgreSQL efêmero (ExamDiagnosisBrowserFixture), só com o
-// pacote sintético de exemplo da skill. Fluxo: importar → diagnóstico → refazer → resolver → plano → prática e
-// simulado de reforço; segunda conta não vê a prova; 360 px e 1440 px.
+// pacote sintético de exemplo da skill (com fotos sintéticas das páginas 2 e 3). Fluxo: importar → diagnóstico →
+// refazer (foto só depois da resposta) → resolver → plano → prática e simulado de reforço → Questões de provas com
+// fotos e aviso de sem fonte; segunda conta não vê a prova nem as fotos; 360 px e 1440 px.
 const api = 'http://127.0.0.1:19184',
   control = 'http://127.0.0.1:19185';
 const examPackage = '../skills/taken-exam-extraction/examples/taken-exam-package.json';
@@ -41,6 +42,9 @@ for (const width of [360, 1440])
     await expect(page.getByText(/Nenhuma prova importada ainda/)).toBeVisible();
     await page.getByLabel('Pacote da prova (.json, até 12 MiB)').setInputFiles(examPackage);
     await expect(page.getByRole('heading', { name: 'Confira antes de importar' })).toBeFocused();
+    await expect(
+      page.getByText('Fotos das páginas', { exact: true }).locator('xpath=following-sibling::dd[1]'),
+    ).toHaveText('2');
     const imported = page.waitForResponse(
       (r) => r.url() === `${api}/api/v1/me/taken-exams` && r.request().method() === 'POST',
     );
@@ -66,11 +70,17 @@ for (const width of [360, 1440])
     await page.getByRole('button', { name: 'Refazer as erradas desta prova' }).click();
     await expect(page).toHaveURL(new RegExp(`#/provas\\?secao=refazer&prova=${examId}$`));
     await expect(page.getByRole('heading', { name: `Questão 1 · ${title}` })).toBeVisible();
-    await expect(page.getByText('O gabarito e a resolução aparecem depois que você responder.')).toBeVisible();
+    await expect(page.getByText(/O gabarito, a resolução e a foto da página da prova/)).toBeVisible();
+    // Antes da resposta, só o texto: a foto da página (com a marcação original) não aparece nem é pedida.
+    await expect(page.getByRole('img')).toHaveCount(0);
     await page.getByRole('radio', { name: /^A\. / }).check();
     await page.getByRole('button', { name: 'Responder' }).click();
     await expect(page.getByRole('heading', { name: 'Você acertou!' })).toBeFocused();
     await expect(page.getByText('A questão saiu das pendentes do caderno de erros.')).toBeVisible();
+    // Depois da resposta: a foto sintética da página 2, servida pelo backend real.
+    const photo = page.getByRole('img', { name: 'Foto da página 2 da prova' });
+    await expect(photo).toBeVisible();
+    expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(180);
     expect(await fits(page)).toBe(true);
 
     // Consolidado na aba Provas, com o caderno atualizado e na ordem de prioridade do diagnóstico (empate: chave).
@@ -145,7 +155,23 @@ for (const width of [360, 1440])
       ],
     });
 
-    // Segunda conta: não vê a prova, as questões nem o plano.
+    // Questões de provas: a pendente Q3 mostra a foto da página 3 e avisa a página 4 sem foto; Q4 fica sem fonte.
+    await page.goto(`/#/provas?secao=questoes&prova=${examId}`);
+    await expect(page.getByRole('img', { name: 'Foto da página 3 da prova' })).toHaveCount(2);
+    await expect(page.getByText('Sem foto da página 4.')).toBeVisible();
+    await expect(page.getByText('Sem foto da página de origem: confira a transcrição com a prova.')).toHaveCount(2);
+    expect(await fits(page)).toBe(true);
+    await page.screenshot({ path: info.outputPath(`questions-${width}.png`), fullPage: true });
+    const questions = (await (
+      await context.request.get(`${api}/api/v1/me/exam-questions?examId=${examId}`)
+    ).json()) as {
+      items: { id: string; number: number; photos: { page: number; sha256: string }[] }[];
+    };
+    const q3 = questions.items.find((q) => q.number === 3)!;
+    const photoUrl = `${api}/api/v1/me/exam-questions/${q3.id}/images/${q3.photos[0].sha256}`;
+    expect((await context.request.get(photoUrl)).status()).toBe(200);
+
+    // Segunda conta: não vê a prova, as questões, as fotos nem o plano.
     const other = await browser.newContext({ viewport: { width, height: 900 } });
     await account(other, fixture.otherCookie);
     const otherPage = await other.newPage();
@@ -155,6 +181,7 @@ for (const width of [360, 1440])
     await expect(otherPage.getByText(title)).toHaveCount(0);
     expect((await other.request.get(`${api}/api/v1/me/taken-exams/${examId}`)).status()).toBe(404);
     expect(await (await other.request.get(`${api}/api/v1/me/exam-questions`)).json()).toMatchObject({ total: 0 });
+    expect((await other.request.get(photoUrl)).status()).toBe(404);
     const plan = await other.request.get(
       `${api}/api/v1/me/exam-study-plan?examDate=${saoPauloDate(3)}&minutesPerDay=60`,
     );

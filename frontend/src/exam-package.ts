@@ -16,7 +16,8 @@ export interface PackagePreview {
   answerKeySource: AnswerKeySource;
   answerKeyNote: string | null;
   questions: number;
-  images: number;
+  /** Fotos das páginas da prova enviadas no pacote. */
+  photos: number;
 }
 export type PackageReading = { ok: true; text: string; preview: PackagePreview } | { ok: false; message: string };
 
@@ -27,7 +28,7 @@ export const formatMiB = (bytes: number) =>
 export function packageSizeProblem(size: number): string | null {
   if (size === 0) return 'O arquivo está vazio. Escolha o pacote .json gerado pela skill.';
   if (size > maxPackageBytes)
-    return `O arquivo tem ${formatMiB(size)} MiB e o limite é 12 MiB. Reduza as imagens com a skill e gere o pacote de novo. Nada foi enviado.`;
+    return `O arquivo tem ${formatMiB(size)} MiB e o limite é 12 MiB. Reduza as fotos das páginas com a skill e gere o pacote de novo. Nada foi enviado.`;
   return null;
 }
 
@@ -80,7 +81,7 @@ export function readPackage(bytes: ArrayBuffer): PackageReading {
       answerKeySource: exam.answerKeySource as AnswerKeySource,
       answerKeyNote: typeof exam.answerKeyNote === 'string' ? exam.answerKeyNote : null,
       questions: value.questions.length,
-      images: value.images.length,
+      photos: value.images.length,
     },
   };
 }

@@ -77,17 +77,19 @@ export const questionOutcomes: readonly QuestionOutcome[] = [
   'VOIDED_BY_BOARD',
 ];
 export const notebookStatuses: readonly NotebookStatus[] = ['PENDING', 'RESOLVED', 'NOT_IN_NOTEBOOK'];
-export interface ExamImageRef {
+/**
+ * Foto original de uma página de origem da questão: a fonte da verdade da transcrição (D3). Os bytes vêm de
+ * `/images/{sha256}`.
+ */
+export interface ExamSourcePhoto {
+  page: number;
   sha256: string;
-  /** Texto alternativo da imagem. */
+  /** Texto alternativo: "Foto da página N da prova". */
   description: string;
 }
-export interface ExamTextBlock {
-  text: string;
-  images: ExamImageRef[];
-}
-export interface ExamAlternative extends ExamTextBlock {
+export interface ExamAlternative {
   letter: string;
+  text: string;
 }
 /** Gabarito: letra, ou `voided` com letra nula na questão anulada pela banca. */
 export interface ExamAnswer {
@@ -102,9 +104,16 @@ export interface ExamQuestionView {
   number: number;
   theme: string | null;
   page: number | null;
+  /** Páginas de origem (`sourcePages` do pacote ou `[page]`); vazia quando a página não é conhecida. */
+  sourcePages: number[];
+  /**
+   * Fotos das páginas de origem que vieram no pacote, em ordem de página. Vêm também enquanto pendente: são a prova
+   * com as marcações da pessoa, não o gabarito. Vazia: questão sem fonte para conferir.
+   */
+  photos: ExamSourcePhoto[];
   discipline: { key: string; name: string; canonicalDisciplineId: string | null };
   subject: { key: string; name: string; canonicalTopicId: string | null };
-  statement: ExamTextBlock;
+  statement: string;
   alternatives: ExamAlternative[];
   marked: string[];
   outcome: QuestionOutcome;
@@ -117,7 +126,7 @@ export interface ExamQuestionView {
   /** Nulo enquanto a questão está pendente no caderno: o gabarito nunca chega antes da resposta. */
   answer: ExamAnswer | null;
   /** Nula enquanto pendente e quando a prova não trouxe resolução. */
-  resolution: ExamTextBlock | null;
+  resolution: string | null;
   retryCount: number;
 }
 export interface ExamQuestionPage {
@@ -148,7 +157,7 @@ export interface ExamRetryOutcome {
   chosenLetter: string;
   correct: boolean;
   correctLetter: string;
-  resolution: ExamTextBlock | null;
+  resolution: string | null;
   notebook: NotebookStatus;
   answeredAt: string;
   replayed: boolean;
@@ -492,20 +501,30 @@ const sameId = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 function letter(v: unknown): asserts v is string {
   ensure(typeof v === 'string' && letterPattern.test(v));
 }
-function imageRef(v: unknown): ExamImageRef {
-  const r = row(v, ['sha256', 'description']);
-  ensure(typeof r.sha256 === 'string' && sha256Pattern.test(r.sha256));
-  text(r.description);
-  return r as unknown as ExamImageRef;
+function page(v: unknown): asserts v is number {
+  count(v, 9999);
+  ensure(Number(v) >= 1);
 }
-/** Texto não vazio ou ao menos uma imagem (D3), até 8 imagens distintas. */
-function textBlock(v: unknown, extra: string[] = []): ExamTextBlock {
-  const r = row(v, [...extra, 'text', 'images']);
-  ensure(typeof r.text === 'string' && Array.isArray(r.images) && r.images.length <= 8);
-  const images = r.images.map(imageRef);
-  ensure(new Set(images.map((i) => i.sha256)).size === images.length);
-  ensure(r.text.trim().length > 0 || images.length > 0);
-  return r as unknown as ExamTextBlock;
+/**
+ * Páginas de origem crescentes e sem repetição, começando em `page`; fotos só dessas páginas, uma por página, em ordem
+ * e com SHA-256 distinto (D3).
+ */
+function sourcePhotos(q: Row): void {
+  ensure(Array.isArray(q.sourcePages) && q.sourcePages.length <= 10);
+  const pages = q.sourcePages as unknown[];
+  pages.forEach(page);
+  ensure(pages.every((p, i) => i === 0 || Number(p) > Number(pages[i - 1])));
+  ensure(q.page === null ? pages.length === 0 : pages[0] === q.page);
+  ensure(Array.isArray(q.photos));
+  const photos = (q.photos as unknown[]).map((v) => {
+    const photo = row(v, ['page', 'sha256', 'description']);
+    page(photo.page);
+    ensure(typeof photo.sha256 === 'string' && sha256Pattern.test(photo.sha256));
+    text(photo.description);
+    return photo as unknown as ExamSourcePhoto;
+  });
+  ensure(photos.every((p, i) => pages.includes(p.page) && (i === 0 || p.page > photos[i - 1].page)));
+  ensure(new Set(photos.map((p) => p.sha256)).size === photos.length);
 }
 const notebookFor = (outcome: QuestionOutcome): NotebookStatus[] =>
   outcome === 'CORRECT' || outcome === 'VOIDED_BY_BOARD' ? ['NOT_IN_NOTEBOOK'] : ['PENDING', 'RESOLVED'];
@@ -520,6 +539,8 @@ function questionView(v: unknown): ExamQuestionView {
     'number',
     'theme',
     'page',
+    'sourcePages',
+    'photos',
     'discipline',
     'subject',
     'statement',
@@ -538,10 +559,8 @@ function questionView(v: unknown): ExamQuestionView {
   count(q.number, 999);
   ensure(Number(q.number) >= 1);
   if (q.theme !== null) text(q.theme);
-  if (q.page !== null) {
-    count(q.page, 9999);
-    ensure(Number(q.page) >= 1);
-  }
+  if (q.page !== null) page(q.page);
+  sourcePhotos(q);
   const discipline = row(q.discipline, ['key', 'name', 'canonicalDisciplineId']);
   key(discipline.key);
   text(discipline.name);
@@ -552,11 +571,12 @@ function questionView(v: unknown): ExamQuestionView {
   key(subject.key);
   text(subject.name);
   ensure(subject.canonicalTopicId === null || topicIds.includes(subject.canonicalTopicId as string));
-  textBlock(q.statement);
+  text(q.statement);
   ensure(Array.isArray(q.alternatives) && q.alternatives.length >= 2 && q.alternatives.length <= 10);
   const letters = q.alternatives.map((a) => {
-    const alternative = textBlock(a, ['letter']) as ExamAlternative;
+    const alternative = row(a, ['letter', 'text']);
     letter(alternative.letter);
+    text(alternative.text);
     return alternative.letter;
   });
   ensure(new Set(letters).size === letters.length);
@@ -584,7 +604,7 @@ function questionView(v: unknown): ExamQuestionView {
     if (outcome === 'CORRECT') ensure(marked[0] === answer.letter);
     if (outcome === 'WRONG') ensure(marked[0] !== answer.letter);
     if (outcome === 'ANNULLED_MULTIPLE_MARK') ensure(q.markedIncludesKey === marked.includes(answer.letter));
-    if (q.resolution !== null) textBlock(q.resolution);
+    if (q.resolution !== null) text(q.resolution);
   }
   return q as unknown as ExamQuestionView;
 }
@@ -610,7 +630,7 @@ function questionPage(v: unknown, filters: ExamQuestionFilters, page: number, si
   return r as unknown as ExamQuestionPage;
 }
 
-/** Imagem de até 1 MiB em Base64 (D3): no máximo 1.398.104 caracteres. */
+/** Foto de página de até 1 MiB em Base64 (D3): no máximo 1.398.104 caracteres. */
 const maxImageBase64 = 4 * Math.ceil((1024 * 1024) / 3);
 function imageContent(v: unknown, sha256: string): ExamImageContent {
   const r = row(v, ['sha256', 'mediaType', 'description', 'base64']);
@@ -650,7 +670,7 @@ function retryOutcome(
   ensure(r.chosenLetter === chosenLetter);
   letter(r.correctLetter);
   ensure(r.correct === (r.chosenLetter === r.correctLetter));
-  if (r.resolution !== null) textBlock(r.resolution);
+  if (r.resolution !== null) text(r.resolution);
   ensure(notebookStatuses.includes(r.notebook as NotebookStatus));
   // Um acerto tira a questão das pendentes (ou ela já estava fora do caderno).
   if (r.correct) ensure(r.notebook !== 'PENDING');

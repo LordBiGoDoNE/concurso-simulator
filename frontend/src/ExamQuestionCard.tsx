@@ -1,6 +1,6 @@
 import type { ExamQuestionView, NotebookStatus, QuestionOutcome } from './exam-diagnosis-api';
 import { AnswerKeyBadge, type ExamAccessLost } from './ExamDiagnosisView';
-import { ExamText } from './ExamImage';
+import { ExamSourcePhotos, ExamText } from './ExamImage';
 import './styles/exam-questions.css';
 
 export const outcomeLabels: Record<QuestionOutcome, string> = {
@@ -60,7 +60,8 @@ export function questionContext(question: ExamQuestionView) {
 }
 
 /**
- * Questão de prova importada: enunciado, alternativas, marcação original e resultado. Gabarito e resolução só
+ * Questão de prova importada: enunciado, alternativas, marcação original, resultado e a foto da página de origem
+ * (fonte da verdade, também na pendente: é a prova com as marcações, não o gabarito). Gabarito e resolução só
  * aparecem quando o contrato os traz (questão resolvida ou fora do caderno); a pendente nunca os infere (D5).
  */
 export default function ExamQuestionCard({
@@ -88,7 +89,7 @@ export default function ExamQuestionCard({
         {question.retryCount > 0 &&
           ` · ${plural(question.retryCount, 'nova tentativa', 'novas tentativas')} em Refazer erradas`}
       </p>
-      <ExamText questionId={question.id} block={question.statement} onAccessLost={onAccessLost} />
+      <ExamText text={question.statement} />
       <ol className="exam-alternatives" aria-label={`Alternativas da questão ${question.number}`}>
         {question.alternatives.map((alternative) => {
           const isMarked = marked.includes(alternative.letter);
@@ -105,7 +106,7 @@ export default function ExamQuestionCard({
               </span>
               <div>
                 <span className="sr-only">{alternative.letter}. </span>
-                <ExamText questionId={question.id} block={alternative} onAccessLost={onAccessLost} />
+                <ExamText text={alternative.text} />
                 {(isMarked || isKey) && (
                   <p className="exam-alternative-tags">
                     {isMarked && <span className="exam-tag">Sua marcação</span>}
@@ -121,6 +122,7 @@ export default function ExamQuestionCard({
         {originalMark(question)}
         {markedKeyNote(question) && ` ${markedKeyNote(question)}`}
       </p>
+      <ExamSourcePhotos question={question} onAccessLost={onAccessLost} />
       {answer === null ? (
         <p className="exam-hidden-key">
           Gabarito e resolução ficam ocultos enquanto a questão está pendente: eles aparecem depois que você responder
@@ -136,7 +138,7 @@ export default function ExamQuestionCard({
           </p>
           <h5>Resolução</h5>
           {question.resolution ? (
-            <ExamText questionId={question.id} block={question.resolution} onAccessLost={onAccessLost} />
+            <ExamText text={question.resolution} />
           ) : (
             <p className="exam-meta">A prova importada não trouxe resolução para esta questão.</p>
           )}

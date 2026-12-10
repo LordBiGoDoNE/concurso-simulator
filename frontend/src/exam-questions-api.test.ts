@@ -290,9 +290,9 @@ describe('diagnóstico consolidado', () => {
       pending: 2,
       resolved: 1,
       subjects: [
-        { key: 'lei-organica', pending: 1, resolved: 0 },
-        { key: 'graficos', pending: 1, resolved: 0 },
         { key: 'crase', pending: 0, resolved: 1 },
+        { key: 'graficos', pending: 1, resolved: 0 },
+        { key: 'lei-organica', pending: 1, resolved: 0 },
       ],
     };
     expect(validateDiagnosisOverview(overview)).toEqual(overview);

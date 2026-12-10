@@ -1,12 +1,27 @@
 import { test, expect, type Page } from '@playwright/test';
-import { examDiagnosis, examId, examSummary, packageText } from '../test/exam-fixtures';
+import {
+  examDiagnosis,
+  examId,
+  examOverview,
+  examQuestions,
+  examSummary,
+  imageContent,
+  imageDescription,
+  packageText,
+  questionId,
+  questionPage,
+  retryOutcome,
+} from '../test/exam-fixtures';
 
-// exam-diagnosis 8.x: Minhas provas com API simulada (conta conectada, uma prova sintética), em celular de
-// 360 px e desktop, nos dois temas. O fluxo real com backend fica no Playwright do grupo 10.
+// exam-diagnosis 8.x e 9.x: Minhas provas com API simulada (conta conectada, uma prova sintética), em celular de
+// 360 px e desktop, nos dois temas: provas, Questões de provas e Refazer erradas. O fluxo real com backend fica no
+// Playwright do grupo 10.
 async function api(page: Page) {
   const posts: string[] = [];
+  const retries: { operationId: string; chosenLetter: string }[] = [];
   await page.route('**/api/v1/**', (route) => {
-    const path = new URL(route.request().url()).pathname;
+    const url = new URL(route.request().url());
+    const path = url.pathname;
     const method = route.request().method();
     if (path.endsWith('/status')) return route.fulfill({ json: { status: 'UP' } });
     if (path.endsWith('/auth/config')) return route.fulfill({ json: { googleEnabled: false } });
@@ -18,9 +33,23 @@ async function api(page: Page) {
     }
     if (path.endsWith('/me/taken-exams')) return route.fulfill({ json: { exams: [examSummary()] } });
     if (path.endsWith(`/me/taken-exams/${examId}`)) return route.fulfill({ json: examDiagnosis() });
+    if (path.endsWith('/me/exam-diagnosis')) return route.fulfill({ json: examOverview() });
+    if (path.includes('/images/')) return route.fulfill({ json: imageContent() });
+    if (path.endsWith('/retries') && method === 'POST') {
+      const body = route.request().postDataJSON() as { operationId: string; chosenLetter: string };
+      retries.push(body);
+      const number = [1, 3, 4].find((n) => path.includes(questionId(n)))!;
+      return route.fulfill({ status: 201, json: retryOutcome(number, body.chosenLetter, body.operationId) });
+    }
+    if (path.endsWith('/me/exam-questions')) {
+      const notebook = url.searchParams.get('notebook');
+      const size = Number(url.searchParams.get('size') ?? 20);
+      const items = Object.values(examQuestions()).filter((q) => !notebook || q.notebook === notebook);
+      return route.fulfill({ json: questionPage(items, 0, size) });
+    }
     return route.fulfill({ status: 503, json: { error: 'UNAVAILABLE' } });
   });
-  return posts;
+  return { posts, retries };
 }
 
 const contrast = (page: Page, selector: string) =>
@@ -60,7 +89,7 @@ const fits = (page: Page) => page.evaluate(() => document.documentElement.scroll
 for (const colorScheme of ['light', 'dark'] as const)
   for (const width of [360, 1440])
     test(`Minhas provas em ${colorScheme}, ${width}px`, async ({ page }, info) => {
-      const posts = await api(page);
+      const { posts } = await api(page);
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/#/provas');
@@ -95,4 +124,51 @@ for (const colorScheme of ['light', 'dark'] as const)
       expect(await fits(page)).toBe(true);
       await page.getByRole('button', { name: 'Manter a prova' }).click();
       await expect(page.getByRole('button', { name: 'Excluir prova' })).toBeFocused();
+    });
+
+for (const colorScheme of ['light', 'dark'] as const)
+  for (const width of [360, 1440])
+    test(`Questões de provas e Refazer erradas em ${colorScheme}, ${width}px`, async ({ page }, info) => {
+      const { retries } = await api(page);
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/#/provas?secao=questoes');
+      await expect(page.getByRole('heading', { name: 'Questões de provas', level: 3 })).toBeFocused();
+      await expect(page.getByRole('heading', { name: '5 questões encontradas · página 1 de 1' })).toBeVisible();
+      await expect(page.getByRole('img', { name: imageDescription })).toBeVisible();
+      await expect(page.getByText('Gabarito: questão anulada pela banca.')).toBeVisible();
+      await expect(page.getByText(/Gabarito e resolução ficam ocultos/)).toHaveCount(3);
+      expect(await contrast(page, '.exam-workspace')).toEqual([]);
+      expect(await fits(page)).toBe(true);
+      await page.screenshot({ path: info.outputPath(`questions-${colorScheme}-${width}.png`), fullPage: true });
+
+      await page.getByLabel('Caderno de erros').selectOption('PENDING');
+      await expect(page.getByRole('heading', { name: '3 questões encontradas · página 1 de 1' })).toBeVisible();
+      await expect(page.getByText(/^Gabarito: /)).toHaveCount(0);
+
+      await page.getByRole('button', { name: 'Refazer erradas' }).click();
+      await expect(page).toHaveURL(/#\/provas\?secao=refazer$/);
+      await expect(page.getByText('Questão 1 de 3 nesta rodada')).toBeVisible();
+      await expect(page.getByText('O gabarito e a resolução aparecem depois que você responder.')).toBeVisible();
+      expect(await contrast(page, '.exam-workspace')).toEqual([]);
+      expect(await fits(page)).toBe(true);
+      // Teclado: Tab até a primeira alternativa, seta para a segunda (B) e de volta à primeira (A).
+      await page.getByRole('radio', { name: /^A\. / }).focus();
+      await page.keyboard.press('ArrowDown');
+      await expect(page.getByRole('radio', { name: /^B\. / })).toBeChecked();
+      await page.keyboard.press('ArrowUp');
+      await expect(page.getByRole('radio', { name: /^A\. / })).toBeChecked();
+      await page.getByRole('button', { name: 'Responder' }).click();
+      await expect(page.getByRole('heading', { name: 'Você acertou!' })).toBeFocused();
+      await expect(page.getByText('Resposta correta', { exact: true })).toBeVisible();
+      expect(retries).toHaveLength(1);
+      expect(retries[0]).toMatchObject({ chosenLetter: 'A' });
+      expect(retries[0].operationId).toMatch(/^[0-9a-f-]{36}$/);
+      expect(await contrast(page, '.exam-workspace')).toEqual([]);
+      expect(await fits(page)).toBe(true);
+      await page.screenshot({ path: info.outputPath(`retry-${colorScheme}-${width}.png`), fullPage: true });
+      await page.getByRole('button', { name: 'Próxima questão' }).click();
+      await expect(
+        page.getByRole('heading', { name: 'Questão 3 · Prova objetiva sintética de exemplo' }),
+      ).toBeFocused();
     });

@@ -215,9 +215,9 @@ describe('Refazer erradas', () => {
         .map((o) => o.textContent),
     ).toEqual([
       'Todos os assuntos',
-      'Lei Orgânica do Município (1 pendente)',
-      'Leitura de gráficos (1 pendente)',
       'Crase (1 pendente)',
+      'Leitura de gráficos (1 pendente)',
+      'Lei Orgânica do Município (1 pendente)',
     ]);
     fireEvent.change(screen.getByLabelText('Assunto da prova'), { target: { value: 'crase' } });
     expect(

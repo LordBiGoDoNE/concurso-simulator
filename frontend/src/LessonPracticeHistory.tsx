@@ -10,7 +10,7 @@ export default function LessonPracticeHistory({
 }: {
   refresh: number;
   onOpen: (id: string) => void;
-  onUnavailable: () => void;
+  onUnavailable: (error?: unknown) => void;
 }) {
   const [page, setPage] = useState(0);
   const [retry, setRetry] = useState(0);
@@ -24,7 +24,7 @@ export default function LessonPracticeHistory({
       })
       .catch((error) => {
         if (c.signal.aborted) return;
-        if (error instanceof AttemptApiError && [401, 403].includes(error.status)) onUnavailable();
+        if (error instanceof AttemptApiError && [401, 403].includes(error.status)) onUnavailable(error);
         else setData({ key, failed: true });
       });
     return () => c.abort();

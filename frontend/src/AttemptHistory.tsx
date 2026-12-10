@@ -11,7 +11,7 @@ export default function AttemptHistory({
 }: {
   refresh: number;
   onOpen: (id: string) => void;
-  onUnavailable: () => void;
+  onUnavailable: (error?: unknown) => void;
 }) {
   const [page, setPage] = useState(0);
   const [retry, setRetry] = useState(0);
@@ -26,7 +26,7 @@ export default function AttemptHistory({
       })
       .catch((error) => {
         if (!active) return;
-        if (error instanceof AttemptApiError && [401, 403].includes(error.status)) onUnavailable();
+        if (error instanceof AttemptApiError && [401, 403].includes(error.status)) onUnavailable(error);
         else setData({ key, failed: true });
       });
     return () => {

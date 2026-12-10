@@ -15,7 +15,7 @@ export default function SubjectReviewPanel({
 }: {
   active: boolean;
   refresh: number;
-  onUnavailable: () => void;
+  onUnavailable: (error?: unknown) => void;
   onPractice?: (selection: DirectedPractice) => void;
   practiceEnabled?: boolean;
   onRoleChange?: () => void;

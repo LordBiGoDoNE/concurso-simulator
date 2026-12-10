@@ -1,4 +1,5 @@
-import { identityRequest } from './identity-api';
+import { apiFetch, withAbortScope } from './http-client';
+import { rejectionCode } from './password-change';
 
 export interface SubjectMetric {
   topicId: string;
@@ -33,7 +34,10 @@ export interface IndividualReview extends ReviewSummary {
   attemptId: string;
 }
 export class ReviewApiError extends Error {
-  constructor(public status: number) {
+  constructor(
+    public status: number,
+    public code?: string,
+  ) {
     super('Consulta de revisão indisponível.');
   }
 }
@@ -121,9 +125,15 @@ function summary(v: unknown, context: 'window' | 'attemptId', roleId: string) {
   return r;
 }
 async function read(path: string, signal: AbortSignal) {
-  const response = await identityRequest(path, { signal });
-  if (!response.ok) throw new ReviewApiError(response.status);
-  return response.body;
+  return withAbortScope(signal, 5000, 'Review request aborted', async (scope) => {
+    const response = await apiFetch(path, { credentials: 'include', cache: 'no-store', signal: scope });
+    // Só o 403 lê o corpo (com limite de tempo), para separar a troca de senha pendente da sessão perdida.
+    if (!response.ok)
+      throw new ReviewApiError(response.status, response.status === 403 ? await rejectionCode(response) : undefined);
+    const body: unknown = response.status === 204 ? undefined : await response.json();
+    scope.throwIfAborted();
+    return body;
+  });
 }
 export async function reviewOverview(roleId: string, signal: AbortSignal): Promise<ReviewOverview> {
   ensure(reviewRoles.some((r) => r.id === roleId));

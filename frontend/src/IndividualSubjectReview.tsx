@@ -15,7 +15,7 @@ export default function IndividualSubjectReview({
   attemptId: string;
   roleId: string;
   active: boolean;
-  onUnavailable: () => void;
+  onUnavailable: (error?: unknown) => void;
   onPractice?: (selection: DirectedPractice) => void;
 }) {
   const [retry, setRetry] = useState(0);

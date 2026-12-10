@@ -86,7 +86,7 @@ it('rejeita adulteração de estrutura, contexto, amostra e campos privados em t
   );
   await expect(individualReview(view.id, view.roleId, new AbortController().signal)).rejects.toThrow('Contrato');
 });
-it.each([401, 403, 404, 409, 500, 503])(
+it.each([401, 404, 409, 500, 503])(
   'preserva status %s mesmo com corpo de erro truncado ou pendente',
   async (status) => {
     const json = vi.fn(() => new Promise(() => {}));
@@ -98,6 +98,28 @@ it.each([401, 403, 404, 409, 500, 503])(
     expect(json).not.toHaveBeenCalled();
   },
 );
+it('preserva 403 com corpo pendente, lendo o código por no máximo 1 s', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: false, status: 403, json: () => new Promise(() => {}) })),
+  );
+  const rejected = expect(reviewOverview(view.roleId, new AbortController().signal)).rejects.toMatchObject({
+    status: 403,
+    code: undefined,
+  });
+  await vi.advanceTimersByTimeAsync(1000);
+  await rejected;
+});
+it('distingue a troca de senha pendente do ADM (403 PASSWORD_CHANGE_REQUIRED)', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: false, status: 403, json: async () => ({ error: 'PASSWORD_CHANGE_REQUIRED' }) })),
+  );
+  await expect(individualReview(view.id, view.roleId, new AbortController().signal)).rejects.toEqual(
+    new ReviewApiError(403, 'PASSWORD_CHANGE_REQUIRED'),
+  );
+});
 it('limita JSON pendente e cancela mesmo se fetch ignorar abort', async () => {
   vi.useFakeTimers();
   vi.stubGlobal(

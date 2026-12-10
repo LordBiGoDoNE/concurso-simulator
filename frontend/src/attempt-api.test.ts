@@ -84,7 +84,7 @@ it('valida contrato corretivo tardio e projeta apresentação sem recalcular a n
   expect(await finishAttempt(view.id, 'operation', 0, signal())).toEqual({ attempt: closed, result });
 });
 
-it.each([401, 403, 404])('invalida acesso %s pelos headers sem consumir corpo truncado ou pendente', async (status) => {
+it.each([401, 404])('invalida acesso %s pelos headers sem consumir corpo truncado ou pendente', async (status) => {
   for (const json of [vi.fn().mockRejectedValue(new SyntaxError('truncated')), vi.fn(() => new Promise(() => {}))]) {
     vi.stubGlobal(
       'fetch',
@@ -92,6 +92,32 @@ it.each([401, 403, 404])('invalida acesso %s pelos headers sem consumir corpo tr
     );
     await expect(readAttempt(view.id, signal())).rejects.toMatchObject({ status });
     expect(json).not.toHaveBeenCalled();
+  }
+});
+it('invalida acesso 403 pelos headers com corpo truncado ou pendente, lendo o código por no máximo 1 s', async () => {
+  vi.useFakeTimers();
+  for (const json of [vi.fn().mockRejectedValue(new SyntaxError('truncated')), vi.fn(() => new Promise(() => {}))]) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 403, json })),
+    );
+    const pending = readAttempt(view.id, signal());
+    const rejected = expect(pending).rejects.toMatchObject({ status: 403, code: undefined });
+    await vi.advanceTimersByTimeAsync(1000);
+    await rejected;
+  }
+});
+it('distingue a troca de senha pendente do ADM (403 PASSWORD_CHANGE_REQUIRED) de outra recusa 403', async () => {
+  for (const [error, code] of [
+    ['PASSWORD_CHANGE_REQUIRED', 'PASSWORD_CHANGE_REQUIRED'],
+    ['CSRF', 'CSRF'],
+    ['<b>', undefined],
+  ]) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => response({ error }, 403)),
+    );
+    await expect(attemptHistory(0, signal())).rejects.toMatchObject({ status: 403, code });
   }
 });
 afterEach(() => {

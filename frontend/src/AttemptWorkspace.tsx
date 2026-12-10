@@ -28,7 +28,7 @@ export default function AttemptWorkspace({
   contextActive?: boolean;
   reviewActive?: boolean;
   identity: CurrentIdentity;
-  onUnavailable: () => void;
+  onUnavailable: (error?: unknown) => void;
   onGuestActive: (active: boolean) => void;
 }) {
   const [directed, setDirected] = useState<DirectedPractice | null>(null);
@@ -56,7 +56,7 @@ export default function AttemptWorkspace({
       })
       .catch((error) => {
         if (controller.signal.aborted || selectedRef.current?.id !== target.id) return;
-        if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) onUnavailable();
+        if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) onUnavailable(error);
         else setAccess('failed');
       });
     return () => controller.abort();
@@ -146,7 +146,7 @@ export default function AttemptWorkspace({
       }
     } catch (error) {
       if (current !== generation.current || controller.signal.aborted) return;
-      if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) onUnavailable();
+      if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) onUnavailable(error);
       else setMessage('Tentativa indisponível. Tente abri-la novamente pelo histórico.');
     } finally {
       if (current === generation.current && !controller.signal.aborted) setLoading(false);

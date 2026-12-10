@@ -9,7 +9,7 @@ export function useSubjectReview<T>(
   enabled: boolean,
   refresh: number,
   load: (signal: AbortSignal) => Promise<T>,
-  onUnavailable: () => void,
+  onUnavailable: (error?: unknown) => void,
 ) {
   const [state, setState] = useState<State<T>>({ key: '', phase: 'idle' });
   const loader = useRef(load);
@@ -32,7 +32,7 @@ export function useSubjectReview<T>(
           const status = error instanceof ReviewApiError ? error.status : undefined;
           if (status !== undefined && [401, 403, 404].includes(status)) {
             setState({ key: requestKey, phase: 'idle' });
-            unavailable.current();
+            unavailable.current(error);
           } else setState({ key: requestKey, phase: 'error', status });
         });
     return () => {

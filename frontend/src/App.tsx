@@ -9,6 +9,7 @@ import LessonLibrary, { LessonPagination } from './LessonLibrary';
 import { lessons, lessonSupportsRole } from './study-catalog';
 import type { CurrentIdentity } from './identity-api';
 import { apiStatus } from './status-api';
+import { passwordChangeRequired } from './password-change';
 import { useStudyNavigation, locationForRole, type Area } from './study-navigation';
 import ThemeSelect from './ThemeSelect';
 import './styles/shell.css';
@@ -58,6 +59,8 @@ export default function App() {
   const [checking, setChecking] = useState(true);
   const guestActive = useRef({ attempt: false, practice: false });
   const [privateNotice, setPrivateNotice] = useState('');
+  // Conta ADM com senha temporária: a sessão segue válida, mas a área privada é recusada até a troca da senha.
+  const [passwordBlocked, setPasswordBlocked] = useState<string | null>(null);
   const setGuestActive = useCallback((value: boolean) => {
     guestActive.current.attempt = value;
   }, []);
@@ -92,11 +95,19 @@ export default function App() {
       if (lastAccountId.current && lastAccountId.current !== value.id) setPrivateNotice('');
       lastAccountId.current = value.id;
     }
+    // A troca de senha (mutação administrativa), a saída ou outra conta liberam a área privada para uma nova consulta.
+    setPasswordBlocked((blocked) => (blocked !== null && value?.connected && value.id === blocked ? blocked : null));
     setIdentity(value);
     setChecking(false);
   }, []);
   const checkingIdentity = useCallback(() => setChecking(true), []);
-  const privateUnavailable = useCallback(() => {
+  const privateUnavailable = useCallback((error?: unknown) => {
+    if (passwordChangeRequired(error)) {
+      // Reconferir a sessão remontaria a área privada e repetiria a recusa em laço: só oculta e pede a troca.
+      setPrivateNotice('');
+      setPasswordBlocked(lastAccountId.current ?? '');
+      return;
+    }
     setIdentity(null);
     setChecking(true);
     setPrivateNotice(
@@ -116,6 +127,9 @@ export default function App() {
     setIdentity(null);
     return true;
   }, [identity]);
+
+  // Com a troca de senha pendente, a prática fica sem identidade: nada privado é montado nem pedido de novo.
+  const privateIdentity = passwordBlocked === null ? identity : null;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -200,9 +214,20 @@ export default function App() {
             <LoginPanel onIdentity={changedIdentity} onChecking={checkingIdentity} onBeforeLogin={beforeLogin} />
           </div>
           {privateNotice && <p role="status">{privateNotice}</p>}
+          {passwordBlocked !== null && (
+            <div>
+              <p role="alert">
+                Troque a senha temporária no painel “Acesso administrativo” para usar Simulados e Práticas. O conteúdo
+                privado saiu da tela.
+              </p>
+              <button className="secondary" onClick={() => setPasswordBlocked(null)}>
+                Tentar de novo
+              </button>
+            </div>
+          )}
           {checking && area === 'attempts' && <p role="status">Conferindo acesso aos simulados…</p>}
           <div hidden={checking || area !== 'attempts'}>
-            {identity && (
+            {identity && passwordBlocked === null && (
               <AttemptWorkspace
                 key={identity.connected ? identity.id : 'visitor'}
                 identity={identity}
@@ -226,9 +251,9 @@ export default function App() {
           </div>
           <div hidden={lesson ? false : checking || area !== 'practice'}>
             <LessonPracticeWorkspace
-              key={identity ? (identity.connected ? identity.id : 'visitor') : 'no-identity'}
-              identity={identity}
-              contextActive={!checking && identity !== null}
+              key={privateIdentity ? (privateIdentity.connected ? privateIdentity.id : 'visitor') : 'no-identity'}
+              identity={privateIdentity}
+              contextActive={!checking && privateIdentity !== null}
               inlineLesson={lesson ? { topic: lesson } : undefined}
               onUnavailable={privateUnavailable}
               onGuestActive={setPracticeGuestActive}

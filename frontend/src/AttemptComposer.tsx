@@ -13,7 +13,7 @@ export default function AttemptComposer({
   onBusy,
 }: {
   onCreated: (v: AttemptView) => void;
-  onUnavailable: () => void;
+  onUnavailable: (error?: unknown) => void;
   prefill?: DirectedPractice | null;
   active?: boolean;
   onBusy?: (value: boolean) => void;
@@ -110,7 +110,7 @@ export default function AttemptComposer({
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error instanceof AttemptApiError && [401, 403].includes(error.status)) {
-        onUnavailable();
+        onUnavailable(error);
         return;
       }
       setMessage(

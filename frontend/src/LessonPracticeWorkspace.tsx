@@ -38,7 +38,7 @@ export default function LessonPracticeWorkspace({
   practiceRequest?: PracticeRequest;
   identity: CurrentIdentity | null;
   contextActive: boolean;
-  onUnavailable: () => void;
+  onUnavailable: (error?: unknown) => void;
   onGuestActive: (value: boolean) => void;
   onBackToLesson: (topic: string) => void;
   onChooseLesson: () => void;
@@ -118,7 +118,7 @@ export default function LessonPracticeWorkspace({
       })
       .catch((error) => {
         if (c.signal.aborted) return;
-        if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) onUnavailable();
+        if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) onUnavailable(error);
         else setAccess('failed');
       });
     return () => c.abort();
@@ -162,7 +162,7 @@ export default function LessonPracticeWorkspace({
     } catch (error) {
       if (c.signal.aborted) return;
       if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) {
-        onUnavailable();
+        onUnavailable(error);
         return;
       }
       const empty =
@@ -205,7 +205,7 @@ export default function LessonPracticeWorkspace({
       }
     } catch (error) {
       if (c.signal.aborted) return;
-      if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) onUnavailable();
+      if (error instanceof AttemptApiError && [401, 403, 404].includes(error.status)) onUnavailable(error);
       else setMessage('Não foi possível abrir a prática. Use o histórico para tentar novamente.');
     } finally {
       if (!c.signal.aborted) {

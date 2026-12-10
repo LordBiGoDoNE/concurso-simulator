@@ -20,7 +20,8 @@
     "test:identity": "playwright test --config playwright.identity.config.ts",
     "test:parameterized": "playwright test --config playwright.parameterized.config.ts",
     "test:admin": "playwright test --config playwright.admin.config.ts",
-    "test:topic-practice": "playwright test --config playwright.topic-practice.config.ts"
+    "test:topic-practice": "playwright test --config playwright.topic-practice.config.ts",
+    "test:exam-diagnosis": "playwright test --config playwright.exam-diagnosis.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "5.3.0",

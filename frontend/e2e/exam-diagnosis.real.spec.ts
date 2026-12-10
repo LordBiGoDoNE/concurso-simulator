@@ -1,0 +1,146 @@
+import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+
+// exam-diagnosis 10.3: Minhas provas com backend real e PostgreSQL efêmero (ExamDiagnosisBrowserFixture), só com o
+// pacote sintético de exemplo da skill. Fluxo: importar → diagnóstico → refazer → resolver → plano → prática e
+// simulado de reforço; segunda conta não vê a prova; 360 px e 1440 px.
+const api = 'http://127.0.0.1:19184',
+  control = 'http://127.0.0.1:19185';
+const examPackage = '../skills/taken-exam-extraction/examples/taken-exam-package.json';
+const title = 'Prova objetiva sintética de exemplo';
+
+async function account(context: BrowserContext, cookie: string) {
+  await context.addCookies([{ name: 'SESSION', value: cookie, url: api, httpOnly: true, sameSite: 'Lax' }]);
+}
+/** Data `AAAA-MM-DD` de hoje em America/Sao_Paulo (o "hoje" do plano) somada de `days` dias. */
+function saoPauloDate(days: number) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  return new Date(Date.parse(parts) + days * 86400000).toISOString().slice(0, 10);
+}
+const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+const tab = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: 'Seções de Minhas provas' }).getByRole('button', { name, exact: true });
+
+for (const width of [360, 1440])
+  test(`importar, diagnosticar, refazer, planejar e praticar em ${width}px`, async ({ browser, request }, info) => {
+    const fixture = (await (await request.get(control + '/fixture')).json()) as {
+      cookie: string;
+      otherCookie: string;
+    };
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    await account(context, fixture.cookie);
+    const page = await context.newPage();
+
+    // Importar o pacote sintético da skill.
+    await page.goto('/#/provas');
+    await expect(page.getByText('Você está conectado.')).toBeVisible();
+    await expect(page.getByText(/Nenhuma prova importada ainda/)).toBeVisible();
+    await page.getByLabel('Pacote da prova (.json, até 12 MiB)').setInputFiles(examPackage);
+    await expect(page.getByRole('heading', { name: 'Confira antes de importar' })).toBeFocused();
+    const imported = page.waitForResponse(
+      (r) => r.url() === `${api}/api/v1/me/taken-exams` && r.request().method() === 'POST',
+    );
+    await page.getByRole('button', { name: 'Confirmar importação' }).click();
+    expect((await imported).status()).toBe(201);
+    await expect(page.getByRole('heading', { name: 'Prova importada' })).toBeFocused();
+
+    // Diagnóstico: 1 acerto em 4 avaliadas, selo do gabarito não oficial.
+    await page.getByRole('button', { name: 'Ver diagnóstico', exact: true }).click();
+    await expect(page.getByRole('heading', { name: title })).toBeFocused();
+    const examId = /prova=([0-9a-f-]{36})$/.exec(page.url())![1];
+    await expect(page.getByText('25,00% de acerto: 1 de 4 questões avaliadas.')).toBeVisible();
+    await expect(page.getByText('Gabarito não oficial: confira com o gabarito da banca').first()).toBeVisible();
+    expect(await fits(page)).toBe(true);
+    await page.screenshot({ path: info.outputPath(`diagnosis-${width}.png`), fullPage: true });
+
+    // Refazer as erradas desta prova e resolver a primeira pendente (Q1, crase: gabarito A).
+    await page.getByRole('button', { name: 'Refazer as erradas desta prova' }).click();
+    await expect(page).toHaveURL(new RegExp(`#/provas\\?secao=refazer&prova=${examId}$`));
+    await expect(page.getByRole('heading', { name: `Questão 1 · ${title}` })).toBeVisible();
+    await expect(page.getByText('O gabarito e a resolução aparecem depois que você responder.')).toBeVisible();
+    await page.getByRole('radio', { name: /^A\. / }).check();
+    await page.getByRole('button', { name: 'Responder' }).click();
+    await expect(page.getByRole('heading', { name: 'Você acertou!' })).toBeFocused();
+    await expect(page.getByText('A questão saiu das pendentes do caderno de erros.')).toBeVisible();
+    expect(await fits(page)).toBe(true);
+
+    // Plano: 3 dias até a prova, 1 h por dia, recalculado com a crase já resolvida.
+    await tab(page, 'Plano').click();
+    await expect(page).toHaveURL(/#\/provas\?secao=plano$/);
+    await expect(page.getByRole('heading', { name: 'Plano de ação', level: 3 })).toBeFocused();
+    await page.getByLabel('Data da próxima prova').fill(saoPauloDate(3));
+    await page.getByLabel('Tempo de estudo por dia').selectOption('60');
+    await page.getByRole('button', { name: 'Montar o plano' }).click();
+    await expect(page.getByRole('heading', { name: 'Seu plano até a prova' })).toBeFocused();
+    const rows = page.getByRole('region', { name: 'Prioridade dos assuntos' }).getByRole('row');
+    await expect(rows).toHaveCount(5);
+    await expect(rows.nth(1)).toContainText('Leitura de gráficos');
+    await expect(rows.filter({ hasText: 'Crase' })).toContainText('Assunto P10 do app');
+    const schedule = page.getByRole('list', { name: 'Cronograma até a véspera da prova' });
+    await expect(schedule.getByRole('heading', { level: 5 })).toHaveCount(3);
+    await expect(
+      schedule.getByRole('heading', { name: /^Dia 3 · .* · Revisão leve, véspera da prova · 1 h$/ }),
+    ).toBeVisible();
+    // Assunto sem canônico (lei orgânica) nunca recebe aula, prática ou simulado.
+    await expect(schedule.getByRole('button', { name: /Lei Orgânica/ })).toHaveCount(0);
+    await expect(schedule.getByRole('button', { name: 'Abrir o simulado de reforço (20 questões)' })).toBeVisible();
+    expect(await fits(page)).toBe(true);
+    await page.screenshot({ path: info.outputPath(`plan-${width}.png`), fullPage: true });
+
+    // Prática do assunto prioritário abre a prática dentro da aula.
+    await schedule.getByRole('button', { name: 'Praticar Leitura de gráficos (M07)' }).click();
+    await expect(page).toHaveURL(/#\/aulas\/M07$/);
+    await expect(page.getByRole('heading', { name: 'Tabelas e Gráficos', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Começar prática', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /^Questão 1 de \d+$/ })).toBeVisible();
+
+    // Simulado de reforço: composer com cargo e os dois assuntos canônicos; a criação usa o acervo real.
+    // Mesma página: as entradas do plano continuam em memória e o plano é recalculado ao voltar.
+    await page.goto('/#/provas?secao=plano');
+    await expect(page.getByLabel('Data da próxima prova')).toHaveValue(saoPauloDate(3));
+    await expect(page.getByRole('button', { name: 'Atualizar o plano' })).toBeVisible();
+    await page.getByRole('button', { name: 'Abrir o simulado de reforço (20 questões)' }).click();
+    await expect(page).toHaveURL(/#\/simulados$/);
+    await expect(page.getByText(/Simulado de reforço do plano de ação: 20 questões/)).toBeVisible();
+    await expect(page.getByLabel('Cargo do simulado')).toHaveValue('assistente-administrativo');
+    await expect(page.getByLabel(/^Quantidade de Matemática/)).toHaveValue('10');
+    const created = page.waitForResponse(
+      (r) => r.url() === `${api}/api/v1/attempts` && r.request().method() === 'POST',
+    );
+    await page.getByRole('button', { name: 'Iniciar simulado' }).click();
+    const attempt = await created;
+    expect(attempt.status()).toBe(201);
+    expect(attempt.request().postDataJSON()).toMatchObject({
+      roleId: 'assistente-administrativo',
+      disciplines: [
+        { disciplineId: 'portugues', quantity: 10, topicIds: ['P10'] },
+        { disciplineId: 'matematica-raciocinio', quantity: 10, topicIds: ['M07'] },
+      ],
+    });
+
+    // Segunda conta: não vê a prova, as questões nem o plano.
+    const other = await browser.newContext({ viewport: { width, height: 900 } });
+    await account(other, fixture.otherCookie);
+    const otherPage = await other.newPage();
+    await otherPage.goto(`/#/provas?prova=${examId}`);
+    await expect(otherPage.getByText(/Prova não encontrada nesta conta/)).toBeVisible();
+    await expect(otherPage.getByText(/Nenhuma prova importada ainda/)).toBeVisible();
+    await expect(otherPage.getByText(title)).toHaveCount(0);
+    expect((await other.request.get(`${api}/api/v1/me/taken-exams/${examId}`)).status()).toBe(404);
+    expect(await (await other.request.get(`${api}/api/v1/me/exam-questions`)).json()).toMatchObject({ total: 0 });
+    const plan = await other.request.get(
+      `${api}/api/v1/me/exam-study-plan?examDate=${saoPauloDate(3)}&minutesPerDay=60`,
+    );
+    expect(plan.status()).toBe(409);
+    expect(await plan.json()).toEqual({ error: 'NO_EXAM_DATA' });
+    await otherPage.goto('/#/provas?secao=plano');
+    await otherPage.getByLabel('Data da próxima prova').fill(saoPauloDate(3));
+    await otherPage.getByRole('button', { name: 'Montar o plano' }).click();
+    await expect(otherPage.getByRole('alert')).toContainText('Importe ao menos uma prova');
+    await other.close();
+    await context.close();
+  });

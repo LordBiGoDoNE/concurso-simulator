@@ -49,8 +49,25 @@ test('senha temporária, conta Google existente, dois logins, ambos os acervos e
     const created = await creating;
     expect(created.status()).toBe(201);
     const history = await created.json();
+    const sessionChecks: string[] = [];
+    page.on('request', (r) => {
+      if (r.url() === api + '/api/v1/me') sessionChecks.push(r.url());
+    });
     await localLogin(page, 'synthetic-browser-temporary-password');
     await expect(page.getByText(/Troque a senha temporária/)).toBeVisible();
+    // Regressão: o 403 PASSWORD_CHANGE_REQUIRED não é sessão perdida; Simulados não reconfere a sessão em laço.
+    const checksAfterLogin = sessionChecks.length;
+    await page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('button', { name: 'Simulados', exact: true })
+      .click();
+    await expect(page.getByText(/Simulados e Práticas ficam bloqueados até a troca da senha temporária/)).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(sessionChecks.length - checksAfterLogin).toBeLessThanOrEqual(1);
+    await page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('button', { name: 'Início', exact: true })
+      .click();
     expect((await post(page.request, '/api/v1/admin/question-imports/preview', {})).status()).toBe(403);
     await page.getByLabel('Senha atual', { exact: true }).fill('synthetic-browser-temporary-password');
     await page.getByLabel('Nova senha', { exact: true }).fill(chosen);

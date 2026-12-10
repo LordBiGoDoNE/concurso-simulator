@@ -217,8 +217,8 @@ export default function App() {
           {passwordBlocked !== null && (
             <div>
               <p role="alert">
-                Troque a senha temporária no painel “Acesso administrativo” para usar Simulados e Práticas. O conteúdo
-                privado saiu da tela.
+                Simulados e Práticas ficam bloqueados até a troca da senha temporária no painel “Acesso administrativo”.
+                O conteúdo privado saiu da tela.
               </p>
               <button className="secondary" onClick={() => setPasswordBlocked(null)}>
                 Tentar de novo

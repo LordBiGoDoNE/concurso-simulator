@@ -53,7 +53,7 @@ function api() {
     sessionChecks: () => calls((url) => url.endsWith('/api/v1/me')),
   };
 }
-const notice = /Troque a senha temporária no painel “Acesso administrativo”/;
+const notice = /Simulados e Práticas ficam bloqueados até a troca da senha temporária/;
 async function settle() {
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 300));

@@ -52,7 +52,10 @@ em `openspec/changes/exam-diagnosis/specs/` (`taken-exam-import`, `exam-notebook
    upload multipart.
 5. **Diagnóstico.** "Ver diagnóstico" mostra acertos, erros, brancos, duplas marcações e
    anuladas pela banca, a porcentagem, os totais por disciplina e por assunto, os assuntos
-   prioritários e o selo da origem do gabarito.
+   prioritários e o selo da origem do gabarito. Acima da lista de provas, o **diagnóstico
+   consolidado** soma todas as provas da conta, com os mesmos totais e assuntos
+   prioritários, as pendentes e resolvidas do caderno por assunto e o aviso quando alguma
+   prova tem gabarito preliminar ou não oficial.
 6. **Questões de provas.** Todas as questões importadas, com filtros por prova,
    disciplina, assunto, resultado e situação no caderno, e as imagens da questão.
 7. **Refazer erradas.** Percorre as questões pendentes do caderno; o gabarito e a

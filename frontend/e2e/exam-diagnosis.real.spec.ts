@@ -52,8 +52,9 @@ for (const width of [360, 1440])
     await page.getByRole('button', { name: 'Ver diagnóstico', exact: true }).click();
     await expect(page.getByRole('heading', { name: title })).toBeFocused();
     const examId = /prova=([0-9a-f-]{36})$/.exec(page.url())![1];
-    await expect(page.getByText('25,00% de acerto: 1 de 4 questões avaliadas.')).toBeVisible();
-    await expect(page.getByText('Gabarito não oficial: confira com o gabarito da banca').first()).toBeVisible();
+    const diagnosis = page.getByRole('region', { name: title });
+    await expect(diagnosis.getByText('25,00% de acerto: 1 de 4 questões avaliadas.')).toBeVisible();
+    await expect(diagnosis.getByText('Gabarito não oficial: confira com o gabarito da banca')).toBeVisible();
     expect(await fits(page)).toBe(true);
     await page.screenshot({ path: info.outputPath(`diagnosis-${width}.png`), fullPage: true });
 
@@ -66,6 +67,24 @@ for (const width of [360, 1440])
     await page.getByRole('button', { name: 'Responder' }).click();
     await expect(page.getByRole('heading', { name: 'Você acertou!' })).toBeFocused();
     await expect(page.getByText('A questão saiu das pendentes do caderno de erros.')).toBeVisible();
+    expect(await fits(page)).toBe(true);
+
+    // Consolidado na aba Provas, com o caderno atualizado e na ordem de prioridade do diagnóstico (empate: chave).
+    await tab(page, 'Provas').click();
+    const overview = page.getByRole('region', { name: 'Diagnóstico consolidado' });
+    await expect(overview.getByText(/Caderno de erros: 2 pendentes e 1 resolvida\./)).toBeVisible();
+    await expect(overview.locator('.exam-priorities strong')).toHaveText([
+      'Crase',
+      'Leitura de gráficos',
+      'Lei Orgânica do Município',
+    ]);
+    const crase = overview
+      .getByRole('region', { name: 'Tabela de desempenho por assunto de todas as provas' })
+      .getByRole('row')
+      .nth(1);
+    await expect(crase.getByRole('rowheader')).toContainText('Crase');
+    await expect(crase.getByRole('cell').nth(-2)).toHaveText('0');
+    await expect(crase.getByRole('cell').nth(-1)).toHaveText('1');
     expect(await fits(page)).toBe(true);
 
     // Plano: 3 dias até a prova, 1 h por dia, recalculado com a crase já resolvida.

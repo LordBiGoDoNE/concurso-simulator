@@ -301,3 +301,83 @@ export function examOverview() {
     },
   };
 }
+
+const planItem = (
+  activity: string,
+  subjectKey: string | null,
+  canonicalTopicId: string | null,
+  minutes: number,
+  mock: Record<string, unknown> | null = null,
+) => ({ activity, subjectKey, canonicalTopicId, minutes, mock });
+/**
+ * Plano exam-study-plan/v1 da prova sintética: hoje 09/12/2026, prova em 12/12 (3 dias) e 3 h por dia. Gráficos
+ * (M07) e crase (P10) são FOCO, lei orgânica não tem canônico (só caderno e estudo sem link) e porcentagem é
+ * MANUTENÇÃO. Dia 1 de estudo, dia 2 de simulado de reforço e dia 3 de revisão leve.
+ */
+export function studyPlan(overrides: Record<string, unknown> = {}) {
+  return {
+    policy: 'exam-study-plan/v1',
+    today: '2026-12-09',
+    examDate: '2026-12-12',
+    minutesPerDay: 180,
+    horizon: 3,
+    subjects: [
+      ['graficos', 'Leitura de gráficos', 'matematica', 'M07', 1, 'FOCUS', 60],
+      ['crase', 'Crase', 'portugues', 'P10', 1, 'FOCUS', 60],
+      ['lei-organica', 'Lei Orgânica do Município', 'legislacao-municipal', null, 1, 'FOCUS', 60],
+      ['porcentagem', 'Porcentagem', 'matematica', 'M04', 0, 'MAINTENANCE', 0],
+    ].map(([key, name, disciplineKey, canonicalTopicId, m, cls, minutes], index) => ({
+      rank: index + 1,
+      key,
+      name,
+      disciplineKey,
+      canonicalTopicId,
+      q: 1,
+      m,
+      p: m,
+      r: 1,
+      priority: m ? '0.500' : '0.167',
+      class: cls,
+      minutes,
+    })),
+    days: [
+      {
+        date: '2026-12-09',
+        kind: 'STUDY',
+        minutes: 180,
+        items: [
+          planItem('NOTEBOOK', 'graficos', 'M07', 15),
+          planItem('LESSON', 'crase', 'P10', 45),
+          planItem('PRACTICE', 'graficos', 'M07', 45),
+          planItem('NOTEBOOK', 'crase', 'P10', 15),
+          planItem('NOTEBOOK', 'lei-organica', null, 15),
+          planItem('STUDY', 'lei-organica', null, 45),
+        ],
+      },
+      {
+        date: '2026-12-10',
+        kind: 'MOCK_EXAM',
+        minutes: 180,
+        items: [
+          planItem('MOCK_EXAM', null, null, 180, {
+            roleId: 'assistente-administrativo',
+            topicIds: ['M07', 'P10'],
+            questionCount: 40,
+          }),
+        ],
+      },
+      {
+        date: '2026-12-11',
+        kind: 'LIGHT_REVIEW',
+        minutes: 60,
+        items: [
+          planItem('LIGHT_REVIEW', 'graficos', 'M07', 15),
+          planItem('LIGHT_REVIEW', 'crase', 'P10', 15),
+          planItem('LIGHT_REVIEW', 'lei-organica', null, 15),
+          planItem('LIGHT_REVIEW', 'porcentagem', 'M04', 15),
+        ],
+      },
+    ],
+    ...overrides,
+  };
+}

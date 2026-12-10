@@ -1,0 +1,62 @@
+/* Minhas provas (exam-diagnosis, grupo 8): lista, importação e diagnóstico. Só tokens. */
+
+.exam-workspace { border: 0; padding: 0; background: transparent; margin-top: 0; }
+.exam-workspace section { overflow-wrap: anywhere; }
+.exam-meta { margin: 6px 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.exam-meta:empty { margin: 0; }
+
+/* Abas: mesmo desenho dos filtros do resultado (pílulas), com aria-current na seção atual. */
+.exam-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.exam-tabs button { background: var(--paper); color: var(--ink); border: 1px solid var(--control-border); border-radius: 999px; padding: 8px 16px; }
+.exam-tabs button:not(:disabled):hover { background: var(--canvas); }
+.exam-tabs button[aria-current="page"] { background: var(--blue); color: var(--on-blue); border-color: var(--blue); }
+
+/* Selo da origem do gabarito: texto é o sinal principal; a cor só reforça. */
+.exam-badge { display: inline-block; max-width: 100%; margin: 6px 0; padding: 4px 12px; border: 1px solid var(--control-border); border-radius: 999px; font-size: .85rem; font-weight: 650; overflow-wrap: anywhere; }
+.exam-badge-final { color: var(--teal); border-color: var(--teal); }
+.exam-badge-preliminary, .exam-badge-unofficial { color: var(--warning); border-color: var(--warning); }
+
+/* Lista de provas: cartões do histórico, com o botão ao lado (ou abaixo, em telas estreitas). */
+.exam-list li > :not(button) { grid-column: 1; }
+.exam-list li > button { grid-row: 1 / span 4; }
+.exam-list .exam-badge { justify-self: start; }
+
+/* Importação */
+.exam-import label { display: block; margin-top: 16px; font-weight: 650; }
+.exam-import input[type="file"] { display: block; width: 100%; margin: 8px 0 4px; }
+.exam-howto { margin: 12px 0; }
+.exam-howto summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+.exam-howto ol { padding-left: 22px; }
+.exam-howto li { margin: 8px 0; }
+.exam-preview, .exam-result, .exam-import-failure { margin-top: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--canvas); }
+.exam-preview h4, .exam-result h4 { margin: 0 0 8px; font-size: 1.05rem; }
+.exam-preview dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 12px 0; }
+.exam-preview dt { font-weight: 650; }
+.exam-preview dd { margin: 0; overflow-wrap: anywhere; }
+.exam-import-failure p { margin-top: 0; }
+
+/* Diagnóstico */
+.exam-diagnosis h3 { margin: 0 0 6px; font-size: 1.4rem; overflow-wrap: anywhere; }
+.exam-summary { margin: 18px 0; padding: 20px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--canvas); }
+.exam-score { margin: 0 0 12px; font-size: 1.1rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.exam-counts { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; padding: 0; margin: 0 0 8px; color: var(--muted); font-size: .95rem; }
+.exam-counts strong { color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.exam-priorities { padding-left: 22px; }
+.exam-priorities li { margin: 10px 0; overflow-wrap: anywhere; }
+.exam-study-links { display: inline-flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.exam-study-links button { min-height: 40px; padding: 8px 14px; font-size: .85rem; white-space: normal; text-align: left; }
+.exam-table { max-width: 100%; overflow-x: auto; margin-top: 16px; }
+.exam-table table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: .9rem; }
+.exam-table caption { text-align: left; font-weight: 700; padding: 12px 0; }
+.exam-table th, .exam-table td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid var(--line-strong); }
+.exam-table th[scope="row"] { min-width: 170px; overflow-wrap: anywhere; font-weight: 500; }
+.exam-table td { font-variant-numeric: tabular-nums; }
+.exam-actions { margin-top: 24px; }
+
+@media (max-width: 600px) {
+  .exam-list li > button { grid-row: auto; }
+  .exam-preview dl { grid-template-columns: 1fr; gap: 2px; }
+  .exam-preview dd { margin-bottom: 8px; }
+  .exam-summary, .exam-preview, .exam-result, .exam-import-failure { padding: 16px; }
+  .exam-actions button, .exam-preview .actions button, .exam-result .actions button { flex: 1 1 12rem; }
+}

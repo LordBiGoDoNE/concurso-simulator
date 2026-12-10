@@ -17,7 +17,9 @@ O que o app já tem e que esta change usa:
 - **Identidade:** `UserPrincipal(UUID)`. As rotas são declaradas por funcionalidade
   em `*Routes` (`ApiRoute.Access`). O visitante não tem `app_user`.
 - **Imagens:** o app não exibe imagens de questão hoje; `AttemptText.tsx` mostra só a
-  descrição.
+  descrição. Nas provas importadas, as imagens são as **fotos originais das páginas** da
+  prova (decisão do usuário de 2026-12-10, no teste do usuário; ver D3), não recortes de
+  figuras.
 - **Limites de corpo:** o nginx local e o da VPS aceitam 1 MiB em `/api`.
 
 ## D1. Privacidade e direito autoral
@@ -68,13 +70,34 @@ DELETE.
   "subjects": [{ "key": "concordancia", "disciplineKey": "portugues",
                  "name": "Concordância", "canonicalTopicId": "P07" }],
   "questions": [{ "number": 1, "subjectKey": "concordancia", "theme": "…", "page": 2,
-     "statement": { "text": "…", "images": [{ "sha256": "…", "description": "…" }] },
-     "alternatives": [{ "letter": "A", "text": "…", "images": [] }],
+     "sourcePages": [2, 3],
+     "statement": "…",
+     "alternatives": [{ "letter": "A", "text": "…" }],
      "answer": { "letter": "C" },
      "marked": ["B"], "declaredOutcome": "WRONG",
-     "resolution": { "text": "…", "images": [] } }],
-  "images": [{ "sha256": "…", "mediaType": "image/jpeg", "base64": "…" }] }
+     "resolution": "…" }],
+  "images": [{ "page": 2, "sha256": "…", "mediaType": "image/jpeg", "base64": "…" },
+             { "page": 3, "sha256": "…", "mediaType": "image/jpeg", "base64": "…" }] }
 ```
+
+**Fotos das páginas (decisão do usuário de 2026-12-10, teste do usuário):** as imagens do
+pacote são as fotos originais das páginas da prova, a fonte da verdade de cada questão; não
+há recorte de figura nem referência de imagem dentro do enunciado, das alternativas ou da
+resolução, que são texto simples. Figura, tabela ou gráfico necessário à questão é descrito
+no próprio texto (ex.: `[Figura: …]`) e conferido na foto.
+
+- **Opcional:** pacote sem fotos continua válido; a questão sem nenhuma foto das suas páginas
+  mostra o aviso "Sem foto da página de origem: confira a transcrição com a prova." (D10).
+- **Uma foto por página:** `images[].page` é único e precisa ser página de ao menos uma
+  questão. Foto **órfã** (de página sem questão, como capa ou folha de respostas) é
+  recusada: seria gravada e contaria na cota de 8 MiB, mas nunca apareceria.
+- **Questão em várias páginas:** `sourcePages` lista as páginas da questão, em ordem
+  estritamente crescente, começando em `page`, de 1 a 10 páginas; exige `page`. Sem
+  `sourcePages`, as páginas da questão são `[page]` (ou nenhuma, sem `page`). A questão se
+  liga às fotos das páginas dela que vieram no pacote; uma página sem foto é avisada.
+- **Mesma foto em duas páginas** (mesmo SHA-256) é recusada: cada página tem a sua foto.
+- **Descrição derivada:** não há `description` no pacote; o texto alternativo é
+  "Foto da página N da prova", gerado no servidor.
 
 **Campos**
 
@@ -84,7 +107,7 @@ DELETE.
 - **`declaredOutcome`:** opcional. Se presente, precisa coincidir com o resultado
   calculado (D5). Serve como conferência da extração.
 - **Opcionais:** `canonicalRoleId`, `canonicalDisciplineId`, `canonicalTopicId`,
-  `appliedOn`, `answerKeyNote`, `theme`, `page` e `resolution`.
+  `appliedOn`, `answerKeyNote`, `theme`, `page`, `sourcePages` e `resolution`.
 
 **Validações** (servidor; o script espelha as mesmas)
 
@@ -107,6 +130,8 @@ DELETE.
 - **Questões:**
   - de 1 a 200, com `number` entre 1 e 999, sem repetição;
   - `page`, quando presente, inteiro de 1 a 9.999;
+  - `sourcePages`, quando presente, de 1 a 10 inteiros de 1 a 9.999, estritamente
+    crescentes, o primeiro igual a `page` (que passa a ser obrigatório);
   - `theme`, quando presente, de 1 a 200 caracteres;
   - de 2 a 10 alternativas, com letras `^[A-Z]$` únicas;
   - gabarito e marcações entre as letras das alternativas.
@@ -120,30 +145,32 @@ DELETE.
   - sem caracteres de controle: U+0000–U+001F e U+007F–U+009F (C0, DEL e C1, os mesmos
     de `Character.isISOControl`), exceto `\n` (U+000A) e `\t` (U+0009); logo `\r` é
     recusado, inclusive em `\r\n`;
-  - cada bloco precisa ter texto não vazio ou pelo menos uma imagem;
+  - enunciado, alternativa e resolução são texto simples e não vazio (sem imagens);
   - texto "vazio" inclui texto só de espaços, no conjunto de `str.isspace()` do Python
     (U+0009–U+000D, U+001C–U+0020, U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029,
     U+202F, U+205F, U+3000), mais amplo que `String.isBlank()`.
-- **Imagens:**
-  - até 120 por pacote, 1 MiB cada e 8 MiB no total; até 8 por bloco;
+- **Fotos das páginas (`images`):**
+  - até 120 por pacote, 1 MiB cada e 8 MiB no total;
+  - campos exatos `page`, `sha256`, `mediaType`, `base64`;
   - somente PNG/JPEG, conferidos por magic bytes;
   - Base64 canônico, ou seja, decodificar e recodificar dá o mesmo texto;
   - o SHA-256 confere;
-  - toda imagem é referenciada e toda referência existe;
-  - `description` obrigatória, com 1 a 2.000 caracteres.
+  - `page` de 1 a 9.999, única no pacote e página (`page`/`sourcePages`) de alguma questão;
+  - SHA-256 único: a mesma foto não vale para duas páginas.
 - **Cota:** até 30 provas por conta (409 `EXAM_QUOTA_EXCEEDED`).
 
 **Motivo da recusa** (`INVALID_PACKAGE{reason}`, genérico, sem trecho do pacote):
 `TOO_LARGE`, `MALFORMED_JSON` (UTF-8, BOM, duplicado, profundidade, sintaxe),
 `UNEXPECTED_STRUCTURE` (campo extra, ausente, nulo ou de tipo errado; `format`),
 `INVALID_CONTENT` (limites, chaves, catálogo, letras, datas, textos), `MARKUP`,
-`INVALID_IMAGE` (Base64, mídia, SHA-256, referências, totais) e `OUTCOME_MISMATCH`.
+`INVALID_IMAGE` (Base64, mídia, SHA-256, página repetida ou sem questão, mesma foto em
+duas páginas, totais) e `OUTCOME_MISMATCH`.
 A profundidade conta como o script: o escalar mais interno também é um nível.
 
 **Digest:** SHA-256 do JSON canônico do pacote validado.
 
 - Chaves ordenadas, sem espaços, UTF-8.
-- Cada imagem é representada só pelo `sha256` e pelo `mediaType`.
+- Cada foto é representada só por `page`, `sha256` e `mediaType` (sem o Base64).
 - Vetores compartilhados entre Java e Python ficam em
   `skills/taken-exam-extraction/references/taken-exam-digest-vectors.json` (D11).
 - Casos de borda de aceitação/recusa compartilhados entre Java e Python ficam em
@@ -314,13 +341,17 @@ A migração é aditiva.
 - **`ed_question`:**
   - colunas `number`, `subject_key`, `answer_key`, `marked`, `outcome`;
   - `in_notebook` é uma coluna gerada;
-  - `payload` JSONB com enunciado, alternativas, tema, página, resolução e
-    referências de imagem;
+  - `payload` JSONB com tema, página, páginas de origem (`sourcePages`), enunciado,
+    alternativas, resolução e as fotos da questão (`photos[{page, sha256}]`);
   - CHECK de D5;
   - FK `(exam_id, owner_id)` com `ON DELETE CASCADE`.
 - **`ed_image`:** `(exam_id, sha256)`, mídia PNG/JPEG, `bytea` de até 1 MiB,
-  `ON DELETE CASCADE`. A deduplicação vale só dentro da prova.
-- **`ed_question_image`:** liga a questão às imagens.
+  `ON DELETE CASCADE`. Guarda as fotos das páginas, uma linha por foto.
+- **`ed_question_image`:** liga a questão às fotos das páginas dela, com a descrição
+  derivada "Foto da página N da prova" como texto alternativo. Uma foto pode ligar-se a
+  várias questões (mesma página). As fotos de páginas não usaram migração nova: a V18 já
+  versionada guarda bytes em `ed_image`, a ligação em `ed_question_image` e a página no
+  payload.
 - **`ed_retry`:** `owner_id`, `question_id`, `operation_id`, `chosen`, `correct`,
   `answered_at`, com unicidade de `(owner_id, operation_id)` e
   `ON DELETE CASCADE`.
@@ -360,12 +391,13 @@ A migração é aditiva.
 | `DELETE /api/v1/me/taken-exams/{id}` | 204 | 404 |
 | `GET /api/v1/me/exam-questions` | 200 `ExamQuestionPage` (filtros `examId`, `disciplineKey`, `subjectKey`, `topicId`, `outcome`, `notebook`, `page`, `size ≤ 50`) | 400 |
 | `GET /api/v1/me/exam-questions/{qid}` | 200 `ExamQuestionView` | 404 |
-| `GET /api/v1/me/exam-questions/{qid}/images/{sha256}` | 200 `ExamImageContent{sha256, mediaType, description, base64}` | 400, 404 |
+| `GET /api/v1/me/exam-questions/{qid}/images/{sha256}` | 200 `ExamImageContent{sha256, mediaType, description, base64}` (foto da página) | 400, 404 |
 | `POST /api/v1/me/exam-questions/{qid}/retries` | 201 `ExamRetryOutcome`; 200 em replay | 400, 404, 409 `CONFLICT` / `QUESTION_VOIDED`, 415 `UNSUPPORTED_MEDIA_TYPE` |
 | `GET /api/v1/me/exam-diagnosis` | 200 `ExamDiagnosisOverview` | — |
 | `GET /api/v1/me/exam-study-plan?examDate&minutesPerDay` | 200 `StudyPlan` | 400, 409 `NO_EXAM_DATA` |
 
-**Imagens:** a rota devolve JSON com Base64, não bytes. Isso preserva a regra
+**Fotos das páginas:** a rota devolve JSON com Base64, não bytes, e só para uma foto
+ligada à questão pedida. Isso preserva a regra
 ArchUnit de DTO record e o contrato de erro JSON, e evita content sniffing. O
 frontend cria um `Blob` e revoga a URL ao desmontar.
 
@@ -414,18 +446,22 @@ fechados com mapeadores explícitos; os opcionais vêm como `null`. No `openapi.
 
 - `ExamQuestionPage{items, page, size, total}`: ordem da prova importada mais recente e do número; `page` a partir de
   0, `size` de 1 a 50 (padrão 20).
-- `ExamQuestionView{id, examId, examTitle, answerKeySource, number, theme, page, discipline{key, name,
-  canonicalDisciplineId}, subject{key, name, canonicalTopicId}, statement, alternatives[], marked[], outcome,
-  markedIncludesKey, notebook, answer, resolution, retryCount}`:
-  - `statement` e `resolution` são `ExamTextBlock{text, images[{sha256, description}]}`; alternativas
-    `{letter, text, images}`;
+- `ExamQuestionView{id, examId, examTitle, answerKeySource, number, theme, page, sourcePages[], photos[],
+  discipline{key, name, canonicalDisciplineId}, subject{key, name, canonicalTopicId}, statement, alternatives[],
+  marked[], outcome, markedIncludesKey, notebook, answer, resolution, retryCount}`:
+  - `statement` e `resolution` são texto; alternativas `{letter, text}`;
+  - `sourcePages` são as páginas da questão (vazio sem `page`); `photos` são
+    `ExamSourcePhoto{page, sha256, description}`, as fotos dessas páginas que vieram no pacote, por página. Vêm
+    também na pendente: a foto é a prova com as marcações da pessoa, não o gabarito (a skill orienta a não escrever o
+    gabarito na foto);
   - `notebook` é `PENDING`, `RESOLVED` ou `NOT_IN_NOTEBOOK`;
   - `answer` é `ExamAnswer{letter, voided}` (letra nula com `voided=true` na anulada pela banca); `answer` e
     `resolution` vêm nulos enquanto `PENDING`;
   - `markedIncludesKey` (D5) só não é nulo em `ANNULLED_MULTIPLE_MARK`: diz se a letra certa estava entre as
     marcadas, também enquanto `PENDING`, sem revelar qual é. É derivado de `answer_key` e `marked` na leitura,
     sem coluna nova.
-- `ExamImageContent{sha256, mediaType, description, base64}`: `description` é o texto alternativo.
+- `ExamImageContent{sha256, mediaType, description, base64}`: `description` é o texto alternativo
+  ("Foto da página N da prova").
 - Nova tentativa: corpo `{operationId (UUID do cliente), chosenLetter}`; resposta `{questionId, operationId,
   chosenLetter, correct, correctLetter, resolution, notebook, answeredAt, replayed}`, sempre com a letra correta e a
   resolução, e `notebook` com a situação atual.
@@ -437,7 +473,7 @@ fechados com mapeadores explícitos; os opcionais vêm como `null`. No `openapi.
 
 **Erros do caderno e do plano:**
 
-- questão ou imagem de outro dono, inexistente ou não referenciada: 404 `NOT_FOUND`;
+- questão ou foto de outro dono, inexistente ou não ligada à questão: 404 `NOT_FOUND`;
 - `sha256` fora de `^[0-9a-f]{64}$`, filtro ou paginação inválidos, letra fora das alternativas, corpo inválido ou
   com campo extra: 400 `INVALID_REQUEST`;
 - mesmo `operationId` com outra questão ou letra: 409 `CONFLICT`;
@@ -466,17 +502,24 @@ records web sem tipos do núcleo).
   - `ExamImport`:
     - `<input type="file" accept="application/json">` com `FileReader`;
     - recusa no cliente acima de 12 MiB;
-    - resumo local (concurso, cargo, questões, imagens) e confirmação antes do envio;
+    - resumo local (concurso, cargo, questões, fotos das páginas) e confirmação antes do envio;
     - link "Baixar a skill de extração" e um resumo de como usar (D11).
   - `TakenExamList` e `ExamDiagnosisView`: visual de `SubjectReviewSummary.tsx`, com
     selo da origem do gabarito e exclusão com confirmação.
-  - `ExamQuestionList`, `ExamQuestionCard` e `ExamImage`: Blob URL com
-    `alt = description`.
+  - `ExamQuestionList`, `ExamQuestionCard` e `ExamImage` (`ExamPagePhoto`,
+    `ExamSourcePhotos`):
+    - texto simples do enunciado, das alternativas e da resolução;
+    - fotos das páginas sempre visíveis, também na pendente, com rótulo "Página N",
+      `alt = description`, botão "Ampliar a foto da página N" (tamanho original, com
+      rolagem no quadro) e Blob URL revogada ao desmontar ou trocar;
+    - sem nenhuma foto: "Sem foto da página de origem: confira a transcrição com a
+      prova."; questão em várias páginas lista as páginas sem foto.
   - `ExamRetry`:
     - percorre as pendentes;
     - usa a marcação de alternativas de `AttemptPractice.tsx`;
     - `operationId` vem de `crypto.randomUUID()` e é reaproveitado ao repetir;
-    - o gabarito só aparece depois da resposta.
+    - o gabarito, a resolução e a foto da página só aparecem depois da resposta: antes,
+      só o texto (a foto mostra a marcação original da pessoa).
   - `StudyPlanView`: data da prova e horas por dia; lista por dia.
 - **Links do plano:**
   - aula: `updateRoute({ area: 'lessons', topicId })`, só se a aula existir;
@@ -509,11 +552,12 @@ skills/taken-exam-extraction/
     package-format.md           # contrato do POST /api/v1/me/taken-exams, em prosa
     taken-exam-package.v1.schema.json   # JSON Schema 2020-12 do pacote
     catalog.md                  # disciplinas e assuntos canônicos (P01–S11) e cargos
-    extraction-rules.md         # transcrição, marcações, gabarito, imagens, privacidade
+    extraction-rules.md         # transcrição, marcações, gabarito, fotos das páginas, privacidade
   scripts/
     taken_exam_package.py       # build/validate, só biblioteca padrão (fonte única)
   examples/
-    exam.json                   # exemplo sintético antes do build (imagens por caminho)
+    exam.json                   # exemplo sintético antes do build (fotos por caminho)
+    paginas/                    # fotos sintéticas das páginas 2 e 3 do exemplo (PNG)
     taken-exam-package.json     # o mesmo exemplo pronto para importar
 ```
 
@@ -537,19 +581,21 @@ skills/taken-exam-extraction/
 5. **Classificação:** mapear disciplinas e assuntos para o catálogo canônico de
    `references/catalog.md` quando houver correspondência. Quando não houver, criar um
    assunto próprio sem canônico.
-6. **Imagens:**
-   - Recortar figuras, tirinhas e gráficos quando a ferramenta conseguir. Se não
-     conseguir, usar a página inteira.
-   - Cada imagem precisa de uma descrição acessível.
-   - Respeitar os limites de 1 MiB por imagem e 8 MiB no total, reduzindo a imagem se
-     for preciso.
+6. **Fotos das páginas:**
+   - Enviar a foto original de cada página que tem questão, sem recortar nem editar o
+     conteúdo e sem escrever o gabarito nela; capa e folha de respostas ficam de fora.
+   - Figuras, tabelas e gráficos são descritos no texto da questão (`[Figura: …]`).
+   - Questão que continua na página seguinte declara `sourcePages`.
+   - Respeitar 1 MiB por foto e 8 MiB no total, reduzindo a foto (ex.: lado maior de
+     1.600 px, JPEG com qualidade 75–85) se for preciso.
+   - As fotos são opcionais: sem elas, o app avisa que a questão está sem fonte.
 7. **Resolução:** opcional, passo a passo, marcada como gerada por IA.
-8. **Pacote:** gerar o `exam.json`, com imagens por caminho relativo, e rodar
+8. **Pacote:** gerar o `exam.json`, com fotos por página e caminho relativo, e rodar
    `python -I scripts/taken_exam_package.py build <pasta> --out pacote.json`. Em
    seguida, rodar `validate`.
    - Assistente sem execução de código: entrega só o `exam.json` e o comando para a
      pessoa rodar.
-   - Prova sem imagens: o pacote pode ser gerado diretamente.
+   - Prova sem fotos: o pacote pode ser gerado diretamente.
 9. **Conferência humana:** a checklist confere número de questões, marcações, gabarito
    e assuntos. Depois disso, importar em **Minhas provas**.
 10. **Privacidade:** não publicar a prova nem o pacote; guardá-los em pasta privada.
@@ -618,8 +664,11 @@ skills/taken-exam-extraction/
   - rota `#/provas`;
   - limpeza ao trocar de identidade;
   - gabarito oculto até responder;
-  - Blob URL revogada;
+  - Blob URL revogada; foto com rótulo da página, texto alternativo e ampliação;
+  - aviso de questão sem foto; questão em várias páginas;
+  - em Refazer erradas, sem foto antes da resposta e com foto depois;
   - links condicionais do plano.
 - **Playwright real (`e2e/exam-diagnosis.real.spec.ts`):** importar → diagnóstico →
-  refazer → resolver → plano → prática; segunda conta não vê a prova; 360 px. Um
-  passo no CI roda esse teste.
+  refazer (foto só depois da resposta) → resolver → plano → prática → Questões de provas
+  com fotos e aviso de sem fonte; segunda conta não vê a prova nem as fotos (404); 360 e
+  1.440 px. Um passo no CI roda esse teste.

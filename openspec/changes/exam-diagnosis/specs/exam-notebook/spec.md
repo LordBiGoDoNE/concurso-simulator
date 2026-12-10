@@ -7,7 +7,8 @@
 A área Minhas provas SHALL ter a seção Questões de provas.
 
 - **Conteúdo:** todas as questões importadas pela conta, de todas as provas, com
-  enunciado, alternativas, imagens, marcação, resultado, assunto e prova de origem.
+  enunciado, alternativas, fotos das páginas de origem, marcação, resultado, assunto
+  e prova de origem.
 - **Crescimento:** a seção cresce a cada prova importada.
 - **Filtros:** prova, disciplina, assunto da prova, assunto canônico, resultado e
   situação no caderno.
@@ -17,17 +18,34 @@ A área Minhas provas SHALL ter a seção Questões de provas.
 - **WHEN** a conta tem duas provas importadas e filtra pelo assunto canônico P07
 - **THEN** vê as questões de concordância das duas provas, com a prova de origem de cada uma
 
-### Requirement: Imagens privadas da questão
+### Requirement: Fotos privadas das páginas da questão
 
-As imagens das questões SHALL ser servidas somente ao dono.
+As fotos originais das páginas da prova SHALL ser a fonte da verdade da questão e
+SHALL ser servidas somente ao dono.
 
-- **Formato:** JSON com Base64, `no-store` e a descrição usada como texto
-  alternativo.
-- **Outro dono:** imagem de outra prova ou de outra conta MUST receber 404.
+- **Formato:** JSON com Base64, `no-store` e a descrição "Foto da página N da prova"
+  usada como texto alternativo.
+- **Exibição:** em Questões de provas, cada foto SHALL aparecer com o rótulo
+  "Página N" e poder ser ampliada a um tamanho legível, também na questão pendente
+  (a foto mostra a prova com as marcações da pessoa, não o gabarito).
+- **Sem fonte:** a questão sem nenhuma foto SHALL mostrar o aviso "Sem foto da página
+  de origem: confira a transcrição com a prova." A questão em várias páginas SHALL
+  indicar as páginas sem foto.
+- **Outro dono:** foto de outra prova, de outra conta ou não ligada à questão MUST
+  receber 404.
 
-#### Scenario: Tirinha na questão
-- **WHEN** o dono abre uma questão com tirinha
-- **THEN** vê a imagem com o texto alternativo da descrição
+#### Scenario: Questão com foto da página
+- **WHEN** o dono abre uma questão da página 2, cuja foto veio no pacote
+- **THEN** vê a foto com o rótulo "Página 2" e o texto alternativo "Foto da página 2 da prova"
+- **AND** pode ampliá-la
+
+#### Scenario: Questão sem foto
+- **WHEN** o dono abre uma questão cuja página não tem foto
+- **THEN** vê o aviso "Sem foto da página de origem: confira a transcrição com a prova."
+
+#### Scenario: Foto de outra conta
+- **WHEN** outra conta pede a foto de uma questão que não é dela
+- **THEN** recebe 404
 
 ### Requirement: Caderno de erros
 
@@ -57,11 +75,18 @@ resolução e a nova situação no caderno.
   banca MUST receber 409.
 - **Prova intacta:** uma nova tentativa MUST NOT alterar o resultado original da
   prova.
+- **Foto depois da resposta:** em Refazer erradas, antes de responder a pessoa vê só o
+  texto da questão; a foto da página (com a marcação original) SHALL aparecer somente
+  depois da resposta, junto da correção.
 
 #### Scenario: Acertar uma pendente
 - **WHEN** a pessoa responde corretamente uma questão pendente
-- **THEN** vê que acertou, a letra correta e a resolução
+- **THEN** vê que acertou, a letra correta, a resolução e a foto da página de origem
 - **AND** a questão passa a resolvida, enquanto o diagnóstico da prova continua com o resultado original
+
+#### Scenario: Antes de responder
+- **WHEN** a pessoa abre uma pendente em Refazer erradas e ainda não respondeu
+- **THEN** vê o enunciado e as alternativas em texto, sem a foto da página, o gabarito nem a resolução
 
 #### Scenario: Errar de novo
 - **WHEN** a pessoa erra de novo

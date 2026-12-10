@@ -34,7 +34,8 @@ Issue: [#308](https://github.com/LordBiGoDoNE/concurso-simulator/issues/308).
 ## 1. Domínio: provas, resultado, catálogo e caderno
 
 - [x] 1.1 VOs (D3, D5): `ExamMetadata`, `AnswerKeySource`, `Letter`, `AnswerKey`,
-  `MarkedAnswer`, `ExamText`/`ImageRef`, `PackageDigest`.
+  `MarkedAnswer`, `ExamText`/`ImageRef`, `PackageDigest`. (Na rodada do teste do
+  usuário, `ImageRef` deu lugar às fotos das páginas: ver 12.)
 - [x] 1.2 `QuestionOutcome.of`, com teste de todas as combinações.
 - [x] 1.3 Agregado `TakenExam` e `ExamQuestion`, com suas invariantes.
 - [x] 1.4 `ExamDiscipline`/`ExamSubject` e o Domain Service `CatalogMerge` (D4).
@@ -190,3 +191,25 @@ Issue: [#308](https://github.com/LordBiGoDoNE/concurso-simulator/issues/308).
   - conferir o plano.
 - [ ] 11.3 Revisão final, `review.md`, roteiro de teste do usuário (se houver) e o
   pacote para aprovação, conforme as regras globais.
+
+## 12. Rodada do teste do usuário: fotos das páginas (decisão de 2026-12-10), depende de 11
+
+Achado do teste do usuário: as imagens do pacote eram recortes de figuras; passam a ser
+as fotos originais das páginas da prova, fonte da verdade de cada questão (D3). Sem
+migração nova: reaproveita `ed_image` e `ed_question_image` da V18.
+
+- [x] 12.1 Formato (D3): `images[{page, sha256, mediaType, base64}]`, uma foto por
+  página, opcional; `sourcePages` para a questão em várias páginas; enunciado,
+  alternativas e resolução em texto simples; recusa de foto órfã, página repetida e
+  mesma foto em duas páginas; digest com `page`. JSON Schema, vetores, casos de
+  paridade e exemplos sintéticos (fotos PNG geradas, sem foto real).
+- [x] 12.2 Skill: `SKILL.md`, referências, `build`/`validate` com orientação de
+  compressão e o resumo das questões sem foto; zip regenerado.
+- [x] 12.3 Backend: domínio (`ExamText` só texto, `SourcePhoto`, `PagePhoto`,
+  `sourcePages`), validador, persistência (payload e ligações), DTOs e `openapi.yaml`,
+  com testes (pacote com fotos, sem foto, várias páginas, recusas, outro dono 404).
+- [x] 12.4 Frontend: foto com rótulo "Página N", texto alternativo, ampliação e Blob
+  URL revogada; aviso de sem fonte; em Refazer erradas, foto só depois da resposta;
+  Vitest e Playwright (`exam-workspace.spec.ts` em 360/1.440 px e
+  `exam-diagnosis.real.spec.ts`).
+- [x] 12.5 Spec, proposta, design e `docs/exam-diagnosis.md` atualizados.

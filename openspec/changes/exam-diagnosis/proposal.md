@@ -29,7 +29,9 @@ O usuário pediu em 2026-12-09 uma funcionalidade para:
 
 - **Importação de provas realizadas (`taken-exam-package/v1`).**
   - A extração das páginas é feita **fora do app**. O resultado é um pacote JSON
-    com metadados, catálogo, questões, gabarito, marcações e imagens em Base64.
+    com metadados, catálogo, questões em texto simples, gabarito, marcações e,
+    opcionalmente, as fotos originais das páginas da prova em Base64, como fonte da
+    verdade de cada questão (decisão do usuário de 2026-12-10; sem recortes de figuras).
   - A pessoa escolhe o arquivo na nova área **Minhas provas**, confere um resumo e
     confirma. O frontend envia JSON; não há upload multipart.
   - A importação é idempotente pelo digest do pacote.
@@ -43,7 +45,7 @@ O usuário pediu em 2026-12-09 uma funcionalidade para:
   - Testes mantêm schema, catálogo e exemplos em sincronia com a API.
   - Fica disponível no GitHub e como zip para baixar na tela de importação do app.
 - **Questões privadas por conta.**
-  - As questões e imagens da banca só são visíveis ao dono.
+  - As questões e as fotos das páginas só são visíveis ao dono.
   - Nunca entram no acervo, nos simulados de outras pessoas nem no Pages.
   - Exigem **conta logada** (Google ou ADM). Visitante vê só o convite para entrar.
 - **Catálogo próprio das provas.**
@@ -97,7 +99,7 @@ O usuário pediu em 2026-12-09 uma funcionalidade para:
 
 - `taken-exam-import`: pacote de prova realizada, importação privada, catálogo
   próprio, diagnóstico por prova, listagem e exclusão.
-- `exam-notebook`: seção Questões de provas, imagens privadas, caderno de erros e
+- `exam-notebook`: seção Questões de provas, fotos privadas das páginas, caderno de erros e
   modo Refazer erradas, diagnóstico consolidado.
 - `exam-study-plan`: política `exam-study-plan/v1` e sua apresentação com links para
   aula, prática e simulado de reforço.

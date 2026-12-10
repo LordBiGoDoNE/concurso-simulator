@@ -35,7 +35,9 @@ em `openspec/changes/exam-diagnosis/specs/` (`taken-exam-import`, `exam-notebook
    próprio assistente (Claude Code, Claude.ai, OpenCode, Codex ou como instruções de um GPT
    personalizado; ver o README da skill) e entrega o PDF ou as fotos da prova, as
    marcações e, se houver, o gabarito oficial. A skill transcreve, classifica e escreve um
-   `exam.json` numa pasta privada.
+   `exam.json` numa pasta privada, com as fotos originais das páginas que têm questão
+   (opcionais; reduzidas a até 1 MiB cada, sem editar o conteúdo nem escrever o gabarito
+   nelas).
 3. **Gerar e validar o pacote.** Com Python 3.10+ (só biblioteca padrão):
 
    ```sh
@@ -47,7 +49,7 @@ em `openspec/changes/exam-diagnosis/specs/` (`taken-exam-import`, `exam-notebook
    digest). A pessoa confere a checklist da skill: número de questões, marcações,
    gabarito e assuntos.
 4. **Importar.** Em **Provas**, escolher o arquivo `.json` (até 12 MiB). O app lê o
-   arquivo no navegador, mostra um resumo (concurso, cargo, questões, imagens) e só envia
+   arquivo no navegador, mostra um resumo (concurso, cargo, questões, fotos das páginas) e só envia
    depois de "Confirmar importação". O envio é JSON (`POST /api/v1/me/taken-exams`), sem
    upload multipart.
 5. **Diagnóstico.** "Ver diagnóstico" mostra acertos, erros, brancos, duplas marcações e
@@ -57,9 +59,13 @@ em `openspec/changes/exam-diagnosis/specs/` (`taken-exam-import`, `exam-notebook
    prioritários, as pendentes e resolvidas do caderno por assunto e o aviso quando alguma
    prova tem gabarito preliminar ou não oficial.
 6. **Questões de provas.** Todas as questões importadas, com filtros por prova,
-   disciplina, assunto, resultado e situação no caderno, e as imagens da questão.
-7. **Refazer erradas.** Percorre as questões pendentes do caderno; o gabarito e a
-   resolução só aparecem depois da resposta, corrigida no servidor.
+   disciplina, assunto, resultado e situação no caderno. Cada questão mostra a foto da
+   página de origem ("Página N", com botão para ampliar), também na pendente: é a fonte
+   da verdade para conferir a transcrição. Sem foto, aparece "Sem foto da página de
+   origem: confira a transcrição com a prova."
+7. **Refazer erradas.** Percorre as questões pendentes do caderno; antes da resposta só o
+   texto. O gabarito, a resolução e a foto da página só aparecem depois da resposta,
+   corrigida no servidor.
 8. **Plano.** A pessoa informa a data da próxima prova e o tempo de estudo por dia; o app
    monta o cronograma até a véspera.
 9. **Estudar pelos links do plano.** Cada atividade de assunto com vínculo canônico leva à
@@ -78,13 +84,18 @@ com o JSON Schema `taken-exam-package.v1.schema.json` ao lado. Resumo (D3):
 
 - **Conteúdo:** metadados da prova (chave, título, concurso, banca, ano, cargo, data,
   cargo canônico opcional, origem do gabarito), disciplinas e assuntos declarados pela
-  prova, questões (enunciado, alternativas, gabarito ou anulação pela banca, marcações,
-  tema, página, resolução opcional) e imagens PNG/JPEG em Base64.
+  prova, questões (enunciado e alternativas em texto simples, gabarito ou anulação pela
+  banca, marcações, tema, página, páginas de origem `sourcePages` para a questão em várias
+  páginas, resolução opcional) e, opcionalmente, as fotos originais das páginas
+  (`images[{page, sha256, mediaType, base64}]`, PNG/JPEG, uma por página). Não há recorte
+  de figura: figuras e tabelas são descritas no texto e conferidas na foto.
+- **Fotos das páginas:** a página de cada foto precisa ser página de alguma questão; foto
+  de página sem questão, duas fotos da mesma página e a mesma foto em duas páginas são
+  recusadas (`INVALID_IMAGE`). O texto alternativo é "Foto da página N da prova".
 - **Origem do gabarito:** `OFFICIAL_FINAL`, `OFFICIAL_PRELIMINARY` ou `UNOFFICIAL`. Com
   `UNOFFICIAL`, o app mostra "Gabarito não oficial: confira com o gabarito da banca".
 - **Limites:** corpo até 12 MiB; 1 a 20 disciplinas, 1 a 200 assuntos e 1 a 200
-  questões; 2 a 10 alternativas; até 120 imagens, 1 MiB cada, 8 MiB no total e 8 por
-  bloco; textos sem HTML/marcação e sem caracteres de controle (exceto `\n` e `\t`).
+  questões; 2 a 10 alternativas; até 120 fotos, 1 MiB cada e 8 MiB no total; textos sem HTML/marcação e sem caracteres de controle (exceto `\n` e `\t`).
 - **JSON estrito:** UTF-8 sem BOM, sem campos extras, duplicados ou `null`, profundidade
   até 32. Recusa com 400 `INVALID_PACKAGE{reason}` genérico, sem trecho do pacote.
 - **Idempotência:** o digest é o SHA-256 do JSON canônico. O mesmo pacote de novo
@@ -131,7 +142,7 @@ com o JSON Schema `taken-exam-package.v1.schema.json` ao lado. Resumo (D3):
 As provas da banca são guardadas **apenas** para a conta que as importou, para estudo
 próprio (D1).
 
-- Questões, imagens, marcações e tentativas são privadas por conta. Recurso de outra
+- Questões, fotos das páginas, marcações e tentativas são privadas por conta. Recurso de outra
   conta responde 404, igual a inexistente. Todas as respostas têm `Cache-Control:
   no-store`.
 - O conteúdo importado nunca entra no acervo (`qb_*`), na API pública, nos simulados ou
@@ -151,11 +162,11 @@ próprio (D1).
   automática nem exclusão de conta nesta change.
 - **Exclusão definitiva:** "Excluir prova" pede confirmação e chama
   `DELETE /api/v1/me/taken-exams/{id}`. Apaga em cascata a prova, as questões, as
-  imagens e as novas tentativas dela, além das disciplinas e assuntos que nenhuma outra
+  fotos das páginas e as novas tentativas dela, além das disciplinas e assuntos que nenhuma outra
   prova da conta usa. Não pode ser desfeita no app; para ter a prova de volta, é preciso
   importar o pacote de novo. Outras provas e contas não são afetadas.
 - **Backups:** o dump do PostgreSQL inclui as tabelas `ed_*` (schema 18) com o texto das
-  questões e as imagens. A exclusão **não** apaga backups já feitos: as cópias continuam
+  questões e as fotos das páginas. A exclusão **não** apaga backups já feitos: as cópias continuam
   com a prova até serem removidas.
   - Local: `python scripts/local_app.py backup` grava em `infra/local-app/.local/backups/`
     ([procedimento](../infra/local-app/README.md)).
@@ -194,7 +205,7 @@ próprio (D1).
 | `DELETE /api/v1/me/taken-exams/{id}` | exclusão definitiva |
 | `GET /api/v1/me/exam-questions` | Questões de provas, com filtros e paginação |
 | `GET /api/v1/me/exam-questions/{questionId}` | uma questão |
-| `GET /api/v1/me/exam-questions/{questionId}/images/{sha256}` | imagem em JSON com Base64 |
+| `GET /api/v1/me/exam-questions/{questionId}/images/{sha256}` | foto da página em JSON com Base64 |
 | `POST /api/v1/me/exam-questions/{questionId}/retries` | nova tentativa (Refazer erradas) |
 | `GET /api/v1/me/exam-diagnosis` | diagnóstico consolidado e progresso do caderno |
 | `GET /api/v1/me/exam-study-plan?examDate&minutesPerDay` | plano de ação |

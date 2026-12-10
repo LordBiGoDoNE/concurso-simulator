@@ -35,8 +35,9 @@ estudo próprio.
   indistinguível de inexistente.
 - **Dados reais fora do Git:** o repositório só versiona exemplos sintéticos. A pasta
   local `provas-privadas/` fica no `.gitignore`.
-- **Retenção:** a exclusão apaga do banco. Backups locais e da VPS mantêm cópias até
-  a rotação, e isso fica documentado em `docs/exam-diagnosis.md`.
+- **Retenção:** a exclusão apaga do banco. Backups locais e da VPS já feitos mantêm
+  cópias até o operador apagá-los (as ferramentas não fazem rotação automática), e
+  isso fica documentado em `docs/exam-diagnosis.md`.
 
 ## D2. Identidade: somente conta
 

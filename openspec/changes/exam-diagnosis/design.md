@@ -229,7 +229,8 @@ presence  = (r + 1) / (E + 1)
 priority  = frequency × missRate × presence
 ```
 
-- A prioridade é comparada por multiplicação cruzada, sem ponto flutuante.
+- A prioridade é comparada por multiplicação cruzada, sem ponto flutuante. `frequency`
+  não é normalizada, então a prioridade pode passar de 1.
 - Desempate, em ordem: `p` desc, `m` desc, `r` desc, assunto com canônico primeiro,
   `disciplineKey` asc, `subjectKey` asc.
 - Um assunto é **FOCO** quando `m > 0`; com `m = 0`, é **MANUTENÇÃO**.
@@ -241,7 +242,7 @@ priority  = frequency × missRate × presence
 | 1 | `LIGHT_REVIEW` |
 | 2 | `MOCK_EXAM`, `LIGHT_REVIEW` |
 | 3–13 | `MOCK_EXAM` (N−1), `LIGHT_REVIEW` (N) |
-| ≥ 14 | `MOCK_EXAM` (N−2), `MOCK_REVIEW` (N−1), `LIGHT_REVIEW` (N); também `MOCK_EXAM` a cada 7º dia da fase principal |
+| ≥ 14 | `MOCK_EXAM` (N−2), `MOCK_REVIEW` (N−1), `LIGHT_REVIEW` (N); também `MOCK_EXAM` a cada 7º dia da fase principal, exceto o último dia dela (N−3), para não haver dois simulados seguidos |
 
 - **`LIGHT_REVIEW`:** até 60 minutos, só os 5 primeiros assuntos, sem questão nova.
 - **`MOCK_EXAM`:** até 180 minutos.
@@ -249,7 +250,11 @@ priority  = frequency × missRate × presence
   - `topicIds` são os canônicos dos até 8 primeiros assuntos de FOCO.
   - `roleId` é o `canonicalRoleId` da prova mais recente que tiver um; se nenhuma
     tiver, a pessoa escolhe o cargo no composer.
-  - O tempo que sobrar no dia vai para `NOTEBOOK`.
+  - O tempo que sobrar no dia vai para `NOTEBOOK` (caderno geral, sem assunto).
+- **`MOCK_REVIEW`:** correção do simulado, até 90 minutos; o resto do dia vai para
+  `NOTEBOOK` geral.
+- **N:** `examDate − today`, em dias. "Faltam 7 dias" contando hoje como o primeiro
+  dia significa prova no 7º dia: N = 6.
 
 **Distribuição**
 
@@ -258,6 +263,9 @@ priority  = frequency × missRate × presence
 - O tempo é proporcional à prioridade, em blocos de 15 minutos, pelo maior resto.
 - Cada assunto tem no mínimo 60 minutos e no máximo 35% de `T`. O teto é dispensado
   quando K = 1. O excedente é redistribuído de forma determinística.
+- Com poucos assuntos, 35% não cobre `T` (ex.: K = 2). Por isso o teto efetivo, em
+  blocos, é `max(⌊35% · B⌋, ⌈B / K⌉)`, com `B = T/15`: todo o tempo de estudo é
+  distribuído.
 - Sem FOCO, os assuntos de MANUTENÇÃO entram em rodízio de prática.
 
 **Sessões** (no máximo 60 minutos cada)
@@ -265,8 +273,8 @@ priority  = frequency × missRate × presence
 - **Prazo ≥ 14 dias:** começa com `LESSON` de 45 minutos quando há canônico. Depois
   vem `NOTEBOOK` enquanto houver pendentes (6 min por pendente, arredondado para 15).
   O resto é `PRACTICE`.
-- **Prazo menor:** `NOTEBOOK` primeiro, depois `PRACTICE`. `LESSON` só entra se
-  `missRate ≥ 0,6`.
+- **Prazo menor:** `LESSON` só entra se `missRate ≥ 0,6` e, quando entra, vem primeiro.
+  Depois vem `NOTEBOOK` e, por fim, `PRACTICE`.
 - **Assunto sem canônico:** recebe `NOTEBOOK` e `STUDY` (sem link). Nunca recebe
   `LESSON`, `PRACTICE` nem entra no simulado.
 
@@ -351,8 +359,8 @@ A migração é aditiva.
 | `DELETE /api/v1/me/taken-exams/{id}` | 204 | 404 |
 | `GET /api/v1/me/exam-questions` | 200 `ExamQuestionPage` (filtros `examId`, `disciplineKey`, `subjectKey`, `topicId`, `outcome`, `notebook`, `page`, `size ≤ 50`) | 400 |
 | `GET /api/v1/me/exam-questions/{qid}` | 200 `ExamQuestionView` | 404 |
-| `GET /api/v1/me/exam-questions/{qid}/images/{sha256}` | 200 `ImageContent{mediaType, sha256, description, base64}` | 404 |
-| `POST /api/v1/me/exam-questions/{qid}/retries` | 201 `RetryOutcome`; 200 em replay | 400, 404, 409 `CONFLICT` |
+| `GET /api/v1/me/exam-questions/{qid}/images/{sha256}` | 200 `ExamImageContent{sha256, mediaType, description, base64}` | 400, 404 |
+| `POST /api/v1/me/exam-questions/{qid}/retries` | 201 `ExamRetryOutcome`; 200 em replay | 400, 404, 409 `CONFLICT` / `QUESTION_VOIDED`, 415 `UNSUPPORTED_MEDIA_TYPE` |
 | `GET /api/v1/me/exam-diagnosis` | 200 `ExamDiagnosisOverview` | — |
 | `GET /api/v1/me/exam-study-plan?examDate&minutesPerDay` | 200 `StudyPlan` | 400, 409 `NO_EXAM_DATA` |
 
@@ -396,6 +404,41 @@ com mapeadores explícitos:
 - Erros: `INVALID_PACKAGE{reason}`; 409 `{error, conflicts?}`, com `conflicts`
   (`discipline:chave` ou `subject:chave`, até 20) só em `CATALOG_CONFLICT`.
 - Parâmetro de consulta inesperado e ID fora do formato UUID: 400 `INVALID_REQUEST`.
+
+**DTOs do caderno e do plano (decisão do grupo 7):** `ExamNotebookContracts` em `examdiagnosis.web`, records
+fechados com mapeadores explícitos; os opcionais vêm como `null`. No `openapi.yaml`, o corpo do POST é
+`ExamRetryRequest` e a resposta, `ExamRetryOutcome` (no Java, `RetryRequest` e `RetryOutcome`).
+
+- `ExamQuestionPage{items, page, size, total}`: ordem da prova importada mais recente e do número; `page` a partir de
+  0, `size` de 1 a 50 (padrão 20).
+- `ExamQuestionView{id, examId, examTitle, answerKeySource, number, theme, page, discipline{key, name,
+  canonicalDisciplineId}, subject{key, name, canonicalTopicId}, statement, alternatives[], marked[], outcome,
+  notebook, answer, resolution, retryCount}`:
+  - `statement` e `resolution` são `ExamTextBlock{text, images[{sha256, description}]}`; alternativas
+    `{letter, text, images}`;
+  - `notebook` é `PENDING`, `RESOLVED` ou `NOT_IN_NOTEBOOK`;
+  - `answer` é `ExamAnswer{letter, voided}` (letra nula com `voided=true` na anulada pela banca); `answer` e
+    `resolution` vêm nulos enquanto `PENDING`.
+- `ExamImageContent{sha256, mediaType, description, base64}`: `description` é o texto alternativo.
+- Nova tentativa: corpo `{operationId (UUID do cliente), chosenLetter}`; resposta `{questionId, operationId,
+  chosenLetter, correct, correctLetter, resolution, notebook, answeredAt, replayed}`, sempre com a letra correta e a
+  resolução, e `notebook` com a situação atual.
+- `ExamDiagnosisOverview{diagnosis: ExamDiagnosisMetrics, notebook: ExamNotebookProgress{pending, resolved,
+  subjects[{key, pending, resolved}]}}`: `subjects` só com os assuntos que têm questão no caderno, na ordem do
+  diagnóstico; resolvidas = erros + brancos + duplas marcações − pendentes.
+- `StudyPlan` segue a saída de D7: opcionais nulos, `priority` como texto decimal com 3 casas (só exibição) e
+  `class` (`FOCUS`/`MAINTENANCE`).
+
+**Erros do caderno e do plano:**
+
+- questão ou imagem de outro dono, inexistente ou não referenciada: 404 `NOT_FOUND`;
+- `sha256` fora de `^[0-9a-f]{64}$`, filtro ou paginação inválidos, letra fora das alternativas, corpo inválido ou
+  com campo extra: 400 `INVALID_REQUEST`;
+- mesmo `operationId` com outra questão ou letra: 409 `CONFLICT`;
+- questão anulada pela banca: 409 `QUESTION_VOIDED`;
+- corpo que não é JSON: 415 `UNSUPPORTED_MEDIA_TYPE`;
+- plano: `examDate` (`AAAA-MM-DD`) e `minutesPerDay` obrigatórios e únicos; fora do formato ou da faixa de D7 é 400
+  `INVALID_REQUEST`, decidido pela aplicação (a faixa depende do relógio); sem provas, 409 `NO_EXAM_DATA`.
 
 **Contratos:** `backend/openapi.yaml` com schemas fechados; a fábrica `ApiRoute.delete`;
 `route-matrix.tsv` regenerado com justificativa; `ArchitectureTests`

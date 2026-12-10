@@ -1,5 +1,7 @@
 package br.com.concursosimulator.examdiagnosis.web;
 
+import br.com.concursosimulator.examdiagnosis.application.ExamNotebookFailure;
+import br.com.concursosimulator.examdiagnosis.application.StudyPlanFailure;
 import br.com.concursosimulator.examdiagnosis.application.TakenExamFailure;
 import br.com.concursosimulator.examdiagnosis.application.port.TakenExamPackageReader;
 import br.com.concursosimulator.shared.failure.TransientFailures;
@@ -11,20 +13,22 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.transaction.TransactionException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * Contrato de erro das provas realizadas: exceções nomeadas decidem o status; o resto é 500 sem eco. Nenhuma
- * resposta repete trecho do pacote, mensagem de exceção ou SQL.
+ * Contrato de erro das provas realizadas, das questões de provas, do caderno e do plano: exceções nomeadas decidem o
+ * status; o resto é 500 sem eco. Nenhuma resposta repete trecho do pacote, mensagem de exceção ou SQL.
  */
-@RestControllerAdvice(assignableTypes = TakenExamController.class)
+@RestControllerAdvice(
+        assignableTypes = {TakenExamController.class, ExamQuestionController.class, ExamStudyController.class})
 public class ExamFailureAdvice {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(ExamFailureAdvice.class);
 
-    /** Prova inexistente ou de outro dono, indistinguíveis. */
+    /** Prova, questão ou imagem inexistente ou de outro dono, indistinguíveis. */
     static final class NotFound extends RuntimeException {
         NotFound() {
-            super("Prova não encontrada", null, false, false);
+            super("Recurso não encontrado", null, false, false);
         }
     }
 
@@ -52,6 +56,30 @@ public class ExamFailureAdvice {
     @ExceptionHandler(NotFound.class)
     public ResponseEntity<ApiError> absent() {
         return ApiErrors.of(404, "NOT_FOUND");
+    }
+
+    /** Corpo JSON das novas tentativas; a importação já responde 415 no filtro de limites, antes do controller. */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiError> unsupportedMediaType() {
+        return ApiErrors.of(415, "UNSUPPORTED_MEDIA_TYPE");
+    }
+
+    @ExceptionHandler(ExamNotebookFailure.class)
+    public ResponseEntity<ApiError> notebook(ExamNotebookFailure e) {
+        return switch (e.code()) {
+            case NOT_FOUND -> absent();
+            case INVALID_ANSWER -> invalid();
+            case QUESTION_VOIDED -> ApiErrors.of(409, "QUESTION_VOIDED");
+            case OPERATION_CONFLICT -> ApiErrors.of(409, "CONFLICT");
+        };
+    }
+
+    @ExceptionHandler(StudyPlanFailure.class)
+    public ResponseEntity<ApiError> plan(StudyPlanFailure e) {
+        return switch (e.code()) {
+            case INVALID_INPUT -> invalid();
+            case NO_EXAM_DATA -> ApiErrors.of(409, "NO_EXAM_DATA");
+        };
     }
 
     @ExceptionHandler(TakenExamFailure.class)

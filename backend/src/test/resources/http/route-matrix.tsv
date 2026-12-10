@@ -28,6 +28,12 @@ POST	/api/v1/me/taken-exams	VISITOR	-	-	403	no-store	application/json;charset=IS
 GET	/api/v1/me/taken-exams	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
 GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-diagnosis	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+GET	/api/v1/me/exam-study-plan	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
 POST	/api/v1/admin/auth/login	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
 GET	/api/v1/admin/account	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
 POST	/api/v1/admin/account/password	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
@@ -47,6 +53,10 @@ PATCH	/api/v1/lesson-practices/00000000-0000-4000-8000-000000000001	VISITOR	-	-	
 POST	/api/v1/me/subject-review	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
 DELETE	/api/v1/me/taken-exams	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-diagnosis	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-study-plan	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/admin/account	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
 GET	/api/v1/admin/question-imports/preview	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
 DELETE	/api/v1/admin/questions/00000000-0000-4000-8000-000000000001	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}
@@ -62,6 +72,10 @@ GET	/api/v1/me/other	VISITOR	-	-	403	no-cache, no-store, max-age=0, must-revalid
 GET	/api/v1/me/taken-exams/	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 GET	/api/v1/me/taken-exams/not-a-uuid	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
 GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001/other	VISITOR	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
+GET	/api/v1/me/exam-questions/	VISITOR	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions/not-a-uuid	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	VISITOR	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	VISITOR	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/question-bank	VISITOR	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/question-bank/other	VISITOR	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/admin/other	VISITOR	-	-	403	no-store	-	-	-	<vazio>
@@ -146,6 +160,14 @@ GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	VISITOR_SESSION	
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	VISITOR_SESSION	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	VISITOR_SESSION	csrf	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	VISITOR_SESSION	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions	VISITOR_SESSION	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	VISITOR_SESSION	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	VISITOR_SESSION	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	VISITOR_SESSION	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	VISITOR_SESSION	csrf	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	VISITOR_SESSION	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-diagnosis	VISITOR_SESSION	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+GET	/api/v1/me/exam-study-plan	VISITOR_SESSION	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
 POST	/api/v1/admin/auth/login	VISITOR_SESSION	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 POST	/api/v1/admin/auth/login	VISITOR_SESSION	csrf	-	415	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNSUPPORTED_MEDIA_TYPE"}
 POST	/api/v1/admin/auth/login	VISITOR_SESSION	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
@@ -197,6 +219,16 @@ PUT	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	VISITOR_SESSION	
 DELETE	/api/v1/me/taken-exams	VISITOR_SESSION	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 DELETE	/api/v1/me/taken-exams	VISITOR_SESSION	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 DELETE	/api/v1/me/taken-exams	VISITOR_SESSION	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	VISITOR_SESSION	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	VISITOR_SESSION	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	VISITOR_SESSION	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	VISITOR_SESSION	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-diagnosis	VISITOR_SESSION	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-diagnosis	VISITOR_SESSION	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-diagnosis	VISITOR_SESSION	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-study-plan	VISITOR_SESSION	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-study-plan	VISITOR_SESSION	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-study-plan	VISITOR_SESSION	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/admin/account	VISITOR_SESSION	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/admin/account	VISITOR_SESSION	csrf	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
 PUT	/api/v1/admin/account	VISITOR_SESSION	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
@@ -220,6 +252,10 @@ GET	/api/v1/me/other	VISITOR_SESSION	-	-	403	no-cache, no-store, max-age=0, must
 GET	/api/v1/me/taken-exams/	VISITOR_SESSION	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 GET	/api/v1/me/taken-exams/not-a-uuid	VISITOR_SESSION	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
 GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001/other	VISITOR_SESSION	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
+GET	/api/v1/me/exam-questions/	VISITOR_SESSION	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions/not-a-uuid	VISITOR_SESSION	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	VISITOR_SESSION	-	-	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	VISITOR_SESSION	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/question-bank	VISITOR_SESSION	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/question-bank/other	VISITOR_SESSION	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/admin/other	VISITOR_SESSION	-	-	403	no-store	-	-	-	<vazio>
@@ -324,6 +360,14 @@ GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ACCOUNT	-	-	404	
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ACCOUNT	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ACCOUNT	csrf	-	404	no-store	application/json	-	-	{"error":"NOT_FOUND"}
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ACCOUNT	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions	ACCOUNT	-	-	200	no-store	application/json	-	-	<corpo>
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ACCOUNT	-	-	404	no-store	application/json	-	-	{"error":"NOT_FOUND"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	ACCOUNT	-	-	404	no-store	application/json	-	-	{"error":"NOT_FOUND"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ACCOUNT	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ACCOUNT	csrf	-	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ACCOUNT	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-diagnosis	ACCOUNT	-	-	200	no-store	application/json	-	-	<corpo>
+GET	/api/v1/me/exam-study-plan	ACCOUNT	-	-	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}
 POST	/api/v1/admin/auth/login	ACCOUNT	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 POST	/api/v1/admin/auth/login	ACCOUNT	csrf	-	415	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNSUPPORTED_MEDIA_TYPE"}
 POST	/api/v1/admin/auth/login	ACCOUNT	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
@@ -375,6 +419,16 @@ PUT	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ACCOUNT	csrf-inv
 DELETE	/api/v1/me/taken-exams	ACCOUNT	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 DELETE	/api/v1/me/taken-exams	ACCOUNT	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 DELETE	/api/v1/me/taken-exams	ACCOUNT	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ACCOUNT	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ACCOUNT	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ACCOUNT	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ACCOUNT	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-diagnosis	ACCOUNT	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-diagnosis	ACCOUNT	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-diagnosis	ACCOUNT	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-study-plan	ACCOUNT	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-study-plan	ACCOUNT	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-study-plan	ACCOUNT	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/admin/account	ACCOUNT	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/admin/account	ACCOUNT	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/admin/account	ACCOUNT	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
@@ -398,6 +452,10 @@ GET	/api/v1/me/other	ACCOUNT	-	-	403	no-cache, no-store, max-age=0, must-revalid
 GET	/api/v1/me/taken-exams/	ACCOUNT	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 GET	/api/v1/me/taken-exams/not-a-uuid	ACCOUNT	-	-	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}
 GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001/other	ACCOUNT	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
+GET	/api/v1/me/exam-questions/	ACCOUNT	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions/not-a-uuid	ACCOUNT	-	-	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	ACCOUNT	-	-	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	ACCOUNT	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/question-bank	ACCOUNT	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/question-bank/other	ACCOUNT	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/admin/other	ACCOUNT	-	-	403	no-store	-	-	-	<vazio>
@@ -502,6 +560,14 @@ GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ADMIN	-	-	404	no
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ADMIN	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ADMIN	csrf	-	404	no-store	application/json	-	-	{"error":"NOT_FOUND"}
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ADMIN	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions	ADMIN	-	-	200	no-store	application/json	-	-	<corpo>
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN	-	-	404	no-store	application/json	-	-	{"error":"NOT_FOUND"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	ADMIN	-	-	404	no-store	application/json	-	-	{"error":"NOT_FOUND"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN	csrf	-	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-diagnosis	ADMIN	-	-	200	no-store	application/json	-	-	<corpo>
+GET	/api/v1/me/exam-study-plan	ADMIN	-	-	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}
 POST	/api/v1/admin/auth/login	ADMIN	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 POST	/api/v1/admin/auth/login	ADMIN	csrf	-	415	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNSUPPORTED_MEDIA_TYPE"}
 POST	/api/v1/admin/auth/login	ADMIN	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
@@ -553,6 +619,16 @@ PUT	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ADMIN	csrf-inval
 DELETE	/api/v1/me/taken-exams	ADMIN	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 DELETE	/api/v1/me/taken-exams	ADMIN	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 DELETE	/api/v1/me/taken-exams	ADMIN	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-diagnosis	ADMIN	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-diagnosis	ADMIN	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-diagnosis	ADMIN	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-study-plan	ADMIN	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-study-plan	ADMIN	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+POST	/api/v1/me/exam-study-plan	ADMIN	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/admin/account	ADMIN	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/admin/account	ADMIN	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/admin/account	ADMIN	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
@@ -576,6 +652,10 @@ GET	/api/v1/me/other	ADMIN	-	-	403	no-cache, no-store, max-age=0, must-revalidat
 GET	/api/v1/me/taken-exams/	ADMIN	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 GET	/api/v1/me/taken-exams/not-a-uuid	ADMIN	-	-	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}
 GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001/other	ADMIN	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
+GET	/api/v1/me/exam-questions/	ADMIN	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
+GET	/api/v1/me/exam-questions/not-a-uuid	ADMIN	-	-	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	ADMIN	-	-	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	ADMIN	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/question-bank	ADMIN	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/question-bank/other	ADMIN	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/admin/other	ADMIN	-	-	403	no-store	-	-	-	<vazio>
@@ -680,6 +760,14 @@ GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ADMIN_PENDING	-	
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ADMIN_PENDING	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ADMIN_PENDING	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+GET	/api/v1/me/exam-questions	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN_PENDING	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN_PENDING	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+GET	/api/v1/me/exam-diagnosis	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+GET	/api/v1/me/exam-study-plan	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
 POST	/api/v1/admin/auth/login	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 POST	/api/v1/admin/auth/login	ADMIN_PENDING	csrf	-	415	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNSUPPORTED_MEDIA_TYPE"}
 POST	/api/v1/admin/auth/login	ADMIN_PENDING	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
@@ -731,6 +819,16 @@ PUT	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ADMIN_PENDING	cs
 DELETE	/api/v1/me/taken-exams	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
 DELETE	/api/v1/me/taken-exams	ADMIN_PENDING	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
 DELETE	/api/v1/me/taken-exams	ADMIN_PENDING	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN_PENDING	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN_PENDING	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-diagnosis	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-diagnosis	ADMIN_PENDING	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-diagnosis	ADMIN_PENDING	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-study-plan	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-study-plan	ADMIN_PENDING	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+POST	/api/v1/me/exam-study-plan	ADMIN_PENDING	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
 PUT	/api/v1/admin/account	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/admin/account	ADMIN_PENDING	csrf	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
 PUT	/api/v1/admin/account	ADMIN_PENDING	csrf-invalid	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}
@@ -754,6 +852,10 @@ GET	/api/v1/me/other	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO
 GET	/api/v1/me/taken-exams/	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
 GET	/api/v1/me/taken-exams/not-a-uuid	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
 GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001/other	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+GET	/api/v1/me/exam-questions/	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+GET	/api/v1/me/exam-questions/not-a-uuid	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
 GET	/api/v1/question-bank	ADMIN_PENDING	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/question-bank/other	ADMIN_PENDING	-	-	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>
 GET	/api/v1/admin/other	ADMIN_PENDING	-	-	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"PASSWORD_CHANGE_REQUIRED"}
@@ -1048,6 +1150,54 @@ DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	VISITOR	-	htt
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ACCOUNT	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
 DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	ADMIN	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
 OPTIONS DELETE	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions	VISITOR	-	http://localhost:5173	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions	ACCOUNT	-	http://localhost:5173	200	no-store	application/json	-	-	<corpo>	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions	ADMIN	-	http://localhost:5173	200	no-store	application/json	-	-	<corpo>	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+GET	/api/v1/me/exam-questions	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions	ACCOUNT	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions	ADMIN	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	VISITOR	-	http://localhost:5173	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ACCOUNT	-	http://localhost:5173	404	no-store	application/json	-	-	{"error":"NOT_FOUND"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN	-	http://localhost:5173	404	no-store	application/json	-	-	{"error":"NOT_FOUND"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ACCOUNT	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	VISITOR	-	http://localhost:5173	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	ACCOUNT	-	http://localhost:5173	404	no-store	application/json	-	-	{"error":"NOT_FOUND"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	ADMIN	-	http://localhost:5173	404	no-store	application/json	-	-	{"error":"NOT_FOUND"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	ACCOUNT	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	ADMIN	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/0000000000000000000000000000000000000000000000000000000000000000	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	VISITOR	-	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ACCOUNT	csrf	http://localhost:5173	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN	csrf	http://localhost:5173	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ACCOUNT	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-diagnosis	VISITOR	-	http://localhost:5173	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-diagnosis	ACCOUNT	-	http://localhost:5173	200	no-store	application/json	-	-	<corpo>	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-diagnosis	ADMIN	-	http://localhost:5173	200	no-store	application/json	-	-	<corpo>	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-diagnosis	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+GET	/api/v1/me/exam-diagnosis	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-diagnosis	ACCOUNT	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-diagnosis	ADMIN	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-diagnosis	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-study-plan	VISITOR	-	http://localhost:5173	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-study-plan	ACCOUNT	-	http://localhost:5173	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-study-plan	ADMIN	-	http://localhost:5173	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-study-plan	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+GET	/api/v1/me/exam-study-plan	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-study-plan	ACCOUNT	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-study-plan	ADMIN	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-study-plan	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
 POST	/api/v1/admin/auth/login	VISITOR	-	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
 POST	/api/v1/admin/auth/login	ACCOUNT	csrf	http://localhost:5173	415	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNSUPPORTED_MEDIA_TYPE"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
 POST	/api/v1/admin/auth/login	ADMIN	csrf	http://localhost:5173	415	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNSUPPORTED_MEDIA_TYPE"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
@@ -1200,6 +1350,38 @@ DELETE	/api/v1/me/taken-exams	VISITOR	-	https://unknown.example	403	no-store	-	-
 DELETE	/api/v1/me/taken-exams	ACCOUNT	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
 DELETE	/api/v1/me/taken-exams	ADMIN	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
 OPTIONS DELETE	/api/v1/me/taken-exams	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	VISITOR	-	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ACCOUNT	csrf	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN	csrf	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ACCOUNT	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	ADMIN	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS POST	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	VISITOR	-	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ACCOUNT	-	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN	-	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ACCOUNT	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	ADMIN	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/retries	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-diagnosis	VISITOR	-	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+POST	/api/v1/me/exam-diagnosis	ACCOUNT	csrf	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+POST	/api/v1/me/exam-diagnosis	ADMIN	csrf	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS POST	/api/v1/me/exam-diagnosis	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+POST	/api/v1/me/exam-diagnosis	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-diagnosis	ACCOUNT	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-diagnosis	ADMIN	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS POST	/api/v1/me/exam-diagnosis	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-study-plan	VISITOR	-	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	set	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+POST	/api/v1/me/exam-study-plan	ACCOUNT	csrf	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+POST	/api/v1/me/exam-study-plan	ADMIN	csrf	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS POST	/api/v1/me/exam-study-plan	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+POST	/api/v1/me/exam-study-plan	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-study-plan	ACCOUNT	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+POST	/api/v1/me/exam-study-plan	ADMIN	csrf	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS POST	/api/v1/me/exam-study-plan	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
 PUT	/api/v1/admin/account	VISITOR	-	http://localhost:5173	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
 PUT	/api/v1/admin/account	ACCOUNT	csrf	http://localhost:5173	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
 PUT	/api/v1/admin/account	ADMIN	csrf	http://localhost:5173	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
@@ -1320,6 +1502,38 @@ GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001/other	VISITOR	-	
 GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001/other	ACCOUNT	-	https://unknown.example	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>	ACAO=- ACAC=- ACAM=- ACAH=-
 GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001/other	ADMIN	-	https://unknown.example	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>	ACAO=- ACAC=- ACAM=- ACAH=-
 OPTIONS GET	/api/v1/me/taken-exams/00000000-0000-4000-8000-000000000001/other	PREFLIGHT	-	https://unknown.example	200	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/	VISITOR	-	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/	ACCOUNT	-	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/	ADMIN	-	http://localhost:5173	403	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"FORBIDDEN"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+GET	/api/v1/me/exam-questions/	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/	ACCOUNT	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/	ADMIN	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/not-a-uuid	VISITOR	-	http://localhost:5173	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/not-a-uuid	ACCOUNT	-	http://localhost:5173	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/not-a-uuid	ADMIN	-	http://localhost:5173	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/not-a-uuid	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+GET	/api/v1/me/exam-questions/not-a-uuid	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/not-a-uuid	ACCOUNT	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/not-a-uuid	ADMIN	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/not-a-uuid	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	VISITOR	-	http://localhost:5173	401	no-store	application/json;charset=ISO-8859-1	-	-	{"error":"UNAUTHENTICATED"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	ACCOUNT	-	http://localhost:5173	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	ADMIN	-	http://localhost:5173	400	no-store	application/json	-	-	{"error":"INVALID_REQUEST"}	ACAO=http://localhost:5173 ACAC=true ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	PREFLIGHT	-	http://localhost:5173	200	ACAO=http://localhost:5173 ACAC=true ACAM=GET,POST,DELETE ACAH=content-type, x-csrf-token
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	VISITOR	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	ACCOUNT	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	ADMIN	-	https://unknown.example	403	no-store	-	-	-	Invalid CORS request	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/images/not-a-sha	PREFLIGHT	-	https://unknown.example	403	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	VISITOR	-	http://localhost:5173	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	ACCOUNT	-	http://localhost:5173	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	ADMIN	-	http://localhost:5173	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	PREFLIGHT	-	http://localhost:5173	200	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	VISITOR	-	https://unknown.example	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	ACCOUNT	-	https://unknown.example	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>	ACAO=- ACAC=- ACAM=- ACAH=-
+GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	ADMIN	-	https://unknown.example	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>	ACAO=- ACAC=- ACAM=- ACAH=-
+OPTIONS GET	/api/v1/me/exam-questions/00000000-0000-4000-8000-000000000001/other	PREFLIGHT	-	https://unknown.example	200	ACAO=- ACAC=- ACAM=- ACAH=-
 GET	/api/v1/question-bank	VISITOR	-	http://localhost:5173	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>	ACAO=- ACAC=- ACAM=- ACAH=-
 GET	/api/v1/question-bank	ACCOUNT	-	http://localhost:5173	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>	ACAO=- ACAC=- ACAM=- ACAH=-
 GET	/api/v1/question-bank	ADMIN	-	http://localhost:5173	403	no-cache, no-store, max-age=0, must-revalidate	-	-	-	<vazio>	ACAO=- ACAC=- ACAM=- ACAH=-
